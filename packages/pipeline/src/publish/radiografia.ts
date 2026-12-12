@@ -2699,8 +2699,8 @@ function summarySentence(
 /**
  * Qui és l'alcalde o l'alcaldessa, amb cara si l'ajuntament en publica.
  *
- * Va just sota del resum perquè «qui mana» és una persona abans que unes sigles,
- * i perquè un nom amb cara es recorda i unes sigles no. Sense fotografia no
+ * Comparteix espai amb el resum, on ja surten les sigles del partit.
+ * Sense fotografia no
  * queda un buit: hi van les inicials amb el color del partit.
  *
  * La cara la dibuixa `cara()` de `cara.ts`, que va néixer aquí i ara la
@@ -5055,7 +5055,7 @@ function renderUllada(
       part: p,
       peu:
         p === null
-          ? `l'exercici ${comptes.year}`
+          ? comparacio?.median != null ? `Mediana del grup, ${formatValue(comparacio.median, deute.unit)}` : `l'exercici ${comptes.year}`
           : p <= 25
             ? "entre els que menys deuen dels de la seva mida"
             : p >= 75
@@ -5200,7 +5200,9 @@ function renderUllada(
           ? `<span class="on buida" aria-hidden="true"></span>`
           : `<span class="on"><i style="--w:${Math.max(0, Math.min(100, p.part)).toFixed(0)}%"></i></span>`
       }
-      <span class="peu">${escape(p.peu)}</span>
+      <span class="peu">${p.etiqueta?.any && !p.etq.includes(String(p.etiqueta.any)) && !p.peu.includes(String(p.etiqueta.any))
+        ? `<b>${escape(String(p.etiqueta.any))}${p.etiqueta.nota?.includes("(provisional)") ? " provisional" : ""}</b> · ` : ""}${escape(p.peu)}</span>
+      ${p.on === "#ple" ? '<span class="fx-veure-ple">Veure el ple <span aria-hidden="true">→</span></span>' : ""}
     </a>${
       // Fora de la tessel·la, que ja és un enllaç sencer: un <a> dins d'un <a>
       // no és HTML vàlid. Va sota, a la dreta, i el CSS («.entre-947») el
@@ -5924,12 +5926,32 @@ const FITXA_CSS = senseComentaris(`
 .portada .titol-amb-escut{flex-wrap:nowrap;gap:12px}
 .portada .titol-amb-escut h1{min-width:0;font-size:clamp(2.15rem,9vw,4rem);line-height:1;letter-spacing:-.04em}
 .portada .escut{height:auto;max-height:52px;max-width:48px}
-.portada .entrada{font-size:1rem;line-height:1.45;text-wrap:pretty;overflow-wrap:anywhere}
-.portada .entrada span{display:inline-block}
-.portada .resum{margin-top:var(--e2);max-width:38ch;font-size:clamp(1.15rem,2.4vw,1.45rem);text-wrap:pretty}
-.portada > .alcaldia{margin-top:var(--e2);line-height:1.35}
-.portada .nom-alcaldia{font-size:1.2rem}
+.fx-lloc{margin-top:8px;min-width:0}
+.fx-lloc summary{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;cursor:pointer;list-style:none;
+  min-height:44px;font-size:.95rem;font-weight:700;color:var(--ink-suau)}
+.fx-lloc summary::-webkit-details-marker{display:none}
+.fx-lloc summary strong{display:inline-flex;align-items:center;gap:9px;color:var(--ink);font-weight:800}
+.fx-lloc summary strong::after{content:"";width:8px;height:8px;border:solid currentColor;
+  border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.fx-lloc[open] summary strong::after{transform:translateY(2px) rotate(225deg)}
+.fx-lloc summary:hover strong{color:var(--coral-text)}
+.portada .entrada{margin:8px 0;padding-left:14px;border-left:3px solid var(--coral);font-size:.96rem;line-height:1.5;
+  color:var(--ink);text-wrap:pretty;overflow-wrap:anywhere}
+.fx-sistema{display:block;margin-top:6px}
+.fx-govern{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding:18px 20px;margin-top:12px;
+  border-radius:14px;background:var(--menta);color:#1e1b2e}
+.fx-govern:not(:has(p)){display:none}
+.fx-govern .alcaldia{flex:1.25 1 232px;min-width:0;line-height:1.3;margin:0}
+.fx-govern .resum{flex:1 1 190px;font:800 1.12rem/1.35 var(--display);margin:0;text-wrap:pretty;overflow-wrap:anywhere}
+.fx-govern .resum .sigla,.fx-govern .carrec-alcaldia .sigla{white-space:normal;overflow-wrap:anywhere}
+.fx-govern .cara-alcaldia{width:58px;height:58px}
+.fx-govern .fx-escons{display:flex;align-items:center;gap:8px;font:800 .91rem/1.35 var(--text);
+  color:inherit;width:fit-content;margin-top:6px;text-underline-offset:3px}
+.fx-govern .fx-escons::after{content:"";width:7px;height:7px;border:solid currentColor;
+  border-width:0 2px 2px 0;transform:rotate(-45deg)}
+.portada .nom-alcaldia{font-size:1.22rem}
 .portada .carrec-alcaldia,.portada .relleu-alcaldia{font-size:.9rem}
+@media(prefers-color-scheme:dark){.fx-govern{background:#243e38;color:var(--ink)}}
 .portada .mapa-silueta > path:first-of-type{fill:var(--menta);stroke-width:9}
 .portada .mapa-silueta > circle[fill="none"]{stroke-width:11}
 .portada .on-es figcaption{font-size:.88rem;font-weight:800;text-align:center;margin-top:12px}
@@ -5942,7 +5964,10 @@ const FITXA_CSS = senseComentaris(`
 }
 @media (max-width:520px){
   .portada .escut{max-height:38px;max-width:32px}
-  .portada .entrada{font-size:.93rem}
+  .fx-govern{padding:14px 16px}
+  .fx-govern .resum{font-size:1rem}
+  .fx-govern .cara-alcaldia{width:50px;height:50px}
+  .fx-lloc summary{font-size:.89rem;gap:2px 12px}
   .portada .titol-amb-escut{gap:9px}
   .portada .mapa-silueta > circle[fill="none"]{stroke-width:22}
   .portada .mapa-silueta > path:first-of-type{stroke-width:14}
@@ -5952,9 +5977,10 @@ const FITXA_CSS = senseComentaris(`
    disponible al mateix lloc, també si no hi ha guions. */
 .fx-accions{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:0 var(--e2);
   border-top:1.5px solid var(--vora);padding:4px 0}
-.fx-accions + .ullada{margin-top:0}
-.fx-compara{display:inline-flex;align-items:center;min-height:44px;font-weight:800;font-size:.95rem;
-  text-decoration:underline 2px var(--coral);text-underline-offset:5px}
+.fx-accions + .ullada,.per-temes > .index + .ullada{margin-top:0}
+.fx-compara{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:800;font-size:.95rem;
+  text-decoration:none}
+.fx-compara span{font-size:1.25rem}
 .fx-compara:hover,.fx-30 summary:hover{color:var(--coral-text)}
 .fx-30{flex:1 1 175px;min-width:0}
 .fx-30 summary{display:flex;align-items:center;gap:10px;list-style:none;min-height:44px;cursor:pointer}
@@ -5968,9 +5994,27 @@ const FITXA_CSS = senseComentaris(`
 .fx-30 li{font-size:1rem;line-height:1.45;max-width:65ch;text-wrap:pretty}
 .fx-30 li .sigla{vertical-align:baseline}
 @media (max-width:679px){
-  .fx-30{flex-basis:100%}
-  .fx-30 + .fx-compara{padding-left:34px}
+  .fx-accions{gap:0 10px}
+  .fx-30{flex-basis:156px}
+  .fx-30 h2,.fx-compara{font-size:.94rem}
+  .fx-30 summary,.fx-compara{gap:6px}
+  .fx-30:has(details[open]){flex-basis:100%}
 }
+
+/* Quatre magnituds comparables i, a sota, el mandat de la força de govern. */
+@container (min-width:720px){
+  .ullada.cinc ul{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+.ullada.cinc .peu b{color:var(--ink)}
+.ullada.cinc a.entre-947{min-height:42px;padding:4px 0 10px}
+.ullada.cinc a.entre-947::after{content:" ↗"}
+.ullada.cinc li:has(.fx-veure-ple){grid-column:1/-1}
+.ullada.cinc a:has(.fx-veure-ple){display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:12px 0}
+.ullada.cinc a:has(.fx-veure-ple) .on{display:none}
+.ullada.cinc a:has(.fx-veure-ple) .xifra{display:flex;align-items:center;flex-wrap:wrap;margin:0;gap:6px 10px}
+.ullada.cinc a:has(.fx-veure-ple) .des-de,.ullada.cinc a:has(.fx-veure-ple) .peu{font-size:.86rem;margin:0}
+.fx-veure-ple{margin-left:auto;font-weight:800;font-size:.9rem}
+.ullada.cinc a:hover .fx-veure-ple{text-decoration:underline 2px var(--coral);text-underline-offset:4px}
 
 /* El gràfic i els resultats de cada candidatura es llegeixen junts. */
 @media (min-width:760px){
@@ -6057,8 +6101,8 @@ const FITXA_CSS = senseComentaris(`
 @media (max-width:819px){
   .portada.amb-mapa{display:grid;grid-template-columns:minmax(0,1fr) min(29%,120px);column-gap:12px;align-items:start}
   .portada.amb-mapa > *{grid-column:1 / -1;min-width:0}
-  .portada.amb-mapa > .entrada{grid-column:1;grid-row:3}
-  .portada.amb-mapa > .on-es{grid-column:2;grid-row:3;margin:0;width:100%;align-self:center}
+  .portada.amb-mapa > .fx-lloc{grid-column:1;grid-row:3;align-self:center}
+  .portada.amb-mapa > .on-es{grid-column:2;grid-row:3;margin:0;width:100%;align-self:center;max-width:88px;justify-self:end}
   .portada.amb-mapa > .on-es figcaption{display:none}
 }
 
@@ -7076,6 +7120,10 @@ export function renderRadiografia(
   // problema conegut val menys que una que l'admet.
   const notable = data.issues.filter((i) => i.severity !== "baixa" && ISSUE_TEXT[i.kind]);
   const resum = summarySentence(data, colorPerGrup);
+  // La xifra correspon a la llista de l'alcaldia, no al conjunt d'un possible pacte.
+  const esconsAlcaldia = government?.mayorSigles && government.mayorSeats != null &&
+    government.totalSeats > 1 && government.mayorSeats > 0 && government.mayorSeats <= government.totalSeats && current
+    ? `<a class="fx-escons" href="#ple">${government.winnerGoverns === false ? "Llista de l’alcaldia · " : ""}${number(government.mayorSeats)} de ${number(government.totalSeats)} regidories</a>` : "";
 
   // ---- les seccions, cadascuna calculada una sola vegada -------------------
   //
@@ -7723,8 +7771,8 @@ ${capSeo({
   ],
 })}
 ${tipografia(BASE)}
-<link rel="stylesheet" href="/assets/temes.css?v=2">
-<script src="/assets/temes.js?v=2" defer></script>
+<link rel="stylesheet" href="/assets/temes.css?v=3">
+<script src="/assets/temes.js?v=3" defer></script>
 <style>${RADIOGRAFIA_CSS}${senseComentaris(MASCOTA_CSS)}${FOTOS_WIKIMEDIA_CSS}${WIKIDATA_FITXA_CSS}${CENS_FITXA_CSS}${ALTRES_ELECCIONS_CSS}${data.votSeccions ? senseComentaris(VOT_SECCIONS_CSS) : ""}${data.marges ? MARGES_CSS : ""}${data.socioeconomia ? senseComentaris(SOCIOECONOMIA_CSS) : ""}${data.gaip ? senseComentaris(GAIP_FITXA_CSS) : ""}${LLISTES_OBERTES_CSS}${perSobre ? PER_SOBRE_CSS : ""}${senseComentaris(CRIMINALITAT_CSS)}${senseComentaris(TIRA_POBLE_CSS)}${senseComentaris(PAPERETA_POSTURES_CSS)}${veins ? senseComentaris(VEINS_CSS) : ""}${senseComentaris(URBANISME_FITXA_CSS)}${senseComentaris(COOPERACIO_CSS)}${serveisSocials ? senseComentaris(SERVEIS_ENS_CSS) : ""}${rapides.cos ? senseComentaris(GEO_CSS) : ""}${FITXA_CSS}</style>
 </head>
 <body>
@@ -7751,20 +7799,18 @@ ${cercador(BASE)}
     // «D'on surt tot això».
     `<div class="titol-amb-escut">${escutMunicipi(data.imatges, { municipi: m.name })}<h1>${escape(m.name)}</h1></div>`
   }
-  <p class="entrada">
-    ${renderTerritori({ habitants: m.population, superficie: data.territori?.superficie?.valor ?? null, altitud: data.territori?.altitud?.valor ?? null, densitat: data.territori?.densitat?.valor ?? null, gentilici: data.territori?.gentilici ?? null }) || `${number(m.population ?? 0)} habitants`} · ${
-      // En consell obert no hi ha ple de regidories («1 regidories al ple»
-      // sortia a sis fitxes): s'elegeix l'alcaldia, i el sistema ja ho diu.
-      sistemaElectoral(m.electoralSystem) === "consell obert" ? "" : `${number(totalSeats)} ${totalSeats === 1 ? "regidoria" : "regidories"} al ple ·`
-    }
-    ${
-      // «Llistes tancades» és el nom tècnic, i un veí no sap què vol dir:
-      // es diu què vol dir. Els altres sistemes (llista oberta, consell
-      // obert) ja s'expliquen sols, i a més tenen el seu bloc a la fitxa.
-      m.electoralSystem === "llistes tancades" ? "es vota una llista sencera, no persones" : escape(m.electoralSystem)
-    }
-  </p>
-  ${resum ? `<p class="resum">${resum}</p>` : ""}
+  <details class="fx-lloc">
+    <summary>
+      ${m.population === null ? "" : `<span>${number(m.population)} habitants</span>`}
+      <span>${sistemaElectoral(m.electoralSystem) === "consell obert" ? "Consell obert" : `${number(totalSeats)} ${totalSeats === 1 ? "regidoria" : "regidories"} al ple`}</span>
+      <strong>Més dades</strong>
+    </summary>
+    <p class="entrada">
+      ${renderTerritori({ habitants: m.population, superficie: data.territori?.superficie?.valor ?? null, altitud: data.territori?.altitud?.valor ?? null, densitat: data.territori?.densitat?.valor ?? null, gentilici: data.territori?.gentilici ?? null })}
+      <span class="fx-sistema"><b>Com es vota</b> · ${m.electoralSystem === "llistes tancades" ? "es vota una llista sencera, no persones" : escape(m.electoralSystem)}</span>
+    </p>
+  </details>
+  <div class="fx-govern">
   ${
     /*
      * Qui mana, amb cara i nom, a TOTS els municipis.
@@ -7789,7 +7835,7 @@ ${cercador(BASE)}
           // càrrec que en diu la seu electrònica és el d'abans del relleu —o
           // cap— i escriure'l seria dir que no ho és.
           alcaldia.carrec && esAlcaldia(alcaldia.carrec.carrec) ? alcaldia.carrec.carrec : "Alcaldia",
-          government?.mayorSigles ?? null,
+          resum ? null : government?.mayorSigles ?? null,
           mayorColor,
           alcaldia.foto,
           alcaldia.adreca,
@@ -7797,6 +7843,8 @@ ${cercador(BASE)}
         )
       : ""
   }
+  ${resum ? `<p class="resum">${resum}${esconsAlcaldia}</p>` : ""}
+  </div>
   ${
     /*
      * La tira del poble: qui ha tingut l'alcaldia de cada mandat des del 1979,
@@ -7838,7 +7886,7 @@ ${
   })
 }
 
-  <a class="fx-compara" href="${BASE}comparador/?m=${escape(m.slug)}">Compara amb un altre municipi</a>
+  <a class="fx-compara" href="${BASE}comparador/?m=${escape(m.slug)}" aria-label="Compara amb un altre municipi">Compara <span aria-hidden="true">↗</span></a>
 </div>
 
 ${renderUllada(data, medianes, colorPerGrup)}

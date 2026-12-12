@@ -114,11 +114,63 @@
   tornar.type = 'button';
   tornar.className = 'torna-temes';
   tornar.textContent = 'Tria un altre tema';
-  tornar.addEventListener('click', () => {
+  tornar.addEventListener('click', tornaIndex);
+  main.appendChild(tornar);
+
+  function tornaIndex() {
     selector.focus({preventScroll:true});
     centra();
-  });
-  main.appendChild(tornar);
+  }
+
+  // La barra de lectura ja segueix l'apartat visible i desapareix quan
+  // l'índex entra a la pantalla. Compartim la barra i el seu observador.
+  const barra = main.querySelector('[data-fx-ets].fx-viu');
+  const obreIndex = barra?.querySelector('.fx-ets-boto');
+  const llista = barra?.querySelector('.fx-ets-llista');
+  const rapid = selector.cloneNode(true);
+  rapid.id = 'temes-rapid';
+  rapid.setAttribute('aria-label', 'Canvia de tema');
+  if (obreIndex && llista) {
+    const fila = document.createElement('div');
+    fila.className = 'temes-barra';
+    const camp = document.createElement('div');
+    camp.className = 'temes-camp';
+    camp.append(rapid);
+    barra.prepend(fila);
+    fila.append(obreIndex, camp);
+    const nomIndex = document.createElement('span');
+    nomIndex.hidden = true;
+    nomIndex.textContent = 'Índex de la fitxa';
+    nomIndex.id = 'temes-index';
+    obreIndex.append(nomIndex);
+    obreIndex.querySelector('[data-fx-ets-on]').id = 'temes-apartat';
+    obreIndex.setAttribute('aria-labelledby', 'temes-apartat temes-index');
+
+    // El botó original gestiona el menú, el focus i la tecla Esc.
+    function tancaIndex() {
+      if (!llista.hidden) obreIndex.click();
+    }
+    rapid.addEventListener('focus', tancaIndex);
+    rapid.addEventListener('change', () => {
+      tria.get(rapid.value).click();
+      selector.focus({preventScroll:true});
+    });
+    barra.addEventListener('focusout', e => {
+      if (e.relatedTarget && !barra.contains(e.relatedTarget)) tancaIndex();
+    });
+    document.addEventListener('pointerdown', e => {
+      if (!llista.hidden && !barra.contains(e.target)) tancaIndex();
+    });
+    const inici = document.createElement('button');
+    inici.type = 'button';
+    inici.className = 'temes-inici';
+    inici.textContent = 'Torna a l’índex';
+    inici.addEventListener('click', () => {
+      tancaIndex();
+      tornaIndex();
+    });
+    llista.prepend(inici);
+  }
 
   function centra() {
     const desti = matchMedia('(min-width:1180px)').matches ?
@@ -134,6 +186,7 @@
     if (!tria.has(tema)) tema = 'tot';
     main.dataset.tema = tema;
     selector.value = tema;
+    rapid.value = tema;
     tria.forEach((b, clau) => b.setAttribute('aria-pressed', String(clau === tema)));
     temes.forEach((clau, bloc) => bloc.classList.toggle('tema-ocult', tema !== 'tot' && tema !== clau));
     drecera.textContent = tema === 'tot' ? 'Torna al resum' : 'Fitxa completa';

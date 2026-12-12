@@ -16,7 +16,12 @@
   if (anys.includes(anyUrl)) cursor.value = anyUrl;
   const cache = new Map();
   const play = camp('play'), titol = play.title;
+  const compara = camp('compara'), segon = camp('segon'), triaSegon = camp('tria-segon');
+  const etiqueta = clau?.textContent;
+  const resum = detall.querySelector('summary'), titolResum = resum?.textContent;
   let torn = 0, municipi, historia, interval;
+  let altre, errorSegon = false, tornSegon = 0;
+  const comparant = () => triaSegon && !triaSegon.hidden;
 
   function atura() {
     clearInterval(interval);
@@ -74,7 +79,6 @@
       altres.reduce((s, g) => s + g.regidories, n) === total;
     detall.hidden = !complet;
     const tinta = color(ple?.color);
-    if (clau) clau.style.setProperty('--color-grup', tinta);
     const colors = Array(n).fill(tinta);
     if (complet && detall.open) {
       const llegenda = document.createDocumentFragment();
@@ -96,29 +100,133 @@
     dibuixa(total, n, colors);
   }
 
-  function mostra() {
-    const any = Number(cursor.value);
-    const fila = historia.get(any) || {};
+  // L'escala és el ple de cada municipi. Cada segment és una regidoria.
+  function tira(node, n, total, tinta) {
+    node.style.setProperty('--color-grup', tinta);
+    if (node.childElementCount !== total) {
+      node.replaceChildren(...Array.from({length:total}, () => document.createElement('i')));
+    }
+    Array.from(node.children).forEach((punt, i) => punt.classList.toggle('ple', i < n));
+  }
+
+  function pintaFila(fila, nom, sufix = '', missatge = '') {
     const llista = fila.guanyador, n = fila.guanyador_regidories, total = fila.regidories_ple;
     const valid = llista && Number.isInteger(n) && Number.isInteger(total) && total > 0 && total <= 100 && n >= 0 && n <= total;
-    if (clau) clau.hidden = !valid;
-    repartiment(valid ? fila.ple : null, llista, valid ? n : 0, valid ? total : 0);
+    const unitat = total === 1 ? (es ? ' concejal' : ' regidor') : (es ? ' concejales' : ' regidors');
+    const llegenda = camp('clau' + sufix);
+    const barra = camp('tira' + sufix);
+    const tinta = color(fila.ple?.color);
+    if (llegenda) {
+      llegenda.hidden = !valid && !comparant();
+      llegenda.classList.toggle('sense-dades', !valid);
+      llegenda.style.setProperty('--color-grup', tinta);
+      llegenda.textContent = comparant() ? nom + (valid ? ' · ' + etiqueta : '') : etiqueta;
+    }
+    camp('partit' + sufix).textContent = valid ? llista : missatge || (es ? 'Sin datos' : 'Sense dades');
+    camp('regidors' + sufix).textContent = valid ? n + ' de ' + total + unitat : '';
+    if (barra) {
+      barra.hidden = !comparant() || !valid;
+      if (!barra.hidden) tira(barra, n, total, tinta);
+    }
+    if (!sufix) repartiment(valid ? fila.ple : null, llista, valid ? n : 0, valid ? total : 0);
+  }
+
+  function mostra() {
+    const any = Number(cursor.value);
     camp('nom').textContent = municipi.nom;
     camp('any').textContent = any;
-    camp('context').textContent = municipi.nom + ', ' + any + '. ';
-    camp('partit').textContent = valid ? llista : (es ? 'Sin datos' : 'Sense dades');
-    const unitat = total === 1 ? (es ? ' concejal' : ' regidor') : (es ? ' concejales' : ' regidors');
-    camp('regidors').textContent = valid ? n + ' de ' + total + unitat : '';
+    camp('context').textContent = (comparant() ? '' : municipi.nom + ', ') + any + '. ';
+    if (resum) resum.textContent = titolResum + (comparant() ? ' · ' + municipi.nom : '');
+    pintaFila(historia.get(any) || {}, municipi.nom);
+    if (compara) camp('parella').hidden = !comparant();
+    if (comparant()) {
+      const missatge = errorSegon ? (es ? 'No se pudo cargar' : 'No s’ha pogut carregar')
+        : !altre ? (es ? 'Cargando…' : 'Carregant…') : '';
+      pintaFila(altre?.historia.get(any) || {}, segon.selectedOptions[0].textContent, '-segon', missatge);
+    }
     camp('menys').disabled = any === anys[0];
     camp('mes').disabled = any === anys[anys.length - 1];
     cursor.setAttribute('aria-valuetext', String(any));
     avisa('');
   }
 
+  async function llegeix(slug) {
+    if (!cache.has(slug)) {
+      const d = await json('dades/m/' + slug + '.json?v=ple');
+      if (d.municipi.slug !== slug || !Array.isArray(d.indicadors)) throw new Error('Fitxa');
+      const files = new Map();
+      for (const dada of d.indicadors) {
+        if (!['guanyador','guanyador_regidories','regidories_ple'].includes(dada.clau)) continue;
+        if (!files.has(dada.any)) files.set(dada.any, {ple:d.plens?.[dada.any]});
+        files.get(dada.any)[dada.clau] = dada.valor;
+      }
+      cache.set(slug, {municipi:d.municipi, historia:files});
+    }
+    return cache.get(slug);
+  }
+
+  async function carregaSegon() {
+    atura();
+    const id = ++tornSegon;
+    altre = null;
+    errorSegon = false;
+    if (historia) mostra();
+    if (!comparant()) return;
+    try {
+      const fitxa = await llegeix(segon.value);
+      if (id !== tornSegon) return;
+      altre = fitxa;
+    } catch (e) {
+      if (id !== tornSegon) return;
+      errorSegon = true;
+    }
+    if (historia) mostra();
+  }
+
+  function activaComparador(opcions) {
+    if (!compara || opcions.length < 2) return;
+    const amb = params.get('amb');
+    const enllac = amb !== tria.value && opcions.some(m => m.s === amb);
+    let anterior = tria.value;
+    function prepara() {
+      if (!segon.length) {
+        const base = opcions.find(m => m.s === tria.value);
+        const resta = opcions.filter(m => m !== base);
+        // Primera proposta editable, amb un municipi de població semblant de la mateixa comarca.
+        const veins = resta.filter(m => m.c === base.c);
+        const conjunt = veins.length ? veins : resta;
+        const proper = conjunt.reduce((a,b) => Math.abs(a.h - base.h) <= Math.abs(b.h - base.h) ? a : b);
+        segon.append(...Array.from(tria.options, opt => new Option(opt.text, opt.value)));
+        segon.value = enllac ? amb : proper.s;
+      }
+      if (segon.value === tria.value) segon.value = anterior;
+      for (const opt of segon.options) opt.disabled = opt.value === tria.value;
+    }
+    function obre(actiu) {
+      if (actiu) prepara();
+      triaSegon.hidden = !actiu;
+      compara.setAttribute('aria-expanded', String(actiu));
+      carregaSegon();
+    }
+    compara.hidden = false;
+    compara.addEventListener('click', () => obre(!comparant()));
+    segon.addEventListener('change', carregaSegon);
+    tria.addEventListener('change', () => {
+      if (segon.length) {
+        const canvi = segon.value === tria.value;
+        prepara();
+        if (canvi && comparant()) carregaSegon();
+      }
+      anterior = tria.value;
+    });
+    if (enllac) obre(true);
+  }
+
   async function carrega() {
     atura();
     const id = ++torn;
     const slug = tria.value;
+    historia = null;
     camp('grafic').hidden = true;
     camp('fitxa').href = '/observatori/m/' + slug + '/#historia';
     camp('fitxa').textContent = es ? 'Historial completo' : 'Historial complet';
@@ -128,19 +236,9 @@
     }
     avisa(es ? 'Cargando resultados…' : 'Carregant resultats…');
     try {
-      if (!cache.has(slug)) {
-        const d = await json('dades/m/' + slug + '.json?v=ple');
-        if (d.municipi.slug !== slug || !Array.isArray(d.indicadors)) throw new Error('Fitxa');
-        const files = new Map();
-        for (const dada of d.indicadors) {
-          if (!['guanyador','guanyador_regidories','regidories_ple'].includes(dada.clau)) continue;
-          if (!files.has(dada.any)) files.set(dada.any, {ple:d.plens?.[dada.any]});
-          files.get(dada.any)[dada.clau] = dada.valor;
-        }
-        cache.set(slug, {municipi:d.municipi, historia:files});
-      }
+      const fitxa = await llegeix(slug);
       if (id !== torn) return;
-      ({municipi, historia} = cache.get(slug));
+      ({municipi, historia} = fitxa);
       mostra();
       camp('grafic').hidden = false;
     } catch (e) {
@@ -161,6 +259,7 @@
       tria.appendChild(grup);
       camp('tria').hidden = false;
       tria.addEventListener('change', carrega);
+      activaComparador(opcions);
       detall.addEventListener('toggle', () => { if (historia) { atura(); mostra(); } });
       cursor.addEventListener('input', () => { atura(); mostra(); });
       camp('menys').onclick = () => { atura(); cursor.stepDown(); mostra(); };
@@ -185,6 +284,7 @@
         atura();
         const url = new URL(location.pathname, location.origin);
         url.searchParams.set('municipi', municipi.slug);
+        if (comparant()) url.searchParams.set('amb', segon.value);
         url.searchParams.set('any', cursor.value);
         if (detall.open && !detall.hidden) url.searchParams.set('ple', '1');
         url.hash = 'historia';

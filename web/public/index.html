@@ -28,7 +28,7 @@
 <meta name="theme-color" content="#FBF7EE">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/fonts.css">
-<link rel="stylesheet" href="/assets/styles.css?v=050d0281">
+<link rel="stylesheet" href="/assets/styles.css?v=7bd04565">
 <link rel="stylesheet" href="/assets/cercador.css?v=3a329363">
 <link rel="preload" href="/assets/fonts/QGYtz_0dZAGKJJ4t3HtoW4XGnfBI.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -244,6 +244,14 @@
         <p>Tria el municipi i l’any. Cada punt és una regidoria. Obre el repartiment per veure els altres grups del ple.</p>
         <label for="temps-muni">Municipi</label>
         <select id="temps-muni"></select>
+        <button id="temps-compara" type="button" aria-expanded="false" aria-controls="temps-tria-segon temps-parella" hidden>
+          <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2 8H14"/><path d="M8 2V14"/></svg>
+          <span>Compara amb un altre municipi</span><span>Deixa de comparar</span>
+        </button>
+        <div id="temps-tria-segon" hidden>
+          <label for="temps-segon">Segon municipi</label>
+          <select id="temps-segon"></select>
+        </div>
       </div>
       <div class="temps-enllacos">
         <a id="temps-fitxa" href="/observatori/m/badalona/#historia">Consulta els resultats de Badalona</a>
@@ -271,6 +279,12 @@
             <span class="nomes-lectors" id="temps-context"></span>
             <span id="temps-clau">Llista més votada</span><strong id="temps-partit"></strong>
             <b id="temps-regidors"></b>
+            <div class="temps-tira" id="temps-tira" aria-hidden="true" hidden></div>
+            <div id="temps-parella" hidden>
+              <span id="temps-clau-segon"></span><strong id="temps-partit-segon"></strong>
+              <b id="temps-regidors-segon"></b>
+              <div class="temps-tira" id="temps-tira-segon" aria-hidden="true"></div>
+            </div>
           </div>
           <div class="temps-slider">
             <button type="button" id="temps-menys" aria-label="Eleccions anteriors"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7"/></svg></button>
@@ -478,7 +492,7 @@
       </div>
     </div></footer>
 <script src="/assets/app.js?v=88da9fb6" defer></script>
-<script src="/assets/historia.js?v=f4bc9f15" defer></script>
+<script src="/assets/historia.js?v=f3b46b00" defer></script>
 <script src="/assets/cercador.js?v=fe50f2dd" defer></script>
 </body>
 </html>

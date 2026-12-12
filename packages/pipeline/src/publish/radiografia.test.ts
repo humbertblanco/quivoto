@@ -2440,15 +2440,21 @@ describe("les pastilles de sigles porten a la pàgina del partit", () => {
   });
 
   it("el resum de la portada enllaça partit/psc/", () => {
-    const html = renderRadiografia(fitxa({ government: govern() }));
+    const html = renderRadiografia(fitxa({
+      government: govern(),
+      results: { M20231: { totalVotes: 90_000, seats: 27, candidatures: [
+        { sigles: "PSC-CP", brandId: "psc", color: null, votes: 40_000, seats: 14, share: 44.4 },
+      ] } },
+    }));
     const on = html.indexOf('<p class="resum">');
     const resum = html.slice(on, html.indexOf("</p>", on));
     expect(resum).toContain('href="../../partit/psc/"');
     expect(resum).toContain('class="sigla"');
     expect(resum).not.toContain("<b class=\"sigla\"");
-    // I la targeta de l'alcaldia, també.
+    // El partit apareix una sola vegada dins del mateix bloc de govern.
+    expect(resum).toContain('class="fx-escons" href="#ple">14 de 27 regidories</a>');
     const alcaldia = html.slice(html.indexOf('<p class="alcaldia">'), html.indexOf("</p>", html.indexOf('<p class="alcaldia">')));
-    expect(alcaldia).toContain('href="../../partit/psc/"');
+    expect(alcaldia).not.toContain('href="../../partit/psc/"');
   });
 
   it("l'enllaç no va subratllat: el fons de color ja diu que és una peça", () => {
@@ -3994,7 +4000,7 @@ describe("la portada: la tira del poble, el mapa petit i el text planer", () => 
     const css = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
     expect(css).toContain("@media (max-width:819px){");
     expect(css).toContain("grid-template-columns:minmax(0,1fr) min(29%,120px)");
-    expect(css).toContain(".portada.amb-mapa > .on-es{grid-column:2;grid-row:3;margin:0;width:100%;align-self:center}");
+    expect(css).toContain(".portada.amb-mapa > .on-es{grid-column:2;grid-row:3;margin:0;width:100%;align-self:center;max-width:88px;");
     // Sense mapa, la portada no es parteix en dues columnes.
     expect(html).toContain('<section class="portada">');
     const ambMapa = renderRadiografia(fitxa(), [{ slug: "sabadell", nom: "Sabadell", lat: 41.548, lon: 2.107 }, { slug: "vic", nom: "Vic", lat: 41.93, lon: 2.254 }]);

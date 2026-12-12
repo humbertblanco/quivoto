@@ -205,9 +205,16 @@ img,svg{max-width:100%}
 .dues h2+p{font-size:1.15rem;max-width:40ch;line-height:1.48;text-wrap:pretty}
 .dues a{font-weight:800}
 .historia{background:var(--menta);border-block:2px solid var(--ink)}
-#temps-tria{display:grid;gap:5px;margin:0 0 12px;max-width:395px}
+#temps-tria,#temps-tria-segon{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;max-width:395px}
+#temps-compara{display:inline-flex;align-items:center;gap:9px;justify-self:start;min-height:44px;
+  border:0;background:transparent;color:inherit;padding:0;text-align:left;cursor:pointer;font:800 .95rem/1.3 var(--text)}
+#temps-compara svg{flex:none}
+#temps-compara[aria-expanded=true] path:last-child,#temps-compara[aria-expanded=false] span:last-child,
+#temps-compara[aria-expanded=true] span:first-of-type{display:none}
+#temps-compara:hover{text-decoration:underline;text-underline-offset:3px}
+#temps-tria-segon{max-width:none;margin-bottom:8px}
 #temps-tria label{font-size:.88rem;font-weight:800}
-#temps-muni{display:block;width:100%;min-width:0;max-width:100%;color:var(--ink);background:white;
+#temps-muni,#temps-segon{display:block;width:100%;min-width:0;max-width:100%;color:var(--ink);background:white;
   padding:10px 14px;font:700 1.06rem/1.3 var(--text);border:2px solid var(--ink);border-radius:10px;min-height:50px}
 .temps-enllacos{display:flex;flex-wrap:wrap;column-gap:22px}
 .temps-enllacos a{font-size:.95rem;line-height:1.4;padding-block:11px}
@@ -227,10 +234,15 @@ img,svg{max-width:100%}
 .temps-primera{display:grid;grid-template-columns:1fr auto;align-items:end;column-gap:12px;margin:20px 0 10px;
   padding-block:14px;border-block:1px solid #ccc9c4}
 .temps-primera span{grid-column:1/-1;font-size:.84rem;font-weight:800}
-#temps-clau::before,#temps-grups li::before{content:"";display:inline-block;width:14px;height:14px;margin-right:7px;
+#temps-parella{display:grid;grid-column:1/-1;grid-template-columns:inherit;column-gap:inherit;row-gap:inherit;
+  align-items:end;padding-top:10px;margin-top:12px;border-top:1px solid var(--vora)}
+.temps-tira{grid-column:1/-1;display:flex;gap:2px;margin-top:7px}
+.temps-tira i{height:13px;flex:1;background:white;border:1px solid var(--ink);border-radius:2px}
+.temps-tira i.ple{background:var(--color-grup)}
+#temps-clau:not(.sense-dades)::before,#temps-clau-segon:not(.sense-dades)::before,#temps-grups li::before{content:"";display:inline-block;width:14px;height:14px;margin-right:7px;
   vertical-align:-2px;border-radius:50%;border:1.5px solid var(--ink);background:var(--color-grup,#8b8b8b)}
 #temps-detall{margin-top:14px;border-top:1px solid #ccc9c4}
-#temps-detall summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;min-height:44px;
+#temps-detall summary{display:flex;align-items:center;justify-content:space-between;gap:6px;overflow-wrap:anywhere;cursor:pointer;min-height:44px;
   font-size:.95rem;font-weight:800;list-style:none}
 #temps-detall summary::-webkit-details-marker{display:none}
 #temps-detall summary::after{content:"+";font:700 1.4rem var(--display)}

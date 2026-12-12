@@ -31,6 +31,7 @@ T = {
   'temps_titol':'Qui va guanyar les eleccions?',
   'temps_text':'Tria el municipi i l’any. Cada punt és una regidoria. Obre el repartiment per veure els altres grups del ple.',
   'tria':'Municipi','any':'Any de les eleccions','anterior':'Eleccions anteriors','seguent':'Eleccions següents',
+  'temps_compara':'Compara amb un altre municipi','temps_tanca':'Deixa de comparar','temps_segon':'Segon municipi',
   'mes_votada':'Llista més votada','repartiment':'Repartiment del ple',
   'families':'Els altres grups es mostren per família política. Les llistes locals es compten juntes.',
   'llistes':'Resultats per candidatura · Generalitat de Catalunya',
@@ -70,6 +71,7 @@ T = {
   'temps_titol':'¿Quién ganó las elecciones?',
   'temps_text':'Elige el municipio y el año. Cada punto representa a un concejal. Abre el reparto para ver los demás grupos del pleno.',
   'tria':'Municipio','any':'Año de las elecciones','anterior':'Elecciones anteriores','seguent':'Elecciones siguientes',
+  'temps_compara':'Compara con otro municipio','temps_tanca':'Deja de comparar','temps_segon':'Segundo municipio',
   'mes_votada':'Lista más votada','repartiment':'Reparto del pleno',
   'families':'Los demás grupos se muestran por familia política. Las listas locales se cuentan juntas.',
   'llistes':'Resultados por candidatura · Generalitat de Catalunya',
@@ -767,6 +769,14 @@ PAGE = '''<!doctype html>
         <p>{temps_text}</p>
         <label for="temps-muni">{tria}</label>
         <select id="temps-muni"></select>
+        <button id="temps-compara" type="button" aria-expanded="false" aria-controls="temps-tria-segon temps-parella" hidden>
+          <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2 8H14"/><path d="M8 2V14"/></svg>
+          <span>{temps_compara}</span><span>{temps_tanca}</span>
+        </button>
+        <div id="temps-tria-segon" hidden>
+          <label for="temps-segon">{temps_segon}</label>
+          <select id="temps-segon"></select>
+        </div>
       </div>
       <div class="temps-enllacos">
         <a id="temps-fitxa" href="{obs_url}m/badalona/#historia"{obs_hl}>{exemple}</a>
@@ -794,6 +804,12 @@ PAGE = '''<!doctype html>
             <span class="nomes-lectors" id="temps-context"></span>
             <span id="temps-clau">{mes_votada}</span><strong id="temps-partit"></strong>
             <b id="temps-regidors"></b>
+            <div class="temps-tira" id="temps-tira" aria-hidden="true" hidden></div>
+            <div id="temps-parella" hidden>
+              <span id="temps-clau-segon"></span><strong id="temps-partit-segon"></strong>
+              <b id="temps-regidors-segon"></b>
+              <div class="temps-tira" id="temps-tira-segon" aria-hidden="true"></div>
+            </div>
           </div>
           <div class="temps-slider">
             <button type="button" id="temps-menys" aria-label="{anterior}">{fletxa}</button>

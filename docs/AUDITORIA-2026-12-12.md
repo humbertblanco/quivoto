@@ -34,11 +34,18 @@ La portada en català passa de 60.899 a 39.955 bytes HTML. La fitxa de Badalona 
 - 7 XML de sitemap, 18.812 HTML, 17.545 URL indexables, 1.267 exclusions i 48.295 blocs JSON-LD amb sintaxi vàlida. Quatre títols superen el llindar editorial de 60 caràcters. Conservem el nom de les candidatures per identificar-les bé.
 - La comprovació de formularis simula la resposta de l'API. No prova el lliurament de correus. La revisió de navegació cobreix una mostra de pàgines i amplades en Chromium. Queda pendent contrastar-la amb lectors de pantalla reals i Safari a iOS.
 
+## Revisió del 13 de desembre
+
+Les mides de la taula corresponen a la primera publicació. La segona incorpora la [comparació electoral de dos municipis](https://quivoto.cat/?municipi=badalona&amb=barcelona&any=2023#historia). Cada segment representa una regidoria i cada fila té el seu propi total. Amb el control d’any es poden comparar plens de mides diferents. L’enllaç compartit conserva tots dos municipis, l’any i l’estat del detall del primer ple.
+
+La capçalera municipal reuneix l’alcaldia i les dades del seu grup. Quan es coneix la composició del ple, el recompte enllaça amb les candidatures. Al mòbil es pot canviar de tema des de la barra superior. La [fitxa completa](https://quivoto.cat/observatori/m/badalona/#tema-tot) inclou cerca per apartats, descàrregues i una opció per desplegar tots els detalls.
+
+La comparació amb la còpia anterior al redisseny manté els 232.655 indicadors dels 947 municipis, amb els mateixos valors, anys i fonts. Hi ha 26.940 apartats a l’índex i 11.307 plens amb repartiment. La font permet identificar totes les candidatures en 2.517 casos. En els altres 8.790, les regidories de la resta del ple s’agrupen per família política. La paleta és compartida amb l’Observatori. Les llistes locals sense color conegut es representen en gris.
+
 ## Fins a les municipals
 
 1. **Mesurar l'entrada des dels cercadors.** Quan hi hagi accés a Search Console, comparar clics, impressions i CTR durant 28 dies amb els 28 anteriors. Separar marca, noms d'electes, «alcalde de + municipi», «resultats municipals + municipi» i «eleccions municipals 2027». Revisar per separat la portada, les fitxes i la guia. Una URL indexable no garanteix que Google l'hagi indexada.
 2. **Revisar el calendari i les dades.** Quan es publiqui el decret, actualitzar la [guia](https://quivoto.cat/observatori/municipals/) a partir de la font oficial. Mantenir separades la data de generació i la data efectiva de cada dada. Incorporar les candidatures i programes de 2027 quan se'n pugui acreditar la procedència.
 3. **Provar la comprensió.** Demanar a persones que no coneguin el projecte que trobin qui governa, quina llista va obtenir més vots i quin és el deute per habitant. Anotar en quins passos s'encallen i si identifiquen l'any de cada xifra.
-4. **Següent funcionalitat proposada.** Comparar dos municipis amb la mateixa línia del temps, amb controls sincronitzats i un enllaç compartible. Fer servir percentatges i escons per no confondre la mida del ple amb el suport electoral.
 
 Les ordres de regeneració, proves, publicació i recuperació són a [DESPLEGAMENT.md](DESPLEGAMENT.md).

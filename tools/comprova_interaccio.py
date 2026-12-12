@@ -56,6 +56,18 @@ def comprova(browser, ample, idioma):
     expect(l('#temps-seients circle[fill="#ffffff"]')).to_have_count(0)
     l('#temps-copia').click()
     assert pagina.evaluate('window.enllac') == inici + '?municipi=badalona&any=2023&ple=1#historia'
+    l('#temps-compara').click()
+    l('#temps-segon').select_option('barcelona')
+    expect(l('#temps-partit-segon')).to_have_text('TriasxBCN-CM')
+    expect(l('#temps-regidors-segon')).to_contain_text('11 de 41')
+    expect(l('#temps-segon option[value="badalona"]')).to_be_disabled()
+    l('#temps-menys').click()
+    expect(l('#temps-partit-segon')).to_contain_text('ERC')
+    l('#temps-copia').click()
+    assert pagina.evaluate('window.enllac') == inici + '?municipi=badalona&amb=barcelona&any=2019&ple=1#historia'
+    l('#temps-mes').click()
+    l('#temps-compara').click()
+    expect(l('#temps-parella')).not_to_be_visible()
     l('#temps-detall summary').click()
     expect(l('#temps-seients circle[fill="#ffffff"]')).to_have_count(9)
     l('#temps-play').click()
@@ -108,6 +120,10 @@ def comprova(browser, ample, idioma):
     l('#cerca-camp').press('Enter')
     pagina.wait_for_url(BASE + '/observatori/m/badalona/')
     expect(l('main')).to_have_attribute('data-tema', 'resum')
+    expect(l('.fx-govern .nom-alcaldia')).to_be_visible()
+    l('.fx-lloc summary').click()
+    expect(l('.fx-lloc .entrada')).to_be_visible()
+    l('.fx-lloc summary').click()
     assert pagina.evaluate('document.documentElement.scrollWidth <= innerWidth')
     for tema in ('diners', 'govern', 'vot', 'poble', 'fonts', 'tot', 'resum'):
         if ample >= 1180:
@@ -143,6 +159,13 @@ def comprova(browser, ample, idioma):
     pagina.goto(BASE + '/observatori/m/badalona/#historia')
     expect(l('main')).to_have_attribute('data-tema','vot')
     expect(l('#historia')).to_be_in_viewport()
+    if ample < 1180:
+        # La barra apareix quan l'índex ja ha sortit de la pantalla.
+        pagina.evaluate("window.scrollBy(0, 480)")
+        expect(l('#temes-rapid')).to_be_visible()
+        l('#temes-rapid').select_option('diners')
+        expect(l('main')).to_have_attribute('data-tema', 'diners')
+        expect(l('#temes-tria')).to_be_in_viewport()
     assert not errors, errors[:5]
     print(ample, idioma, 'Cronologia, brúixola, alta simulada, cerca, temes, historial i enllaços correctes.')
     pagina.close()
