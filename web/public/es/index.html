@@ -3,144 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>quienvoto — ¿A quién votas en tu pueblo? Municipales 2027</title>
-<meta name="description" content="Brújula electoral para las municipales del 23 de mayo de 2027 y observatorio de los 947 municipios de Cataluña. 25 afirmaciones para ver quién piensa como tú.">
-<link rel="canonical" href="https://quienvoto.es/">
+<title>Elecciones municipales 2027 en Cataluña | quivoto</title>
+<meta name="description" content="Consulta quién gobierna en los 947 municipios de Cataluña, los resultados desde 1979 y las cuentas del ayuntamiento. Prueba la brújula electoral municipal.">
+<link rel="canonical" href="https://quivoto.cat/es/">
 <link rel="alternate" hreflang="ca" href="https://quivoto.cat/">
-<link rel="alternate" hreflang="es" href="https://quienvoto.es/">
+<link rel="alternate" hreflang="es" href="https://quivoto.cat/es/">
 <link rel="alternate" hreflang="x-default" href="https://quivoto.cat/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="quienvoto">
-<meta property="og:title" content="quienvoto — ¿A quién votas en tu pueblo? Municipales 2027">
-<meta property="og:description" content="Brújula electoral para las municipales del 23 de mayo de 2027 y observatorio de los 947 municipios de Cataluña. 25 afirmaciones para ver quién piensa como tú.">
-<meta property="og:url" content="https://quienvoto.es/">
-<meta property="og:image" content="https://quienvoto.es/assets/og.png">
+<meta property="og:site_name" content="quivoto">
+<meta property="og:title" content="Elecciones municipales 2027 en Cataluña | quivoto">
+<meta property="og:description" content="Consulta quién gobierna en los 947 municipios de Cataluña, los resultados desde 1979 y las cuentas del ayuntamiento. Prueba la brújula electoral municipal.">
+<meta property="og:url" content="https://quivoto.cat/es/">
+<meta property="og:image" content="https://quivoto.cat/assets/portada-es.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="quienvoto: la papeleta mascota y la pregunta «¿A quién votas en tu pueblo?»">
+<meta property="og:image:alt" content="La papeleta de quivoto en la plaza y la pregunta «¿Quién manda en tu pueblo?»">
 <meta property="og:locale" content="es_ES">
 <meta property="og:locale:alternate" content="ca_ES">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="quienvoto — ¿A quién votas en tu pueblo? Municipales 2027">
-<meta name="twitter:description" content="Brújula electoral para las municipales del 23 de mayo de 2027 y observatorio de los 947 municipios de Cataluña. 25 afirmaciones para ver quién piensa como tú.">
-<meta name="twitter:image" content="https://quienvoto.es/assets/og.png">
-<meta name="twitter:image:alt" content="quienvoto: la papeleta mascota y la pregunta «¿A quién votas en tu pueblo?»">
+<meta name="twitter:title" content="Elecciones municipales 2027 en Cataluña | quivoto">
+<meta name="twitter:description" content="Consulta quién gobierna en los 947 municipios de Cataluña, los resultados desde 1979 y las cuentas del ayuntamiento. Prueba la brújula electoral municipal.">
+<meta name="twitter:image" content="https://quivoto.cat/assets/portada-es.png">
+<meta name="twitter:image:alt" content="La papeleta de quivoto en la plaza y la pregunta «¿Quién manda en tu pueblo?»">
 <meta name="theme-color" content="#FBF7EE">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/fonts.css">
-<link rel="stylesheet" href="/assets/styles.css?v=3c16aea2">
-<link rel="stylesheet" href="/assets/cercador.css?v=52187249">
-<style>
-/* ---------- Observatori: el que ja es pot obrir avui ----------------------
-   Tres peces que no s'assemblen, perquè no fan la mateixa feina: les xifres,
-   números sobre una ratlla de tinta i sense caixa; el que hi ha de nou, dues
-   cartes diferents (la del poble, blanca i amb llista; la de per sobre,
-   lavanda i amb els tres pisos); i la resta de portes, files subratllades.
-   Abans eren deu caixes iguals amb la mateixa ombra.
-   L'amplada del contingut és la del hero (l'ample menys els dos marges), perquè
-   a l'escriptori el text d'aquesta banda comenci a la mateixa ratlla. */
-.observatori{background:var(--menta);border-top:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);padding:var(--e5) var(--e3)}
-.obs-cos{max-width:calc(var(--ample) - 2 * var(--e3));margin:0 auto}
-.observatori .micro{color:var(--ink)}
-.observatori h2{max-width:20ch;margin-bottom:var(--e2)}
-.obs-entrada{font-size:1.12rem;max-width:56ch}
-/* El text de sota de cada xifra va en tinta i no en el gris suau: sobre la
-   menta, el gris no arriba al contrast que demana el text petit. */
-.obs-xifres{list-style:none;margin:var(--e4) 0 0;padding:var(--e3) 0 0;border-top:2.5px solid var(--ink);
-  display:grid;gap:var(--e3);grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
-.obs-xifres li{margin:0;padding:0}
-.obs-xifres b{display:block;font-family:var(--display);font-weight:900;line-height:.95;
-  letter-spacing:-.04em;font-size:clamp(2.2rem,5vw,3.2rem);font-variant-numeric:tabular-nums}
-.obs-xifres span{display:block;margin-top:6px;font-size:.92rem;font-weight:700;line-height:1.35;max-width:22ch}
-
-.obs-subtitol{font-size:clamp(1.3rem,2.6vw,1.6rem);letter-spacing:-.02em;margin:var(--e5) 0 var(--e3)}
-.obs-nou{display:grid;gap:var(--e3);grid-template-columns:minmax(0,1fr)}
-@media(min-width:860px){.obs-nou{grid-template-columns:1.2fr 1fr;align-items:start;gap:var(--e4)}}
-.obs-carta{background:var(--paper-2);border:2.5px solid var(--ink);border-radius:var(--r-l);
-  padding:var(--e3);box-shadow:5px 5px 0 var(--ink)}
-.obs-carta h4{font-family:var(--display);font-weight:900;letter-spacing:-.02em;
-  font-size:clamp(1.35rem,2.4vw,1.6rem);line-height:1.05;margin:0 0 var(--e1)}
-.obs-carta p{margin:0 0 var(--e2);line-height:1.5}
-.obs-llista{list-style:none;margin:0 0 var(--e1);padding:0;display:grid;gap:10px}
-.obs-llista li{position:relative;padding-left:24px;font-size:.95rem;line-height:1.45}
-.obs-llista li::before{content:"";position:absolute;left:0;top:.42em;width:9px;height:9px;
-  border-radius:50%;background:var(--coral);border:2px solid var(--ink)}
-.obs-carta-ens{background:var(--lavanda);transform:rotate(.6deg)}
-/* Els tres pisos: la diputació a dalt i estreta, l'ajuntament a baix i ample.
-   És un dibuix (aria-hidden): el text de la carta ja ho diu tot. */
-.obs-pisos{list-style:none;margin:0 0 var(--e3);padding:0;display:grid;gap:6px;justify-items:center}
-.obs-pisos li{width:100%;text-align:center;font-size:.82rem;font-weight:800;line-height:1.2;
-  padding:8px 10px;background:var(--paper-2);border:2px solid var(--ink);border-radius:var(--r-s)}
-.obs-pisos li:nth-child(1){width:54%}
-.obs-pisos li:nth-child(2){width:77%}
-.obs-pisos li:nth-child(3){background:var(--presec)}
-/* Enllaç de text, com «.navega» a l'Observatori: subratllat i prou, sense fletxa. */
-.obs-carta .obs-enllac{margin:0}
-.obs-enllac a{display:inline-flex;align-items:center;min-height:44px;font-weight:800;
-  text-decoration:underline;text-decoration-color:var(--coral);text-decoration-thickness:2.5px;text-underline-offset:5px}
-.obs-enllac a:hover{color:inherit;text-decoration-color:var(--ink)}
-
-.obs-portes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);column-gap:var(--e4)}
-@media(min-width:700px){.obs-portes{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:1000px){.obs-portes{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.obs-portes li{margin:0;border-top:2px solid rgba(30,27,46,.28)}
-.obs-portes a{display:block;padding:14px 0 18px;text-decoration:none;color:var(--ink)}
-.obs-portes a:hover{color:var(--ink)}
-.obs-portes b{font-family:var(--display);font-weight:800;font-size:1.15rem;letter-spacing:-.01em;
-  text-decoration:underline;text-decoration-color:var(--coral);text-decoration-thickness:2.5px;text-underline-offset:4px}
-.obs-portes a:hover b{text-decoration-color:var(--ink)}
-.obs-portes span{display:block;margin-top:5px;font-size:.93rem;line-height:1.45}
-.obs-accions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--e2);margin:var(--e4) 0 0}
-.obs-nota{margin:var(--e2) 0 0;font-size:.9rem;max-width:52ch}
-
-/* ---------- la demostració jugable ----------------------------------------
-   Les afirmacions són reals i encara no estan validades. L'avís va a dalt de
-   tot i amb el mateix pes visual que la resta: no és lletra petita. */
-.exemple{align-items:start}
-.prova-avis{margin:0 0 var(--e2);font-size:.84rem;line-height:1.45;
-  background:var(--presec);color:var(--ink);border:2.5px solid var(--ink);border-radius:var(--r-m);
-  padding:11px 15px;box-shadow:3px 3px 0 var(--ink)}
-.prova-barra{height:12px;border:2.5px solid var(--ink);border-radius:var(--r-max);
-  background:var(--paper-2);overflow:hidden;margin:0 0 var(--e3)}
-.prova-barra i{display:block;height:100%;background:var(--ink);transition:width .25s ease}
-#prova-text{min-height:3.5em}
-.cara-boto{flex:1 1 0;min-width:0;background:none;border:0;padding:2px;margin:0;
-  cursor:pointer;line-height:0;border-radius:var(--r-max);transition:transform .12s ease}
-.cara-boto .cara-escala{width:100%;height:auto;max-width:80px;display:block;margin:0 auto}
-.cara-boto:hover{transform:translateY(-5px)}
-.cara-boto:active{transform:translateY(0)}
-
-.prova-fet{background:var(--paper-2);border:3px solid var(--ink);border-radius:var(--r-l);
-  padding:var(--e3);box-shadow:8px 8px 0 var(--menta);transform:rotate(.7deg)}
-.prova-titol{font-size:1.35rem;margin:0 0 var(--e3)}
-.prova-grups{list-style:none;margin:0 0 var(--e3);padding:0;display:grid;gap:14px}
-.prova-grups li{display:grid;gap:3px}
-.prova-cap{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:10px;
-  font-size:.9rem;font-weight:800;line-height:1.2}
-.prova-sub{font-size:.72rem;font-weight:700;color:var(--ink-suau);margin-bottom:3px}
-.prova-pct{font-family:var(--display);font-weight:900;font-size:1.15rem;letter-spacing:-.03em}
-.prova-bar{display:block;height:14px;border:2.5px solid var(--ink);border-radius:var(--r-max);
-  background:var(--paper);overflow:hidden}
-.prova-bar i{display:block;height:100%;background:var(--lavanda)}
-.prova-grups li.cap .prova-bar i{background:var(--coral)}
-.prova-nota,.prova-mes{font-size:.84rem;line-height:1.5;color:var(--ink-suau);margin:0 0 var(--e2)}
-.prova-detall{border-top:2px dashed var(--vora);border-bottom:2px dashed var(--vora);
-  padding:var(--e2) 0;margin:0 0 var(--e2)}
-.prova-detall summary{cursor:pointer;font-weight:800;font-size:.88rem}
-.prova-detall ol{margin:var(--e2) 0 0;padding-left:1.15rem;display:grid;gap:var(--e2)}
-.prova-detall li{font-size:.82rem;line-height:1.45}
-.prova-detall b{display:block;font-weight:800;margin-bottom:4px}
-.prova-teva,.prova-ple{display:block;color:var(--ink-suau)}
-.prova-accions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--e2);margin:0}
-.prova-altres{font-weight:800;font-size:.88rem}
-.prova-torna{background:none;border:0;padding:0;font:inherit;font-size:.88rem;font-weight:800;
-  color:var(--ink-suau);text-decoration:underline;cursor:pointer}
-@media(prefers-reduced-motion:reduce){
-  .cara-boto,.prova-barra i{transition:none}
-}
-</style>
+<link rel="stylesheet" href="/assets/styles.css?v=b32a96bf">
+<link rel="stylesheet" href="/assets/cercador.css?v=3a329363">
+<link rel="preload" href="/assets/fonts/QGYtz_0dZAGKJJ4t3HtoW4XGnfBI.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="robots" content="index,follow,max-image-preview:large">
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://quivoto.cat/#organitzacio", "name": "quivoto", "legalName": "Damos en el Blanco, S.L.", "url": "https://quivoto.cat/", "logo": "https://quivoto.cat/assets/og.png", "email": "hola@quivoto.cat", "description": "Portal que reuneix les dades obertes dels 947 ajuntaments de Catalunya: qui governa, què s'hi ha votat des del 1979 i com estan els comptes, amb la font de cada xifra.", "founder": {"@type": "Person", "@id": "https://quivoto.cat/#humbert-blanco", "name": "Humbert Blanco", "sameAs": ["https://x.com/humbertblanco", "https://github.com/humbertblanco"]}, "areaServed": {"@type": "AdministrativeArea", "name": "Catalunya"}, "knowsLanguage": "ca", "publishingPrinciples": "https://quivoto.cat/premsa.html#com-treballem", "sameAs": ["https://github.com/humbertblanco/quivoto"]}, {"@type": "WebSite", "@id": "https://quienvoto.es/#lloc", "name": "quienvoto", "url": "https://quienvoto.es/", "description": "Brújula electoral para las municipales del 23 de mayo de 2027 y observatorio de los 947 municipios de Cataluña. 25 afirmaciones para ver quién piensa como tú.", "inLanguage": "es", "publisher": {"@id": "https://quivoto.cat/#organitzacio"}}]}
+{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://quivoto.cat/#organitzacio", "name": "quivoto", "legalName": "Damos en el Blanco, S.L.", "url": "https://quivoto.cat/", "logo": "https://quivoto.cat/assets/og.png", "email": "hola@quivoto.cat", "description": "Portal que reuneix les dades obertes dels 947 ajuntaments de Catalunya: qui governa, què s'hi ha votat des del 1979 i com estan els comptes, amb la font de cada xifra.", "founder": {"@type": "Person", "@id": "https://quivoto.cat/#humbert-blanco", "name": "Humbert Blanco", "sameAs": ["https://x.com/humbertblanco", "https://github.com/humbertblanco"]}, "areaServed": {"@type": "AdministrativeArea", "name": "Catalunya"}, "knowsLanguage": "ca", "publishingPrinciples": "https://quivoto.cat/premsa.html#com-treballem", "sameAs": ["https://github.com/humbertblanco/quivoto"]}, {"@type": "WebSite", "@id": "https://quivoto.cat/#lloc", "name": "quivoto", "url": "https://quivoto.cat/", "description": "Consulta quién gobierna en los 947 municipios de Cataluña, los resultados desde 1979 y las cuentas del ayuntamiento. Prueba la brújula electoral municipal.", "inLanguage": ["ca", "es"], "publisher": {"@id": "https://quivoto.cat/#organitzacio"}}, {"@type": "WebPage", "@id": "https://quivoto.cat/es/#pagina", "url": "https://quivoto.cat/es/", "name": "Elecciones municipales 2027 en Cataluña | quivoto", "description": "Consulta quién gobierna en los 947 municipios de Cataluña, los resultados desde 1979 y las cuentas del ayuntamiento. Prueba la brújula electoral municipal.", "isPartOf": {"@id": "https://quivoto.cat/#lloc"}, "inLanguage": "es", "publisher": {"@id": "https://quivoto.cat/#organitzacio"}, "primaryImageOfPage": {"@type": "ImageObject", "url": "https://quivoto.cat/assets/portada-es.png"}}]}
 </script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-9ZB1XZ3LHT"></script>
@@ -156,11 +49,10 @@
 <a class="salta" href="#contingut">Ir al contenido</a>
 
 <header class="capcalera">
-  <a class="logo" href="/es/"><span class="marca" style="font-size:30px">quienvoto</span></a>
-  <nav class="menu" id="menu-seccions" aria-label="Secciones del Observatorio"><a href="https://quivoto.cat/observatori/" hreflang="ca">Observatori</a><a href="https://quivoto.cat/observatori/els947.html" hreflang="ca">Els 947</a><a href="https://quivoto.cat/observatori/mapa/" hreflang="ca">Mapa</a><a href="https://quivoto.cat/observatori/ranquings/" hreflang="ca">Rànquings</a><a href="https://quivoto.cat/observatori/c/" hreflang="ca">Comarques</a><a href="https://quivoto.cat/observatori/partit/" hreflang="ca">Partits</a><a href="https://quivoto.cat/observatori/trajectoria/" hreflang="ca">Trajectòries</a><a href="https://quivoto.cat/observatori/comparador/" hreflang="ca">Comparador</a><a href="https://quivoto.cat/observatori/municipals/" hreflang="ca">Com es vota</a></nav>
+  <a class="logo" href="/es/"><span class="marca">quivoto</span></a>
+  <nav class="menu" id="menu-seccions" aria-label="Secciones del Observatorio"><a href="/observatori/" hreflang="ca">Observatori</a><a href="/observatori/els947.html" hreflang="ca">Els 947</a><a href="/observatori/mapa/" hreflang="ca">Mapa</a><a href="/observatori/ranquings/" hreflang="ca">Rànquings</a><a href="/observatori/c/" hreflang="ca">Comarques</a><a href="/observatori/partit/" hreflang="ca">Partits</a><a href="/observatori/trajectoria/" hreflang="ca">Trajectòries</a><a href="/observatori/comparador/" hreflang="ca">Comparador</a><a href="/observatori/municipals/" hreflang="ca">Com es vota</a></nav>
   <span class="ranura-cerca"></span>
-  <span class="etiqueta">Pronto</span>
-  <a href="https://quivoto.cat" hreflang="ca" class="idioma">Català</a>
+  <a href="/" hreflang="ca" class="idioma">Català</a>
 </header>
 <script id="capcalera-menu">(function () {
   var cap = document.currentScript && document.currentScript.previousElementSibling;
@@ -192,44 +84,82 @@
   });
 })();</script>
 <!-- generat per packages/pipeline/src/publish/cercador.ts: no editar a mà -->
-<dialog class="cercador" data-base="/observatori/" aria-label="Cerca un municipi, una persona, un partit o un bloc d'aquesta pàgina">
-  <form method="dialog" class="cerca-cap">
+<dialog class="cercador" data-base="/observatori/" aria-label="Cerca a l’Observatori">
+  <div class="cerca-cap">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 L21 21"/></svg>
-    <input type="search" id="cerca-camp" autocomplete="off" spellcheck="false"
+    <input type="search" id="cerca-camp" autocomplete="off" spellcheck="false" enterkeyhint="go" maxlength="120"
            role="combobox" aria-expanded="false" aria-controls="cerca-llista" aria-autocomplete="list"
-           placeholder="Busca tu pueblo o un concejal" aria-label="Cerca">
-    <button value="tanca" class="cerca-tanca">Esc</button>
-  </form>
-  <div class="cerca-resultats" id="cerca-llista" role="listbox" aria-label="Resultats"></div>
+           placeholder="Municipio, nombre o lista" aria-label="Cerca">
+    <button type="button" class="cerca-tanca" aria-label="Tanca la cerca">Tanca</button>
+  </div>
+  <div class="cerca-resultats" id="cerca-llista" role="listbox" aria-label="Resultats" hidden></div>
+  <div class="cerca-peu">
+    <span role="status" aria-atomic="true"></span>
+    <button type="button" class="cerca-accio" hidden></button>
+  </div>
 </dialog>
 
 <main id="contingut">
 
 <section class="hero">
-  <p class="micro">Municipales · 23 de mayo de 2027</p>
-  <h1>¿A quién votas<br>en tu pueblo?</h1>
-  <div class="hero-cos">
-    <div>
-      <form class="cerca-hero" role="search" action="https://quivoto.cat/observatori/" method="get">
-        <label for="cerca-hero-camp"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 L21 21"/></svg><span class="nomes-lectors">Busca tu pueblo o un concejal</span></label>
-        <input id="cerca-hero-camp" type="search" name="q" data-cerca-camp autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Busca tu pueblo o un concejal">
+  <div class="hero-text">
+    <a class="data-vot" href="/observatori/municipals/" hreflang="ca"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4M8 15h3"/></svg>Municipales · 23 de mayo de 2027</a>
+    <h1>¿Quién manda<br>en tu <span>pueblo?</span></h1>
+    <p class="entrada">Descubre quién gobierna, cómo gasta el dinero y qué se ha votado en los 947 municipios de Cataluña.</p>
+    <form class="cerca-hero" role="search" action="/observatori/" method="get">
+        <label for="cerca-hero-camp"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 L21 21"/></svg><span class="nomes-lectors">Municipio, nombre o lista</span></label>
+        <input id="cerca-hero-camp" type="search" name="q" data-cerca-camp autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Municipio, nombre o lista">
+        <button type="submit" class="anar" aria-label="Buscar"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7"/></svg></button>
       </form>
-      <p class="entrada">Las municipales no van de siglas: van de si se quita un carril, de si sube el IBI, de si se compran pisos. <strong>quienvoto</strong> te hace 25 preguntas sobre tu municipio y te dice quién piensa como tú.</p>
-      <form class="form-rapid" method="post" action="/api/subscribe.php" novalidate data-idioma="es">
-        <input type="hidden" name="lang" value="es">
-        <div class="ocult" aria-hidden="true"><label>No omplis això <input type="text" name="rebost" tabindex="-1" autocomplete="off"></label></div>
-        <label class="nomes-lectors" for="email-rapid">Tu correo</label>
-        <div class="fila">
-          <input id="email-rapid" type="email" name="email" required autocomplete="email" placeholder="Tu correo" inputmode="email">
-          <button type="submit" class="boto">Avísame</button>
-        </div>
-        <label class="consent"><input type="checkbox" name="consent" required> <span>Acepto recibir un aviso cuando quienvoto abra mi municipio y he leído la <a href="/privadesa.html">política de privacidad</a>.</span></label>
-        <p class="resposta" role="status" aria-live="polite"></p>
-      </form>
+    <div class="hero-links">
+      <a href="/observatori/els947.html" hreflang="ca">Todos los municipios</a>
+      <a href="/observatori/municipals/" hreflang="ca">Guía de las municipales</a>
     </div>
-    <div class="hero-mascota">
-      <svg class="papereta" width="210" height="245" viewBox="0 0 120 140" role="img" aria-label="La papereta, mascota de quivoto">
+  </div>
+  <svg class="vila" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 456" width="600" height="456" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="xiprer">
+      <path d="M0 0v-38" stroke-width="5"/>
+      <path d="M0-16c-23 0-12-79 0-79s23 79 0 79Z" fill="#76BF9B"/>
+      <path d="M0-18v-29m0 15-6-8" fill="none" stroke-width="3"/>
+    </g>
+    <g id="finestra" fill="#1E1B2E" stroke="none">
+      <rect width="11" height="19" rx="1"/>
+      <path d="M-2 23h15" stroke="#1E1B2E" stroke-width="3"/>
+    </g>
+    <g id="balco">
+      <path d="M0 23V8a8 8 0 0 1 16 0v15" fill="#fff"/>
+      <path d="M-4 16h24M-4 24h24M5 17v6m6 0v-6" fill="none" stroke-width="3"/>
+    </g>
+    <g id="nuvol" fill="#fff">
+      <path d="M0 0a16 16 0 0 1 17-17 26 26 0 0 1 50-2A19 19 0 0 1 89 0Z"/>
+    </g>
+    <g id="plataner">
+      <path d="M0-28c-31 6-40-26-26-40-6-13 4-23 11-25 8-20 36-14 36 4 15 3 19 18 12 28 8 18-9 37-33 33Z" fill="#BFE8D2"/>
+      <path d="M0 0v-69m0 26-15-15M1-55l12-12" fill="none"/>
+    </g>
+    <pattern id="punts" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#1E1B2E" opacity=".27"/>
+    </pattern>
+  </defs>
+  <g stroke="#1E1B2E" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" fill="none">
+    <g class="sol">
+      <circle cx="448" cy="106" r="52" fill="#FFD8B8"/>
+      <path d="M448 40V24m-47 35-12-12m-7 59h-16m129-47 12-12m7 59h16m-35 47 12 12M401 153l-12 12m59 7v16"/>
+    </g>
+    <use href="#nuvol" x="431" y="146"/>
+    <use href="#nuvol" transform="translate(49 175) scale(.8)"/>
+    <path d="M77 72q11-3 17 6 1-12 14-15m7-27q9 0 13 9 2-9 12-10m187 123q12-3 17 7 3-10 15-10"/>
+    <path fill="#C9C4F2" d="M38 339q53-47 107-65l18-23 28 8 45-36 32 19 71-22 15-22 18 7 22-33 34 29 32 11 22 32q34 20 83 92l-20 43H58Z"/>
+    <path fill="url(#punts)" stroke="none" d="m394 172 34 29 32 11 22 32q34 20 83 92l-172-31Z"/>
+    <path fill="#BFE8D2" d="M41 340q64-104 200-74 70 16 132-8 124-50 183 55v78H41Z"/>
+    <use href="#xiprer" x="508" y="322"/>
+    <use href="#xiprer" transform="translate(531 330) scale(.77)"/>
+    <use href="#xiprer" x="94" y="306"/>
+    <g class="vol">
+      <g transform="translate(141 -2) rotate(12 111 131)">
+        <g stroke="none"><svg class="papereta" width="210" height="245" viewBox="0 0 120 140" role="img" aria-label="La papereta, mascota de quivoto">
   <g class="cos">
     <path d="M18 14 H80 L102 36 V126 H18 Z" fill="#FFFFFF" stroke="#1E1B2E" stroke-width="4" stroke-linejoin="round"/>
     <path d="M80 14 V36 H102 Z" fill="#FFD8B8" stroke="#1E1B2E" stroke-width="4" stroke-linejoin="round"/>
@@ -249,91 +179,140 @@
     </g>
     <path class="creu" d="M31 46 l7 8 l14 -16" stroke="#E2735A" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
+</svg></g>
+      </g>
+      <path d="m168 75-26-6m17 24-41-8m33 26-14-2" stroke-width="5"/>
+    </g>
+    <path fill="#FFD8B8" d="M137 385V250h66v136"/>
+    <path fill="#E2735A" d="m126 253 43-34 46 34Z"/>
+    <use href="#finestra" x="151" y="266"/><use href="#finestra" x="178" y="266"/>
+    <path fill="#fff" d="M59 395V287h77v108Z"/>
+    <path fill="#E2735A" d="m49 287 17-25h53l26 25Z"/>
+    <use href="#balco" x="74" y="300"/><use href="#balco" x="106" y="300"/>
+    <path fill="#C9C4F2" d="M115 396v-76h87v76Z"/>
+    <path fill="#fff" d="m108 320 22-21h53l26 21Z"/>
+    <path d="M131 336v18m18-18v18m18-18v18" stroke-width="8"/>
+    <path fill="#FFD8B8" d="M444 396V283h63v113Z"/>
+    <path fill="#E2735A" d="m441 283 35-29 37 29Z"/>
+    <use href="#finestra" x="460" y="297"/><use href="#finestra" x="483" y="297"/>
+    <path fill="#fff" d="M472 396v-61h80v61Z"/>
+    <path fill="#E2735A" d="m464 335 21-24h52l22 24Z"/>
+    <use href="#finestra" x="489" y="347"/><use href="#finestra" x="512" y="347"/>
+    <g class="ajuntament">
+      <path fill="#FFD8B8" d="M204 390V283h238v107Z"/>
+      <path fill="#E2735A" d="m189 283 26-32h210l32 32Z"/>
+      <path fill="#fff" d="M194 283h258v10H194Z"/>
+      <path fill="url(#punts)" stroke="none" d="M238 294h160v96H238Z"/>
+      <use href="#balco" x="217" y="304"/><use href="#balco" x="410" y="304"/>
+      <use href="#finestra" x="219" y="353"/><use href="#finestra" x="411" y="353"/>
+      <path fill="#fff" d="M253 394V261h141v133Z"/>
+      <path d="M323 227v-57" stroke-width="5"/>
+      <path fill="#E2735A" d="M324 173q14-9 29-3t26-3v26q-10 8-26 3t-29 3Z"/>
+      <path fill="#FFD8B8" d="m240 265 83-51 83 51Z"/>
+      <circle cx="323" cy="244" r="13" fill="#fff"/>
+      <path d="M323 236v8l6 3" stroke-width="3"/>
+      <path d="M246 265h155v10H246Z" fill="#fff"/>
+      <use href="#balco" x="274" y="286"/><use href="#balco" x="314" y="286"/><use href="#balco" x="354" y="286"/>
+      <path fill="#FFD8B8" d="M246 320h155v9H246Z"/>
+      <path fill="#1E1B2E" d="M266 390v-32a15 15 0 0 1 30 0v32Zm42 0v-32a15 15 0 0 1 30 0v32Zm42 0v-32a15 15 0 0 1 30 0v32Z"/>
+      <path fill="#fff" d="M244 389h158v8H244Z"/>
+    </g>
+    <use href="#plataner" transform="translate(446 396) scale(.84)"/>
+    <use href="#plataner" transform="translate(58 396) scale(.91)"/>
+    <use href="#plataner" transform="translate(546 396) scale(1.05)"/>
+    <path d="M21 397h558M81 411h425m-282 13h78m49 0h46"/>
+    <g class="bus">
+      <rect x="102" y="354" width="137" height="48" rx="10" fill="#E2735A"/>
+      <path d="M113 364h15v14h-15Zm25 0h15v14h-15Zm25 0h15v14h-15Zm25 0h14v14h-14Zm27 0h24v14h-24Z" fill="#fff" stroke-width="3"/>
+      <path d="M104 388h84" stroke="#FFD8B8"/>
+      <circle cx="129" cy="401" r="10" fill="#1E1B2E"/><circle cx="212" cy="401" r="10" fill="#1E1B2E"/>
+      <path d="M129 401h.1m83 0h.1" stroke="#fff" stroke-width="7"/>
+    </g>
+    <path d="M18 380q2-9 12-10m460 18 4-10m2 10 5-4m-19 4-1-4"/>
+  </g>
 </svg>
-      <span class="segell" id="compte" data-plantilla="Faltan {dies} días para el 23 de mayo de 2027">Faltan 208 días para el 23 de mayo de 2027</span>
+
+</section>
+<nav class="dreceres" aria-label="Explora el Observatorio"><a href="/observatori/mapa/" hreflang="ca"><span aria-hidden="true"><svg class="icona" width="54" height="54" viewBox="0 0 48 48" role="img" aria-label="Habitatge" style="--retard: 0.0s"><g fill="#1E1B2E" stroke="#1E1B2E" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M7 22 L24 8 L41 22 V41 H7 Z"/><rect x="30" y="9" width="5" height="9"/></g><g fill="#E2735A"><path d="M7 22 L24 8 L41 22 V41 H7 Z"/><rect x="30" y="9" width="5" height="9"/></g><g class="cara"><circle cx="19" cy="28" r="3.6" fill="#FBF7EE"/><circle cx="29" cy="28" r="3.6" fill="#FBF7EE"/><g class="pupilles"><circle cx="19" cy="28.4" r="1.9" fill="#1E1B2E"/><circle cx="29" cy="28.4" r="1.9" fill="#1E1B2E"/></g><g class="parpelles"><rect x="15" y="23.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/><rect x="25" y="23.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/></g><path class="boca" d="M20 35.4 q4 3 8 0" stroke="#1E1B2E" stroke-width="2.1" fill="none" stroke-linecap="round"/></g></svg></span><span>Mapa de alcaldías</span><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7"/></svg></a><a href="/observatori/comparador/" hreflang="ca"><span aria-hidden="true"><svg class="icona" width="54" height="54" viewBox="0 0 48 48" role="img" aria-label="El ple" style="--retard: 0.0s"><g fill="#1E1B2E" stroke="#1E1B2E" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M7 33 A17 17 0 0 1 41 33 Z"/></g><g fill="#E2735A"><path d="M7 33 A17 17 0 0 1 41 33 Z"/></g><g class="cara"><circle cx="20" cy="22" r="3.6" fill="#FBF7EE"/><circle cx="28" cy="22" r="3.6" fill="#FBF7EE"/><g class="pupilles"><circle cx="20" cy="22.4" r="1.9" fill="#1E1B2E"/><circle cx="28" cy="22.4" r="1.9" fill="#1E1B2E"/></g><g class="parpelles"><rect x="16" y="17.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/><rect x="24" y="17.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/></g><path class="boca" d="M20 29.4 q4 3 8 0" stroke="#1E1B2E" stroke-width="2.1" fill="none" stroke-linecap="round"/></g></svg></span><span>Compara municipios</span><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7"/></svg></a><a href="/observatori/preguntes/" hreflang="ca"><span aria-hidden="true"><svg class="icona" width="54" height="54" viewBox="0 0 48 48" role="img" aria-label="Llengua" style="--retard: 0.0s"><g fill="#1E1B2E" stroke="#1E1B2E" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M11 8 H37 A4 4 0 0 1 41 12 V28 A4 4 0 0 1 37 32 H23 L14 40 V32 H11 A4 4 0 0 1 7 28 V12 A4 4 0 0 1 11 8 Z"/></g><g fill="#E2735A"><path d="M11 8 H37 A4 4 0 0 1 41 12 V28 A4 4 0 0 1 37 32 H23 L14 40 V32 H11 A4 4 0 0 1 7 28 V12 A4 4 0 0 1 11 8 Z"/></g><g class="cara"><circle cx="19" cy="17" r="3.6" fill="#FBF7EE"/><circle cx="29" cy="17" r="3.6" fill="#FBF7EE"/><g class="pupilles"><circle cx="19" cy="17.4" r="1.9" fill="#1E1B2E"/><circle cx="29" cy="17.4" r="1.9" fill="#1E1B2E"/></g><g class="parpelles"><rect x="15" y="12.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/><rect x="25" y="12.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/></g><path class="boca" d="M20 24.4 q4 3 8 0" stroke="#1E1B2E" stroke-width="2.1" fill="none" stroke-linecap="round"/></g></svg></span><span>Brújula electoral</span><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7"/></svg></a></nav>
+
+<section id="historia" class="historia" aria-labelledby="temps-titol">
+  <div class="dues">
+    <div>
+      <p class="sobre">Elecciones municipales · 1979–2023</p>
+      <h2 id="temps-titol">¿Quién ganó las elecciones?</h2>
+      <div id="temps-tria" hidden>
+        <p>Elige un municipio y mueve el año para ver cuántos concejales obtuvo la lista más votada.</p>
+        <label for="temps-muni">Municipio</label>
+        <select id="temps-muni"></select>
+      </div>
+      <a id="temps-fitxa" href="/observatori/m/badalona/#historia" hreflang="ca">Consulta los resultados de Badalona</a>
+    </div>
+    <div class="temps-ple">
+      <p role="status" id="temps-estat" hidden></p>
+      <div id="temps-grafic" hidden>
+        <div class="temps-urna">
+          <div class="temps-cap">
+            <h3 id="temps-nom"></h3>
+            <button type="button" id="temps-play" aria-label="Reproducir las elecciones" title="Reproducir las elecciones" aria-pressed="false">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path class="play" d="M4 2v16l13-8Z"/><path class="pausa" d="M4 3h4v14H4zm8 0h4v14h-4z"/></svg>
+            </button>
+            <button type="button" id="temps-copia" aria-label="Copia el enlace" title="Copia el enlace" hidden>
+              <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M9 14l6-6M6 11l-2 2a5 5 0 0 0 7 7l2-2m-2-12 2-2a5 5 0 0 1 7 7l-2 2"/></svg>
+            </button>
+          </div>
+          <div class="hemicicle" aria-hidden="true">
+            <svg id="temps-seients" viewBox="0 -6 340 183"></svg>
+            <b id="temps-any"></b>
+          </div>
+          <div class="temps-primera" aria-live="polite" aria-atomic="true">
+            <span class="nomes-lectors" id="temps-context"></span>
+            <span>Lista más votada</span><strong id="temps-partit"></strong>
+            <b id="temps-regidors"></b>
+          </div>
+          <div class="temps-slider">
+            <button type="button" id="temps-menys" aria-label="Elecciones anteriores"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7"/></svg></button>
+            <div>
+              <label class="nomes-lectors" for="temps-cursor">Año de las elecciones</label>
+              <input id="temps-cursor" type="range" min="1979" max="2023" step="4" value="2023">
+              <div class="temps-anys" aria-hidden="true"><span>1979</span><span>2023</span></div>
+            </div>
+            <button type="button" id="temps-mes" aria-label="Elecciones siguientes"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7"/></svg></button>
+          </div>
+        </div>
+        <p class="temps-font">La lista más votada no siempre obtiene la alcaldía. <a href="/observatori/dades/#historic" hreflang="ca">Datos del Consorci AOC</a></p>
+      </div>
     </div>
   </div>
 </section>
-
-<section class="xifres-banda">
-  <div class="cinta">
-      <div class="xifra"><b>25</b><span>afirmaciones de tu municipio</span></div>
-      <div class="xifra"><b>7</b><span>minutos</span></div>
-      <div class="xifra"><b>200</b><span>municipios, para empezar</span></div>
-      <div class="xifra"><b>0</b><span>cuentas y contraseñas</span></div>
+<section class="exemple dues" id="prova-seccio">
+  <div class="exemple-text">
+    <p class="sobre">Brújula electoral · Prueba</p>
+    <h2>¿Qué votarías tú en el pleno?</h2>
+    <p>Responde a cinco preguntas de Badalona y compara tus respuestas con lo que votaron los grupos municipales.</p>
+    <p class="prova-avis"><b>Prueba en revisión.</b> Las posiciones se deducen de las actas del pleno.</p>
+    <a href="/observatori/preguntes/" hreflang="ca">Busca la brújula de tu municipio <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7"/></svg></a>
   </div>
-</section>
-
-<section class="observatori">
-  <div class="obs-cos">
-    <p class="micro">Esto ya lo puedes abrir hoy</p>
-    <h2>La brújula es en 2027. El Observatorio ya está</h2>
-    <p class="obs-entrada">Quién manda en tu pueblo y con quién, qué se ha votado desde 1979, cómo están las cuentas y qué paga cada cual: los 947 municipios de Cataluña, uno a uno. Todo hecho con datos abiertos y cálculos que cualquiera puede repetir —ningún modelo de lenguaje de por medio— y cada cifra con su fuente al lado.</p>
-    <ul class="obs-xifres">
-      <li><b>947</b><span>municipios, cada uno con su ficha</span></li>
-      <li><b>9.094</b><span>electos que puedes buscar por su nombre</span></li>
-      <li><b>4</b><span>diputaciones y quién se sienta en ellas</span></li>
-      <li><b>40</b><span>consejos comarcales y quién se sienta en ellos</span></li>
-    </ul>
-    <h3 class="obs-subtitol">Qué hay de nuevo</h3>
-    <div class="obs-nou">
-      <article class="obs-carta">
-        <h4>La ficha de tu pueblo</h4>
-        <p>Quién manda y con quién, el pleno con nombres y apellidos, las elecciones desde 1979, las cuentas y los impuestos. Y ahora también:</p>
-        <ul class="obs-llista">
-          <li><b>La tira del pueblo</b>: quién ha tenido la alcaldía de 1979 a 2027, en una sola franja de colores.</li>
-          <li><b>Tus vecinos</b>: la deuda, el IBI y la participación, al lado de los pueblos con los que linda.</li>
-          <li><b>La casa</b>: el plan urbanístico, los pisos turísticos y lo que cuesta vivir allí.</li>
-          <li><b>El dinero de la Generalitat</b>: qué recibe el ayuntamiento y si le envía las cuentas.</li>
-          <li><b>Los servicios sociales</b>: a cuánta gente atienden y quién los presta.</li>
-          <li><b>Donde se vota a personas</b>: en los pueblos de menos de 250 habitantes, cuántos votos sacó cada persona en 2023.</li>
-        </ul>
-        <p class="obs-enllac"><a href="https://quivoto.cat/observatori/m/esplugues-de-llobregat/" hreflang="ca">Mira la de Esplugues de Llobregat</a></p>
-      </article>
-      <article class="obs-carta obs-carta-ens">
-        <ol class="obs-pisos" aria-hidden="true"><li>Diputación</li><li>Consejo comarcal</li><li>Tu ayuntamiento</li></ol>
-        <h4>Quién gobierna por encima de tu ayuntamiento</h4>
-        <p>Las 4 diputaciones y los 40 consejos comarcales. Nadie los vota directamente: quien se sienta en ellos sale de las municipales. Encontrarás quiénes son, cómo han llegado, qué cobran, qué gastan y qué reparten a los ayuntamientos.</p>
-        <p class="obs-enllac"><a href="https://quivoto.cat/observatori/ens/" hreflang="ca">Busca tu consejo y tu diputación</a></p>
-      </article>
-    </div>
-    <h3 class="obs-subtitol">Y lo que ya estaba</h3>
-    <ul class="obs-portes">
-      <li><a href="https://quivoto.cat/observatori/els947.html" hreflang="ca"><b>Los 947</b><span>Todos los municipios en una lista: dónde hubo pacto, dónde ha cambiado la alcaldía a mitad de mandato, dónde no hay oposición.</span></a></li>
-      <li><a href="https://quivoto.cat/observatori/mapa/" hreflang="ca"><b>El mapa</b><span>Los 947 pintados según quién manda, con los pactos, las mayorías y dónde se vota más a cada partido.</span></a></li>
-      <li><a href="https://quivoto.cat/observatori/comparador/" hreflang="ca"><b>El comparador</b><span>Hasta cuatro municipios medidos con la misma vara: deuda, gasto por habitante, impuestos y participación.</span></a></li>
-      <li><a href="https://quivoto.cat/observatori/c/" hreflang="ca"><b>Las comarcas</b><span>Cuántas alcaldías tiene cada fuerza en cada comarca, y dónde están las excepciones.</span></a></li>
-      <li><a href="https://quivoto.cat/observatori/dades/" hreflang="ca"><b>Los datos</b><span>Todo en CSV y JSON, con cada campo explicado y la fuente de cada cifra. Para comprobarnos y reutilizarlo.</span></a></li>
-      <li><a href="https://quivoto.cat/observatori/preguntes/" hreflang="ca"><b>Las preguntas</b><span>Las 25 preguntas de la brújula, escritas leyendo las actas del pleno. En siete municipios ya se pueden responder.</span></a></li>
-    </ul>
-    <p class="obs-accions"><a class="boto" href="https://quivoto.cat/observatori/" hreflang="ca">Abre el Observatorio</a></p>
-    <p class="obs-nota">Gratuito y sin registro. Google Analytics solo mide visitas de forma agregada. Las fichas están en catalán, que es la lengua de las fuentes oficiales. Es un borrador: trabajamos a la vista de todos y todavía no está revisado del todo.</p>
-  </div>
-</section>
-
-<section class="exemple" id="prova-seccio">
-  <div class="exemple-carta">
-    <div class="prova" id="prova">
-      <p class="prova-avis"><b>Demostración.</b> Afirmaciones reales del pleno, pero <b>todavía sin validar</b>: mira la evidencia antes de hacerles caso.</p>
-      <div class="prova-barra" role="presentation"><i id="prova-progres" style="width:0%"></i></div>
+  <div class="prova" id="prova">
+          <div class="prova-barra" role="presentation"><i id="prova-progres"></i></div>
       <article class="carta-afirmacio" id="prova-carta">
         <p class="etiqueta-muni">Badalona · <span id="prova-tema">Fiscalidad</span></p>
         <p class="afirmacio" id="prova-text" aria-live="polite">El Ayuntamiento debe congelar el tipo del impuesto sobre bienes inmuebles durante todo el próximo mandato.</p>
-        <div class="cares" id="prova-cares" role="group" aria-label="Qué opinas">
-        <button type="button" class="cara-boto" data-v="-2"><svg class="cara-escala" width="56" height="56" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#E2735A" stroke="#1E1B2E" stroke-width="2.5"/><path d="M20 34 q4 -3 8 0" stroke="#1E1B2E" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M14 20 l5 3 M34 20 l-5 3" stroke="#1E1B2E" stroke-width="2.2" stroke-linecap="round"/></svg><span class="nomes-lectors">Muy en desacuerdo</span></button>
-        <button type="button" class="cara-boto" data-v="-1"><svg class="cara-escala" width="56" height="56" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#FFD8B8" stroke="#1E1B2E" stroke-width="2.5"/><circle cx="19" cy="23" r="2.4" fill="#1E1B2E"/><circle cx="29" cy="23" r="2.4" fill="#1E1B2E"/><path d="M20 33 q4 -2 8 0" stroke="#1E1B2E" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><span class="nomes-lectors">Más bien no</span></button>
-        <button type="button" class="cara-boto" data-v="0"><svg class="cara-escala" width="56" height="56" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#FBF7EE" stroke="#1E1B2E" stroke-width="2.5"/><circle cx="19" cy="23" r="2.4" fill="#1E1B2E"/><circle cx="29" cy="23" r="2.4" fill="#1E1B2E"/><path d="M20 32 h8" stroke="#1E1B2E" stroke-width="2.2" stroke-linecap="round"/></svg><span class="nomes-lectors">Ni sí ni no</span></button>
-        <button type="button" class="cara-boto" data-v="1"><svg class="cara-escala" width="56" height="56" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#BFE8D2" stroke="#1E1B2E" stroke-width="2.5"/><circle cx="19" cy="23" r="2.4" fill="#1E1B2E"/><circle cx="29" cy="23" r="2.4" fill="#1E1B2E"/><path d="M20 30 q4 3 8 0" stroke="#1E1B2E" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><span class="nomes-lectors">Más bien sí</span></button>
-        <button type="button" class="cara-boto" data-v="2"><svg class="cara-escala" width="56" height="56" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#BFE8D2" stroke="#1E1B2E" stroke-width="2.5"/><path d="M19 29 q5 6 10 0 z" fill="#1E1B2E"/><path d="M15 21 q3 -4 6 0 M27 21 q3 -4 6 0" stroke="#1E1B2E" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><span class="nomes-lectors">Muy de acuerdo</span></button>
+        <div class="cares" id="prova-cares" hidden role="group" aria-label="Qué opinas">
+        <button type="button" class="cara-boto" title="Muy en desacuerdo" data-v="-2"><svg class="cara-escala" width="56" height="56" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#E2735A" stroke="#1E1B2E" stroke-width="2.5"/><path d="M20 34 q4 -3 8 0" stroke="#1E1B2E" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M14 20 l5 3 M34 20 l-5 3" stroke="#1E1B2E" stroke-width="2.2" stroke-linecap="round"/></svg><span class="nomes-lectors">Muy en desacuerdo</span></button>
+        <button type="button" class="cara-boto" title="Más bien no" data-v="-1"><svg class="cara-escala" width="56" height="56" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#FFD8B8" stroke="#1E1B2E" stroke-width="2.5"/><circle cx="19" cy="23" r="2.4" fill="#1E1B2E"/><circle cx="29" cy="23" r="2.4" fill="#1E1B2E"/><path d="M20 33 q4 -2 8 0" stroke="#1E1B2E" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><span class="nomes-lectors">Más bien no</span></button>
+        <button type="button" class="cara-boto" title="Ni sí ni no" data-v="0"><svg class="cara-escala" width="56" height="56" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#FBF7EE" stroke="#1E1B2E" stroke-width="2.5"/><circle cx="19" cy="23" r="2.4" fill="#1E1B2E"/><circle cx="29" cy="23" r="2.4" fill="#1E1B2E"/><path d="M20 32 h8" stroke="#1E1B2E" stroke-width="2.2" stroke-linecap="round"/></svg><span class="nomes-lectors">Ni sí ni no</span></button>
+        <button type="button" class="cara-boto" title="Más bien sí" data-v="1"><svg class="cara-escala" width="56" height="56" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#BFE8D2" stroke="#1E1B2E" stroke-width="2.5"/><circle cx="19" cy="23" r="2.4" fill="#1E1B2E"/><circle cx="29" cy="23" r="2.4" fill="#1E1B2E"/><path d="M20 30 q4 3 8 0" stroke="#1E1B2E" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><span class="nomes-lectors">Más bien sí</span></button>
+        <button type="button" class="cara-boto" title="Muy de acuerdo" data-v="2"><svg class="cara-escala" width="56" height="56" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#BFE8D2" stroke="#1E1B2E" stroke-width="2.5"/><path d="M19 29 q5 6 10 0 z" fill="#1E1B2E"/><path d="M15 21 q3 -4 6 0 M27 21 q3 -4 6 0" stroke="#1E1B2E" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><span class="nomes-lectors">Muy de acuerdo</span></button>
         </div>
-        <p class="escala-text">Muy en desacuerdo · Más bien no · Ni sí ni no · Más bien sí · Muy de acuerdo</p>
+        <div class="escala-text" aria-hidden="true"><span>Muy en desacuerdo</span><span>Muy de acuerdo</span></div>
+        <button type="button" class="prova-torna" id="prova-enrere" hidden disabled>Cambia la respuesta anterior</button>
       </article>
-      <div class="prova-fet" id="prova-fet" hidden aria-live="polite"></div>
-      <p class="peu-exemple" id="prova-peu">Afirmación 1 de 5 · Tus respuestas se quedan en el navegador. No se envía ninguna a ninguna parte.</p>
+      <div class="prova-fet" id="prova-fet" tabindex="-1" hidden></div>
+      <p class="peu-exemple" id="prova-peu">Afirmación 1 de 5 · Tus respuestas se quedan en el navegador.</p>
       <noscript><p class="peu-exemple">Necesitas JavaScript para responder aquí. También puedes hacer la demostración entera en el Observatorio.
-        <a href="https://quivoto.cat/observatori/preguntes/badalona/prova/">Haz las 25 de Badalona</a></p></noscript>
+        <a href="/observatori/preguntes/badalona/prova/">Haz las 25 de Badalona</a></p></noscript>
     </div>
-    <script id="prova-dades" type="application/json">{"q": [{"t": "El Ayuntamiento debe congelar el tipo del impuesto sobre bienes inmuebles durante todo el próximo mandato.", "tema": "Fiscalidad", "ple": "Pleno del 27-10-2025: se aprueba subir un 2,4% los tipos del IBI para 2026, con 17 votos a favor (PP) y 9 en contra (PSC, ERC, BeCP y Guanyem).", "u": "https://media.seu-e.cat/acteca/801550006/2025/64b00b33-64ad-43a1-b1e0-2c42b8ca9dfe/Acta_15_Ple_27-10-2025.pdf", "p": [-2, 2, 2, 2, 2]}, {"t": "El Ayuntamiento debe prohibir las viviendas de uso turístico en todo el término municipal.", "tema": "Vivienda", "ple": "Pleno del 02-03-2026: la moción para prohibirlas en toda la ciudad a partir de octubre de 2028 se rechaza con 9 votos a favor y 18 en contra.", "u": "https://media.seu-e.cat/acteca/801550006/2026/6fb28919-82bb-4720-9c22-769aae94dcf8/ACTA_04_Ple_02-03-2026.pdf", "p": [-2, 2, 2, 2, 2]}, {"t": "El Ayuntamiento debe ampliar la red de cámaras de videovigilancia en las calles de la ciudad.", "tema": "Seguridad", "ple": "Pleno del 02-06-2025: modificación de presupuesto de 12.000.000 € para la red de videovigilancia, aprobada con 22 votos a favor (PP y PSC) y 5 en contra (ERC, BeCP y Guanyem), con informe desfavorable de la intervención.", "u": "https://media.seu-e.cat/acteca/801550006/2025/b671500a-56cc-44e2-ae1b-2109148680c4/Acta_07_Ple_02-06-2025.pdf", "p": [2, 2, -2, -2, -2]}, {"t": "El Ayuntamiento debe convertir la Guardia Urbana en una policía de barrio y de proximidad.", "tema": "Seguridad", "ple": "Pleno del 02-02-2026: la moción por un nuevo modelo de seguridad urbana basado en la proximidad se rechaza con 9 votos a favor y 18 en contra.", "u": "https://media.seu-e.cat/acteca/801550006/2026/51f8b74c-9fac-4d36-8aed-0ae3b19e3ece/ACTA_03_Ple_02-02-2026.pdf", "p": [-2, 2, 2, 2, 2]}, {"t": "El Ayuntamiento debe garantizar que todas las bibliotecas municipales abran todo el año.", "tema": "Cultura", "ple": "Pleno del 19-01-2026: la moción para la reapertura de las bibliotecas de Can Casacuberta, Llefià y Sant Roc se rechaza con 9 votos a favor y 18 en contra.", "u": "https://media.seu-e.cat/acteca/801550006/2026/041dcf67-5f41-4a30-9252-680e65776fdd/ACTA_02_Ple_19-01-2026.pdf", "p": [-2, 2, 2, 2, 2]}], "g": [{"nom": "Partit Popular", "sub": "18 concejales · gobierno"}, {"nom": "PSC-CP", "sub": "4 concejales"}, {"nom": "Esquerra Republicana", "sub": "2 concejales"}, {"nom": "Badalona En Comú Podem", "sub": "2 concejales"}, {"nom": "Guanyem Badalona", "sub": "1 concejal"}], "txt": {"compte": "Afirmación {n} de {t}", "resultat": "Con quién coincides", "ningu": "No has respondido ninguna afirmación.", "la_teva": "Tú:", "el_ple": "En el pleno:", "acta": "el acta", "detall": "Mira qué se votó en cada punto", "peu_nota": "Estas posiciones no son lo que el partido <em>dice<\/em> que piensa: se deducen de su voto en el pleno. Un partido puede votar en contra de una moción por quien la presenta y no por lo que dice. En 2027 serán las candidaturas quienes respondan, y entonces se podrán comparar las dos cosas.", "peu_mes": "Cinco afirmaciones es el mínimo que nos ponemos para dar un número. En Badalona hay veinticinco, y de momento siete municipios las tienen. La demostración completa está en catalán, que es la lengua de las actas.", "boto": "Haz las 25 de Badalona", "altres": "Los otros seis municipios", "torna": "Empezar de nuevo", "privadesa": "Tus respuestas se quedan en el navegador. No se envía ninguna a ninguna parte."}, "escala": ["Muy en desacuerdo", "Más bien no", "Ni sí ni no", "Más bien sí", "Muy de acuerdo"], "boto_url": "https://quivoto.cat/observatori/preguntes/badalona/prova/", "altres_url": "https://quivoto.cat/observatori/preguntes/"}</script>
+    <script id="prova-dades" type="application/json">{"q": [{"t": "El Ayuntamiento debe congelar el tipo del impuesto sobre bienes inmuebles durante todo el próximo mandato.", "tema": "Fiscalidad", "ple": "Pleno del 27-10-2025: se aprueba subir un 2,4% los tipos del IBI para 2026, con 17 votos a favor (PP) y 9 en contra (PSC, ERC, BeCP y Guanyem).", "u": "https://media.seu-e.cat/acteca/801550006/2025/64b00b33-64ad-43a1-b1e0-2c42b8ca9dfe/Acta_15_Ple_27-10-2025.pdf", "p": [-2, 2, 2, 2, 2]}, {"t": "El Ayuntamiento debe prohibir las viviendas de uso turístico en todo el término municipal.", "tema": "Vivienda", "ple": "Pleno del 02-03-2026: la moción para prohibirlas en toda la ciudad a partir de octubre de 2028 se rechaza con 9 votos a favor y 18 en contra.", "u": "https://media.seu-e.cat/acteca/801550006/2026/6fb28919-82bb-4720-9c22-769aae94dcf8/ACTA_04_Ple_02-03-2026.pdf", "p": [-2, 2, 2, 2, 2]}, {"t": "El Ayuntamiento debe ampliar la red de cámaras de videovigilancia en las calles de la ciudad.", "tema": "Seguridad", "ple": "Pleno del 02-06-2025: modificación de presupuesto de 12.000.000 € para la red de videovigilancia, aprobada con 22 votos a favor (PP y PSC) y 5 en contra (ERC, BeCP y Guanyem), con informe desfavorable de la intervención.", "u": "https://media.seu-e.cat/acteca/801550006/2025/b671500a-56cc-44e2-ae1b-2109148680c4/Acta_07_Ple_02-06-2025.pdf", "p": [2, 2, -2, -2, -2]}, {"t": "El Ayuntamiento debe convertir la Guardia Urbana en una policía de barrio y de proximidad.", "tema": "Seguridad", "ple": "Pleno del 02-02-2026: la moción por un nuevo modelo de seguridad urbana basado en la proximidad se rechaza con 9 votos a favor y 18 en contra.", "u": "https://media.seu-e.cat/acteca/801550006/2026/51f8b74c-9fac-4d36-8aed-0ae3b19e3ece/ACTA_03_Ple_02-02-2026.pdf", "p": [-2, 2, 2, 2, 2]}, {"t": "El Ayuntamiento debe garantizar que todas las bibliotecas municipales abran todo el año.", "tema": "Cultura", "ple": "Pleno del 19-01-2026: la moción para la reapertura de las bibliotecas de Can Casacuberta, Llefià y Sant Roc se rechaza con 9 votos a favor y 18 en contra.", "u": "https://media.seu-e.cat/acteca/801550006/2026/041dcf67-5f41-4a30-9252-680e65776fdd/ACTA_02_Ple_19-01-2026.pdf", "p": [-2, 2, 2, 2, 2]}], "g": [{"nom": "Partit Popular", "sub": "18 concejales · gobierno"}, {"nom": "PSC-CP", "sub": "4 concejales"}, {"nom": "Esquerra Republicana", "sub": "2 concejales"}, {"nom": "Badalona En Comú Podem", "sub": "2 concejales"}, {"nom": "Guanyem Badalona", "sub": "1 concejal"}], "txt": {"compte": "Afirmación {n} de {t}", "resultat": "Con quién coincides", "ningu": "No has respondido ninguna afirmación.", "la_teva": "Tú:", "el_ple": "En el pleno:", "acta": "el acta", "detall": "Mira qué se votó en cada punto", "peu_nota": "La coincidencia es orientativa. El voto de un grupo puede depender de quién presenta la moción o de otros puntos del texto.", "peu_mes": "El cálculo se basa en las cinco respuestas. Puedes ampliarlo con las 25 preguntas de Badalona, en catalán.", "boto": "Haz las 25 de Badalona", "altres": "Otros municipios", "torna": "Empezar de nuevo", "privadesa": "Tus respuestas se quedan en el navegador."}, "escala": ["Muy en desacuerdo", "Más bien no", "Ni sí ni no", "Más bien sí", "Muy de acuerdo"], "boto_url": "/observatori/preguntes/badalona/prova/", "altres_url": "/observatori/preguntes/"}</script>
     <script>
 (function () {
   var arrel = document.getElementById('prova');
@@ -351,15 +330,25 @@
   var cares = document.getElementById('prova-cares');
   if (!carta || !fet || !cares) return;
 
+  var enrere = document.getElementById('prova-enrere');
   var i = 0, respostes = [];
+  cares.hidden = enrere.hidden = false;
+  enrere.addEventListener('click', function () {
+    if (!i) return;
+    i--;
+    var anterior = respostes.pop();
+    pinta();
+    cares.querySelectorAll('button')[anterior + 2].focus();
+  });
 
   function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
   function compte(n) { return T.compte.replace('{n}', n).replace('{t}', Q.length); }
 
   function pinta() {
+    enrere.disabled = i === 0;
     tema.textContent = Q[i].tema;
     text.textContent = Q[i].t;
-    progres.style.width = Math.round(100 * i / Q.length) + '%';
+    progres.style.transform = 'scaleX(' + i / Q.length + ')';
     peu.textContent = compte(i + 1) + ' · ' + T.privadesa;
   }
 
@@ -375,7 +364,7 @@
   }
 
   function acaba() {
-    progres.style.width = '100%';
+    progres.style.transform = 'scaleX(1)';
     carta.hidden = true;
     peu.hidden = true;
 
@@ -396,7 +385,7 @@
              '<span class="prova-cap"><span>' + esc(res[j].nom) + '</span>' +
              '<span class="prova-pct">' + res[j].pct + ' %</span></span>' +
              '<span class="prova-sub">' + esc(res[j].sub) + '</span>' +
-             '<span class="prova-bar"><i style="width:' + res[j].pct + '%"></i></span></li>';
+             '<span class="prova-bar"><i></i></span></li>';
       }
       h += '</ul>';
     }
@@ -419,7 +408,10 @@
          '<button type="button" class="prova-torna" id="prova-torna">' + esc(T.torna) + '</button></p>';
 
     fet.innerHTML = h;
+    var barres = fet.querySelectorAll('.prova-bar i');
+    for (var b = 0; b < barres.length; b++) barres[b].style.width = res[b].pct + '%';
     fet.hidden = false;
+    fet.focus();
     var torna = document.getElementById('prova-torna');
     if (torna) torna.addEventListener('click', function () {
       i = 0; respostes = [];
@@ -439,119 +431,45 @@
   });
 })();
 </script>
-  </div>
-  <div class="exemple-text">
-    <h2>Pruébalo aquí mismo</h2>
-    <p>Cinco afirmaciones de verdad del pleno de Badalona. Responde con la cara que te encaje y te decimos con qué grupo del pleno coincides. Cada afirmación sale de un punto votado: una moción, unas ordenanzas, una modificación de presupuesto.</p>
-    <ol class="passos">
-      <li><b>1</b><div><h3>Eliges tu municipio</h3><p>Empezamos por los 200 más poblados y vamos ampliando.</p></div></li>
-      <li><b>2</b><div><h3>Respondes 25 afirmaciones</h3><p>Siete minutos. Puedes marcar las que más te importan y saltar las que no.</p></div></li>
-      <li><b>3</b><div><h3>Ves quién piensa como tú</h3><p>Porcentaje con cada partido y cada candidato, y dónde discrepáis.</p></div></li>
-      <li><b>4</b><div><h3>Lo compruebas tú mismo</h3><p>Cada posición enlaza al acta del pleno, al programa o a la noticia.</p></div></li>
-    </ol>
-  </div>
 </section>
-
-<section class="parada">
-  <div class="parada-text">
-    <h2>Esto es lo que se decide en tu ayuntamiento</h2>
-    <p>Dieciséis temas que no salen en los debates de la tele y que deciden cómo es la calle donde vives. En quienvoto cada uno tiene su vecino, y es él quien te pregunta.</p>
-  </div>
-  <ul class="veinat-cinta">
-      <li style="--gir: -4deg; --retard: 0.0s"><svg class="icona" width="58" height="58" viewBox="0 0 48 48" role="img" aria-label="Habitatge" style="--retard: 0.0s"><g fill="#1E1B2E" stroke="#1E1B2E" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M7 22 L24 8 L41 22 V41 H7 Z"/><rect x="30" y="9" width="5" height="9"/></g><g fill="#E2735A"><path d="M7 22 L24 8 L41 22 V41 H7 Z"/><rect x="30" y="9" width="5" height="9"/></g><g class="cara"><circle cx="19" cy="28" r="3.6" fill="#FBF7EE"/><circle cx="29" cy="28" r="3.6" fill="#FBF7EE"/><g class="pupilles"><circle cx="19" cy="28.4" r="1.9" fill="#1E1B2E"/><circle cx="29" cy="28.4" r="1.9" fill="#1E1B2E"/></g><g class="parpelles"><rect x="15" y="23.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/><rect x="25" y="23.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/></g><path class="boca" d="M20 35.4 q4 3 8 0" stroke="#1E1B2E" stroke-width="2.1" fill="none" stroke-linecap="round"/></g></svg><span>Habitatge</span></li>
-      <li style="--gir: 3deg; --retard: 0.9s"><svg class="icona" width="58" height="58" viewBox="0 0 48 48" role="img" aria-label="Mobilitat" style="--retard: 0.9s"><g fill="#1E1B2E" stroke="#1E1B2E" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><rect x="7" y="8" width="34" height="28" rx="6"/></g><g fill="#BFE8D2"><rect x="7" y="8" width="34" height="28" rx="6"/></g><g fill="#1E1B2E" stroke="#1E1B2E" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><circle cx="13" cy="37.5" r="3.5"/><circle cx="35" cy="37.5" r="3.5"/></g><g fill="#BFE8D2"><circle cx="13" cy="37.5" r="3.5"/><circle cx="35" cy="37.5" r="3.5"/></g><rect x="11" y="11" width="26" height="7.5" rx="2" fill="#FBF7EE" stroke="#1E1B2E" stroke-width="3"/><g class="cara"><circle cx="19" cy="25.5" r="3.6" fill="#FBF7EE"/><circle cx="29" cy="25.5" r="3.6" fill="#FBF7EE"/><g class="pupilles"><circle cx="19" cy="25.9" r="1.9" fill="#1E1B2E"/><circle cx="29" cy="25.9" r="1.9" fill="#1E1B2E"/></g><g class="parpelles"><rect x="15" y="21.3" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/><rect x="25" y="21.3" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/></g><path class="boca" d="M20 32.9 q4 3 8 0" stroke="#1E1B2E" stroke-width="2.1" fill="none" stroke-linecap="round"/></g></svg><span>Mobilitat</span></li>
-      <li style="--gir: -2deg; --retard: 1.8s"><svg class="icona" width="58" height="58" viewBox="0 0 48 48" role="img" aria-label="Urbanisme" style="--retard: 1.8s"><g fill="#1E1B2E" stroke="#1E1B2E" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><rect x="32" y="8" width="5" height="33"/><rect x="10" y="8" width="31" height="5"/><rect x="7" y="21" width="18" height="20" rx="2"/></g><g fill="#C9C4F2"><rect x="32" y="8" width="5" height="33"/><rect x="10" y="8" width="31" height="5"/><rect x="7" y="21" width="18" height="20" rx="2"/></g><g class="cara"><circle cx="12" cy="28" r="3.6" fill="#FBF7EE"/><circle cx="20" cy="28" r="3.6" fill="#FBF7EE"/><g class="pupilles"><circle cx="12" cy="28.4" r="1.9" fill="#1E1B2E"/><circle cx="20" cy="28.4" r="1.9" fill="#1E1B2E"/></g><g class="parpelles"><rect x="8" y="23.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/><rect x="16" y="23.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/></g><path class="boca" d="M12 35.4 q4 3 8 0" stroke="#1E1B2E" stroke-width="2.1" fill="none" stroke-linecap="round"/></g></svg><span>Urbanisme</span></li>
-      <li style="--gir: 5deg; --retard: 2.7s"><svg class="icona" width="58" height="58" viewBox="0 0 48 48" role="img" aria-label="Seguretat" style="--retard: 2.7s"><g fill="#1E1B2E" stroke="#1E1B2E" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M24 7 L40 12 V23 C40 32 33 38 24 41 C15 38 8 32 8 23 V12 Z"/></g><g fill="#FFD8B8"><path d="M24 7 L40 12 V23 C40 32 33 38 24 41 C15 38 8 32 8 23 V12 Z"/></g><g class="cara"><circle cx="19" cy="20" r="3.6" fill="#FBF7EE"/><circle cx="29" cy="20" r="3.6" fill="#FBF7EE"/><g class="pupilles"><circle cx="19" cy="20.4" r="1.9" fill="#1E1B2E"/><circle cx="29" cy="20.4" r="1.9" fill="#1E1B2E"/></g><g class="parpelles"><rect x="15" y="15.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/><rect x="25" y="15.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/></g><path class="boca" d="M20 27.4 q4 3 8 0" stroke="#1E1B2E" stroke-width="2.1" fill="none" stroke-linecap="round"/></g></svg><span>Seguretat</span></li>
-      <li style="--gir: -3deg; --retard: 3.6s"><svg class="icona" width="58" height="58" viewBox="0 0 48 48" role="img" aria-label="Fiscalitat" style="--retard: 3.6s"><g fill="#1E1B2E" stroke="#1E1B2E" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><circle cx="24" cy="24" r="17"/></g><g fill="#BFE8D2"><circle cx="24" cy="24" r="17"/></g><circle cx="24" cy="24" r="12.5" fill="none" stroke="#1E1B2E" stroke-width="3"/><g class="cara"><circle cx="19" cy="23" r="3.6" fill="#FBF7EE"/><circle cx="29" cy="23" r="3.6" fill="#FBF7EE"/><g class="pupilles"><circle cx="19" cy="23.4" r="1.9" fill="#1E1B2E"/><circle cx="29" cy="23.4" r="1.9" fill="#1E1B2E"/></g><g class="parpelles"><rect x="15" y="18.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/><rect x="25" y="18.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/></g><path class="boca" d="M20 30.4 q4 3 8 0" stroke="#1E1B2E" stroke-width="2.1" fill="none" stroke-linecap="round"/></g></svg><span>Fiscalitat</span></li>
-      <li style="--gir: 2deg; --retard: 4.5s"><svg class="icona" width="58" height="58" viewBox="0 0 48 48" role="img" aria-label="Medi ambient" style="--retard: 4.5s"><g fill="#1E1B2E" stroke="#1E1B2E" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M40 8 C21 8 8 20 9 40 C29 41 41 28 40 8 Z"/></g><g fill="#BFE8D2"><path d="M40 8 C21 8 8 20 9 40 C29 41 41 28 40 8 Z"/></g><g class="cara"><circle cx="20" cy="23" r="3.6" fill="#FBF7EE"/><circle cx="30" cy="23" r="3.6" fill="#FBF7EE"/><g class="pupilles"><circle cx="20" cy="23.4" r="1.9" fill="#1E1B2E"/><circle cx="30" cy="23.4" r="1.9" fill="#1E1B2E"/></g><g class="parpelles"><rect x="16" y="18.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/><rect x="26" y="18.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/></g><path class="boca" d="M21 30.4 q4 3 8 0" stroke="#1E1B2E" stroke-width="2.1" fill="none" stroke-linecap="round"/></g></svg><span>Medi ambient</span></li>
-      <li style="--gir: -5deg; --retard: 5.4s"><svg class="icona" width="58" height="58" viewBox="0 0 48 48" role="img" aria-label="Cultura" style="--retard: 5.4s"><g fill="#1E1B2E" stroke="#1E1B2E" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M7 13 H27 A2.5 2.5 0 0 0 32 13 H41 V35 H32 A2.5 2.5 0 0 0 27 35 H7 Z"/></g><g fill="#C9C4F2"><path d="M7 13 H27 A2.5 2.5 0 0 0 32 13 H41 V35 H32 A2.5 2.5 0 0 0 27 35 H7 Z"/></g><path d="M36.0 19.4 L37.2 22.4 L40.4 22.6 L37.9 24.6 L38.7 27.7 L36.0 26.0 L33.3 27.7 L34.1 24.6 L31.6 22.6 L34.8 22.4 Z" fill="#1E1B2E" stroke="#1E1B2E" stroke-width="3" stroke-linejoin="round"/><g class="cara"><circle cx="13" cy="22" r="3.6" fill="#FBF7EE"/><circle cx="21" cy="22" r="3.6" fill="#FBF7EE"/><g class="pupilles"><circle cx="13" cy="22.4" r="1.9" fill="#1E1B2E"/><circle cx="21" cy="22.4" r="1.9" fill="#1E1B2E"/></g><g class="parpelles"><rect x="9" y="17.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/><rect x="17" y="17.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/></g><path class="boca" d="M13 29.4 q4 3 8 0" stroke="#1E1B2E" stroke-width="2.1" fill="none" stroke-linecap="round"/></g></svg><span>Cultura</span></li>
-      <li style="--gir: 4deg; --retard: 0.0s"><svg class="icona" width="58" height="58" viewBox="0 0 48 48" role="img" aria-label="Educació" style="--retard: 0.0s"><g fill="#1E1B2E" stroke="#1E1B2E" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M7 12 H20 A4 4 0 0 1 24 15 A4 4 0 0 1 28 12 H41 V36 H28 A4 4 0 0 0 24 39 A4 4 0 0 0 20 36 H7 Z"/></g><g fill="#FFD8B8"><path d="M7 12 H20 A4 4 0 0 1 24 15 A4 4 0 0 1 28 12 H41 V36 H28 A4 4 0 0 0 24 39 A4 4 0 0 0 20 36 H7 Z"/></g><path d="M11 17 H19 M29 17 H37" fill="none" stroke="#1E1B2E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g class="cara"><circle cx="18" cy="26" r="3.6" fill="#FBF7EE"/><circle cx="30" cy="26" r="3.6" fill="#FBF7EE"/><g class="pupilles"><circle cx="18" cy="26.4" r="1.9" fill="#1E1B2E"/><circle cx="30" cy="26.4" r="1.9" fill="#1E1B2E"/></g><g class="parpelles"><rect x="14" y="21.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/><rect x="26" y="21.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/></g><path class="boca" d="M20 33.4 q4 3 8 0" stroke="#1E1B2E" stroke-width="2.1" fill="none" stroke-linecap="round"/></g></svg><span>Educació</span></li>
-      <li style="--gir: -2deg; --retard: 0.9s"><svg class="icona" width="58" height="58" viewBox="0 0 48 48" role="img" aria-label="Serveis socials" style="--retard: 0.9s"><g fill="#1E1B2E" stroke="#1E1B2E" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M24 41 C11 32 7 25 7.5 17 C9 9.5 18.5 9 24 16 C29.5 9 39 9.5 40.5 17 C41 25 37 32 24 41 Z"/></g><g fill="#E2735A"><path d="M24 41 C11 32 7 25 7.5 17 C9 9.5 18.5 9 24 16 C29.5 9 39 9.5 40.5 17 C41 25 37 32 24 41 Z"/></g><g class="cara"><circle cx="19" cy="20.5" r="3.6" fill="#FBF7EE"/><circle cx="29" cy="20.5" r="3.6" fill="#FBF7EE"/><g class="pupilles"><circle cx="19" cy="20.9" r="1.9" fill="#1E1B2E"/><circle cx="29" cy="20.9" r="1.9" fill="#1E1B2E"/></g><g class="parpelles"><rect x="15" y="16.3" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/><rect x="25" y="16.3" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/></g><path class="boca" d="M20 27.9 q4 3 8 0" stroke="#1E1B2E" stroke-width="2.1" fill="none" stroke-linecap="round"/></g></svg><span>Serveis socials</span></li>
-      <li style="--gir: 3deg; --retard: 1.8s"><svg class="icona" width="58" height="58" viewBox="0 0 48 48" role="img" aria-label="Comerç" style="--retard: 1.8s"><g fill="#1E1B2E" stroke="#1E1B2E" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="20" width="30" height="21"/><path d="M10 10 H38 L41 20 H7 Z"/></g><g fill="#FFD8B8"><rect x="9" y="20" width="30" height="21"/><path d="M10 10 H38 L41 20 H7 Z"/></g><path d="M7 20 H41" fill="none" stroke="#1E1B2E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.5 11.5 L16.5 18.5 M24 11.5 V18.5 M30.5 11.5 L31.5 18.5" fill="none" stroke="#1E1B2E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g class="cara"><circle cx="19" cy="26.5" r="3.6" fill="#FBF7EE"/><circle cx="29" cy="26.5" r="3.6" fill="#FBF7EE"/><g class="pupilles"><circle cx="19" cy="26.9" r="1.9" fill="#1E1B2E"/><circle cx="29" cy="26.9" r="1.9" fill="#1E1B2E"/></g><g class="parpelles"><rect x="15" y="22.3" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/><rect x="25" y="22.3" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/></g><path class="boca" d="M20 33.9 q4 3 8 0" stroke="#1E1B2E" stroke-width="2.1" fill="none" stroke-linecap="round"/></g></svg><span>Comerç</span></li>
-      <li style="--gir: -4deg; --retard: 2.7s"><svg class="icona" width="58" height="58" viewBox="0 0 48 48" role="img" aria-label="Participació" style="--retard: 2.7s"><g fill="#1E1B2E" stroke="#1E1B2E" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="21" width="6" height="13" rx="3" transform="rotate(-28 12 31)"/><rect x="15" y="13" width="6" height="14" rx="3"/><rect x="21" y="8" width="6" height="19" rx="3"/><rect x="27" y="10" width="6" height="17" rx="3"/><rect x="33" y="14" width="6" height="13" rx="3"/><path d="M15 23 H39 V33 A8 8 0 0 1 31 41 H23 A8 8 0 0 1 15 33 Z"/></g><g fill="#C9C4F2"><rect x="9" y="21" width="6" height="13" rx="3" transform="rotate(-28 12 31)"/><rect x="15" y="13" width="6" height="14" rx="3"/><rect x="21" y="8" width="6" height="19" rx="3"/><rect x="27" y="10" width="6" height="17" rx="3"/><rect x="33" y="14" width="6" height="13" rx="3"/><path d="M15 23 H39 V33 A8 8 0 0 1 31 41 H23 A8 8 0 0 1 15 33 Z"/></g><path d="M21 17 V22 M27 13 V22 M33 17 V22" fill="none" stroke="#1E1B2E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g class="cara"><circle cx="22" cy="29" r="3.6" fill="#FBF7EE"/><circle cx="32" cy="29" r="3.6" fill="#FBF7EE"/><g class="pupilles"><circle cx="22" cy="29.4" r="1.9" fill="#1E1B2E"/><circle cx="32" cy="29.4" r="1.9" fill="#1E1B2E"/></g><g class="parpelles"><rect x="18" y="24.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/><rect x="28" y="24.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/></g><path class="boca" d="M23 36.4 q4 3 8 0" stroke="#1E1B2E" stroke-width="2.1" fill="none" stroke-linecap="round"/></g></svg><span>Participació</span></li>
-      <li style="--gir: 2deg; --retard: 3.6s"><svg class="icona" width="58" height="58" viewBox="0 0 48 48" role="img" aria-label="Llengua" style="--retard: 3.6s"><g fill="#1E1B2E" stroke="#1E1B2E" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M11 8 H37 A4 4 0 0 1 41 12 V28 A4 4 0 0 1 37 32 H23 L14 40 V32 H11 A4 4 0 0 1 7 28 V12 A4 4 0 0 1 11 8 Z"/></g><g fill="#E2735A"><path d="M11 8 H37 A4 4 0 0 1 41 12 V28 A4 4 0 0 1 37 32 H23 L14 40 V32 H11 A4 4 0 0 1 7 28 V12 A4 4 0 0 1 11 8 Z"/></g><g class="cara"><circle cx="19" cy="17" r="3.6" fill="#FBF7EE"/><circle cx="29" cy="17" r="3.6" fill="#FBF7EE"/><g class="pupilles"><circle cx="19" cy="17.4" r="1.9" fill="#1E1B2E"/><circle cx="29" cy="17.4" r="1.9" fill="#1E1B2E"/></g><g class="parpelles"><rect x="15" y="12.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/><rect x="25" y="12.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/></g><path class="boca" d="M20 24.4 q4 3 8 0" stroke="#1E1B2E" stroke-width="2.1" fill="none" stroke-linecap="round"/></g></svg><span>Llengua</span></li>
-      <li style="--gir: -3deg; --retard: 4.5s"><svg class="icona" width="58" height="58" viewBox="0 0 48 48" role="img" aria-label="Esports" style="--retard: 4.5s"><g fill="#1E1B2E" stroke="#1E1B2E" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><circle cx="24" cy="24" r="17"/></g><g fill="#BFE8D2"><circle cx="24" cy="24" r="17"/></g><path d="M11 13 C15 19 15 29 11 35 M37 13 C33 19 33 29 37 35" fill="none" stroke="#1E1B2E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g class="cara"><circle cx="20" cy="22" r="3.6" fill="#FBF7EE"/><circle cx="28" cy="22" r="3.6" fill="#FBF7EE"/><g class="pupilles"><circle cx="20" cy="22.4" r="1.9" fill="#1E1B2E"/><circle cx="28" cy="22.4" r="1.9" fill="#1E1B2E"/></g><g class="parpelles"><rect x="16" y="17.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/><rect x="24" y="17.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/></g><path class="boca" d="M20 29.4 q4 3 8 0" stroke="#1E1B2E" stroke-width="2.1" fill="none" stroke-linecap="round"/></g></svg><span>Esports</span></li>
-      <li style="--gir: 5deg; --retard: 5.4s"><svg class="icona" width="58" height="58" viewBox="0 0 48 48" role="img" aria-label="Turisme" style="--retard: 5.4s"><g fill="#1E1B2E" stroke="#1E1B2E" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><rect x="7" y="15" width="34" height="25" rx="4"/><path d="M17 16 V12 A4 4 0 0 1 21 8 H27 A4 4 0 0 1 31 12 V16 H27 V12 H21 V16 Z"/></g><g fill="#FFD8B8"><rect x="7" y="15" width="34" height="25" rx="4"/><path d="M17 16 V12 A4 4 0 0 1 21 8 H27 A4 4 0 0 1 31 12 V16 H27 V12 H21 V16 Z"/></g><path d="M13 15 V40 M35 15 V40" fill="none" stroke="#1E1B2E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g class="cara"><circle cx="20" cy="25" r="3.6" fill="#FBF7EE"/><circle cx="28" cy="25" r="3.6" fill="#FBF7EE"/><g class="pupilles"><circle cx="20" cy="25.4" r="1.9" fill="#1E1B2E"/><circle cx="28" cy="25.4" r="1.9" fill="#1E1B2E"/></g><g class="parpelles"><rect x="16" y="20.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/><rect x="24" y="20.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/></g><path class="boca" d="M20 32.4 q4 3 8 0" stroke="#1E1B2E" stroke-width="2.1" fill="none" stroke-linecap="round"/></g></svg><span>Turisme</span></li>
-      <li style="--gir: -2deg; --retard: 0.0s"><svg class="icona" width="58" height="58" viewBox="0 0 48 48" role="img" aria-label="Neteja" style="--retard: 0.0s"><g fill="#1E1B2E" stroke="#1E1B2E" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><rect x="20" y="7" width="8" height="5" rx="2"/><rect x="7" y="11" width="34" height="5" rx="2.5"/><path d="M10 16 H38 L35.5 41 H12.5 Z"/></g><g fill="#C9C4F2"><rect x="20" y="7" width="8" height="5" rx="2"/><rect x="7" y="11" width="34" height="5" rx="2.5"/><path d="M10 16 H38 L35.5 41 H12.5 Z"/></g><path d="M8.5 16 H39.5" fill="none" stroke="#1E1B2E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g class="cara"><circle cx="19" cy="25" r="3.6" fill="#FBF7EE"/><circle cx="29" cy="25" r="3.6" fill="#FBF7EE"/><g class="pupilles"><circle cx="19" cy="25.4" r="1.9" fill="#1E1B2E"/><circle cx="29" cy="25.4" r="1.9" fill="#1E1B2E"/></g><g class="parpelles"><rect x="15" y="20.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/><rect x="25" y="20.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/></g><path class="boca" d="M20 32.4 q4 3 8 0" stroke="#1E1B2E" stroke-width="2.1" fill="none" stroke-linecap="round"/></g></svg><span>Neteja</span></li>
-      <li style="--gir: 4deg; --retard: 0.9s"><svg class="icona" width="58" height="58" viewBox="0 0 48 48" role="img" aria-label="El ple" style="--retard: 0.9s"><g fill="#1E1B2E" stroke="#1E1B2E" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M7 33 A17 17 0 0 1 41 33 Z"/></g><g fill="#E2735A"><path d="M7 33 A17 17 0 0 1 41 33 Z"/></g><g class="cara"><circle cx="20" cy="22" r="3.6" fill="#FBF7EE"/><circle cx="28" cy="22" r="3.6" fill="#FBF7EE"/><g class="pupilles"><circle cx="20" cy="22.4" r="1.9" fill="#1E1B2E"/><circle cx="28" cy="22.4" r="1.9" fill="#1E1B2E"/></g><g class="parpelles"><rect x="16" y="17.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/><rect x="24" y="17.8" width="8" height="8.4" rx="3.4" fill="#FBF7EE"/></g><path class="boca" d="M20 29.4 q4 3 8 0" stroke="#1E1B2E" stroke-width="2.1" fill="none" stroke-linecap="round"/></g></svg><span>El ple</span></li>
-  </ul>
-</section>
-
-<section class="dif">
-  <h2>Por qué no es una encuesta más</h2>
-  <ul class="editorial">
-      <li><h3>Los partidos responden, y si no responden también se ve</h3><p>Invitamos a cada candidatura a contestar el mismo cuestionario. Quien no contesta aparece marcado con un «no ha respondido».</p></li>
-      <li><h3>Decimos qué han dicho y qué han hecho</h3><p>Si lo que un partido contesta no cuadra con lo que votó en el pleno, te enseñamos las dos cosas.</p></li>
-      <li><h3>Tus respuestas no salen de tu móvil</h3><p>No hay cuentas ni perfiles. El cálculo se hace en tu navegador.</p></li>
-      <li><h3>Independiente</h3><p>Sin financiación de ningún partido ni administración. La metodología es pública y abierta a la crítica.</p></li>
-  </ul>
-</section>
-
 <section class="final" id="avisam">
-  <div class="final-cos">
-    <h2>Avísame cuando mi ciudad esté lista</h2>
-    <p class="sub">Un solo correo cuando abramos tu municipio. Nada más, y puedes darte de baja cuando quieras.</p>
-    <form id="form-avis" method="post" action="/api/subscribe.php" novalidate data-idioma="es">
+  <div class="dues">
+    <div>
+      <h2>¿Te avisamos cuando salga tu brújula?</h2>
+      <p>Un correo cuando esté lista. Puedes darte de baja cuando quieras.</p>
+    </div>
+    <form id="form-avis" method="post" action="/api/subscribe.php" data-idioma="es">
       <input type="hidden" name="lang" value="es">
       <div class="ocult" aria-hidden="true"><label>No omplis això <input type="text" name="rebost" tabindex="-1" autocomplete="off"></label></div>
       <div class="camps">
         <label class="camp"><span class="etiqueta">Tu correo</span>
           <input type="email" name="email" required autocomplete="email" placeholder="nom@correu.cat" inputmode="email"></label>
-        <label class="camp"><span class="etiqueta">Tu municipio (opcional)</span>
+        <label class="camp"><span class="etiqueta">Municipio (opcional)</span>
           <input type="text" name="municipi" autocomplete="address-level2" placeholder="Sabadell" maxlength="120"></label>
       </div>
-      <label class="consent"><input type="checkbox" name="consent" required> <span>Acepto recibir un aviso cuando quienvoto abra mi municipio y he leído la <a href="/privadesa.html">política de privacidad</a>.</span></label>
+      <label class="consent"><input type="checkbox" name="consent" required> <span>Acepto recibir el aviso y he leído la <a href="/es/privadesa.html">política de privacidad</a>.</span></label>
       <button type="submit" class="boto boto-clar">Avísame</button>
       <p class="resposta" role="status" aria-live="polite"></p>
     </form>
   </div>
-  <div class="final-mascota"><svg class="papereta" width="150" height="175" viewBox="0 0 120 140" role="img" aria-label="La papereta, mascota de quivoto">
-  <g class="cos">
-    <path d="M18 14 H80 L102 36 V126 H18 Z" fill="#FFFFFF" stroke="#1E1B2E" stroke-width="4" stroke-linejoin="round"/>
-    <path d="M80 14 V36 H102 Z" fill="#FFD8B8" stroke="#1E1B2E" stroke-width="4" stroke-linejoin="round"/>
-    <g class="ratlles">
-      <path d="M32 112 H88" stroke="#E2735A" stroke-width="5" stroke-linecap="round"/>
-      <path d="M32 122 H70" stroke="#BFE8D2" stroke-width="5" stroke-linecap="round"/>
-    </g>
-    <g class="cara">
-      <circle cx="46" cy="70" r="9" fill="#FFFFFF" stroke="#1E1B2E" stroke-width="3"/>
-      <circle cx="76" cy="70" r="9" fill="#FFFFFF" stroke="#1E1B2E" stroke-width="3"/>
-      <g class="pupilles"><circle cx="46" cy="71" r="4.2" fill="#1E1B2E"/><circle cx="76" cy="71" r="4.2" fill="#1E1B2E"/></g>
-      <g class="parpelles">
-        <circle cx="46" cy="70" r="9.6" fill="#FFFFFF"/>
-        <circle cx="76" cy="70" r="9.6" fill="#FFFFFF"/>
-      </g>
-      <path class="boca" d="M44 92 q16 14 32 0" stroke="#1E1B2E" stroke-width="4" fill="none" stroke-linecap="round"/>
-    </g>
-    <path class="creu" d="M31 46 l7 8 l14 -16" stroke="#E2735A" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  </g>
-</svg></div>
 </section>
-
-<section class="qui-som">
-  <h2>Quién hay detrás</h2>
-  <p>Un proyecto independiente hecho en Cataluña. Todavía somos pocos: si eres periodista local, trabajas con datos abiertos o quieres ayudar con tu municipio, escríbenos.</p>
-  <p><a class="correu" href="mailto:hola@quivoto.cat">hola@quivoto.cat</a></p>
-</section>
-
 </main>
-
 <footer class="peu peu-complet"><div>
       <div class="peu-mascota"><svg class="catalunya" width="84" height="84" viewBox="0 0 120 120" aria-hidden="true">
       <path d="M26 18Q36 20 48 25Q55 28 62 30Q70 33 77 33Q85 33 91 29L101 37Q98 47 91 57Q84 62 75 66Q67 72 59 77L41 83Q34 86 32 91L37 96 28 98 21 103Q14 100 14 93L16 79Q17 71 17 64Q19 57 24 52Q28 44 27 34Z" fill="#BFE8D2" stroke="#1E1B2E" stroke-width="4" stroke-linejoin="round"/>
       <g fill="#E2735A"><circle cx="36" cy="30" r="2.6"/><circle cx="58" cy="37" r="2.6"/><circle cx="81" cy="42" r="2.6"/><circle cx="33" cy="39" r="2.6"/><circle cx="23" cy="68" r="2.6"/><circle cx="32" cy="85" r="2.6"/><circle cx="24" cy="94" r="2.6"/></g>
       <g class="ulls"><circle cx="40" cy="53" r="9" fill="#fff" stroke="#1E1B2E" stroke-width="3"/><circle cx="62" cy="53" r="9" fill="#fff" stroke="#1E1B2E" stroke-width="3"/><circle cx="40" cy="54" r="4.2" fill="#1E1B2E"/><circle cx="62" cy="54" r="4.2" fill="#1E1B2E"/><path d="M40 68q10 9 20 0" stroke="#1E1B2E" stroke-width="4" fill="none" stroke-linecap="round"/></g>
     </svg></div>
-      <div class="peu-qui"><div><a class="peu-marca" href="/">quienvoto</a><p class="peu-lema">Quién gobierna cada uno de los 947 municipios de Cataluña, qué paga la gente y qué se prometió. <b>Sin ningún modelo de lenguaje por medio</b>: fuentes oficiales y cálculos que cualquiera puede repetir.</p></div><ul class="peu-xifres"><li><b>947</b><span>municipios</span></li><li><b>9.094</b><span>electos</span></li><li><b>2.626</b><span>candidaturas</span></li></ul></div>
-      <nav class="peu-anar" aria-label="Más del Observatorio"><div class="peu-grup"><h2>Explora</h2><ul><li><a href="https://quivoto.cat/observatori/els947.html">Los 947</a></li><li><a href="https://quivoto.cat/observatori/mapa/">El mapa</a></li><li><a href="https://quivoto.cat/observatori/ranquings/">Rankings</a></li><li><a href="https://quivoto.cat/observatori/comparador/">El comparador</a></li></ul></div><div class="peu-grup"><h2>Territorio</h2><ul><li><a href="https://quivoto.cat/observatori/c/">Las comarcas</a></li><li><a href="https://quivoto.cat/observatori/amb/">El Área Metropolitana</a></li><li><a href="https://quivoto.cat/observatori/ens/">Diputaciones y consejos</a></li></ul></div><div class="peu-grup"><h2>Cómo está hecho</h2><ul><li><a href="https://quivoto.cat/observatori/preguntes/">Las preguntas</a></li><li><a href="https://quivoto.cat/observatori/dades/">Los datos</a></li><li><a href="https://quivoto.cat/observatori/dades/#fonts">Todas las fuentes</a></li></ul></div></nav>
-      <p class="peu-fonts">Los datos son de la Generalitat de Cataluña, el Consorcio AOC, Idescat, el Ministerio de Hacienda y el Síndic de Greuges. <b>Puedes reutilizarlos citando la fuente</b> (los del portal de la Seu-e son CC0). De dónde sale cada cifra y cómo se calcula, en el <a href="https://quivoto.cat/observatori/dades/#fonts">catálogo de fuentes</a>. Observatorio actualizado el <time datetime="2026-10-27">27 de octubre de 2026</time>.</p>
+      <div class="peu-qui"><div><a class="peu-marca" href="/es/">quivoto</a><p class="peu-lema">Observatorio independiente de los ayuntamientos de Cataluña. <a href="mailto:hola@quivoto.cat">hola@quivoto.cat</a></p></div><ul class="peu-xifres"><li><b>947</b><span>municipios</span></li><li><b>9.094</b><span>electos</span></li><li><b>2.626</b><span>candidaturas</span></li></ul></div>
+      <nav class="peu-anar" aria-label="Más del Observatorio"><div class="peu-grup"><h2>Explora</h2><ul><li><a href="/observatori/els947.html">Los 947</a></li><li><a href="/observatori/mapa/">El mapa</a></li><li><a href="/observatori/ranquings/">Rankings</a></li><li><a href="/observatori/comparador/">El comparador</a></li></ul></div><div class="peu-grup"><h2>Territorio</h2><ul><li><a href="/observatori/c/">Las comarcas</a></li><li><a href="/observatori/amb/">El Área Metropolitana</a></li><li><a href="/observatori/ens/">Diputaciones y consejos</a></li></ul></div><div class="peu-grup"><h2>Cómo está hecho</h2><ul><li><a href="/observatori/preguntes/">Las preguntas</a></li><li><a href="/observatori/dades/">Los datos</a></li><li><a href="/observatori/dades/#fonts">Todas las fuentes</a></li></ul></div></nav>
+      <p class="peu-fonts">Consulta las <a href="/observatori/dades/#fonts">fuentes y los cálculos</a>. Puedes reutilizar los datos citando la fuente. Observatorio actualizado el <time datetime="2026-12-12">12 de diciembre de 2026</time>.</p>
       <div class="peu-baix">
-        <p class="peu-legal"><a href="/avis-legal.html">Aviso legal</a> · <a href="/privadesa.html">Privacidad</a> · <a href="/es/prensa.html">Prensa</a></p>
+        <p class="peu-legal"><a href="/es/avis-legal.html">Aviso legal</a> · <a href="/es/privadesa.html">Privacidad</a> · <a href="/es/prensa.html">Prensa</a></p>
         <p class="peu-credit">Un proyecto de <a href="https://x.com/humbertblanco">Humbert Blanco</a> gracias a <a href="https://damosenelblanco.com/?utm_source=quivoto&amp;utm_medium=referral&amp;utm_campaign=credits">Damos en el Blanco</a> · <a href="https://github.com/humbertblanco/quivoto">GitHub</a></p>
       </div>
     </div></footer>
-
-<script src="/assets/app.js" defer></script>
-<script src="/assets/cercador.js?v=456d8fa6" defer></script>
+<script src="/assets/app.js?v=88da9fb6" defer></script>
+<script src="/assets/historia.js?v=ffb63b8d" defer></script>
+<script src="/assets/cercador.js?v=fe50f2dd" defer></script>
 </body>
 </html>

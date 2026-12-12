@@ -1143,13 +1143,12 @@ const CSS = `
    xifres del peu compartit («footer.peu .xifres»): sense el sufix, la regla
    de les pastilles («.xifres li») arribava al peu i hi posava fons, vora i
    ombra a cada compte. */
-.xifres-947{list-style:none;display:grid;gap:var(--e2);grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
-  margin:var(--e4) 0 0;padding:0}
-.xifres-947 li{background:var(--paper-2);border:2.5px solid var(--ink);border-radius:var(--r-m);
-  box-shadow:var(--ombra);padding:var(--e2)}
-.xifres-947 b{display:block;font-family:var(--display);font-weight:900;font-size:2.1rem;line-height:1;
-  letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.xifres-947 span{font-size:.82rem;color:var(--ink-suau)}
+.resum-947{border-block:1px solid var(--vora)}
+.resum-947 summary{min-height:44px;padding:9px 0;font-weight:800;cursor:pointer}
+.xifres-947{list-style:none;display:grid;gap:var(--e2);grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));
+  margin:var(--e2) 0 var(--e3);padding:0}
+.xifres-947 b{display:block;font:900 1.8rem/1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.xifres-947 span{font-size:.87rem;color:var(--ink-suau)}
 .pistes{display:flex;flex-wrap:wrap;gap:8px;margin:var(--e3) 0 0}
 
 /* --- qui mana a cada poble, a la llista dels 947 -------------------------
@@ -1210,7 +1209,7 @@ const CSS = `
    del navegador. El resultat era el diàleg tancat pintat igualment, clavat a
    dalt de la pàgina. Són dues caixes que fan dues feines —aquesta filtra les
    947 files, l'altra porta a qualsevol lloc del web— i ara tenen dos noms. */
-.tauler{margin:var(--e4) 0 0}
+.tauler{margin:var(--e1) 0 0}
 .cerca-llista{position:sticky;top:0;z-index:5;background:var(--paper);padding:var(--e2) 0;
   border-bottom:2.5px solid var(--ink)}
 /* El filtre de la llista és l'única peça que necessita JavaScript: sense ell no
@@ -1265,6 +1264,7 @@ const CSS = `
 .nomes-partit{font:inherit;font-size:.82rem;font-weight:800;display:inline-flex;align-items:center;
   gap:8px;min-height:44px;padding:0 15px;border:2px solid var(--ink);border-radius:var(--r-max);
   background:var(--ink);color:var(--paper);cursor:pointer}
+.nomes-partit[hidden]{display:none}
 .nomes-partit .treu{font-size:1rem;line-height:1}
 .nomes-partit:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 
@@ -1344,21 +1344,9 @@ const CSS = `
 .tira-947-clau{display:none}
 .js .tira-947-clau{display:block}
 
-/* --- la fila d'una línia, al mòbil ------------------------------------
-   Cada fila feia 176 px a 360: nom, comarca, qui mana i pastilles en quatre
-   ratlles, i les 947 sumaven 166.000 px de pàgina. Al mòbil una llista de 947
-   es recorre, no es llegeix, i el que l'ull busca a cada fila és el nom, la
-   mida i de qui és l'alcaldia. Per això queda en una sola línia d'uns 56 px:
-   nom · habitants · cara petita · sigla.
-   El que s'hi treu no es perd: la comarca és a la clau de cerca i al bloc de
-   comarques de sota, les tres pastilles de «qui mana» són filtres del calaix,
-   i el nom de l'alcaldia continua a l'enllaç de la cara per a qui fa servir un
-   lector de pantalla —només s'amaga a la vista, amb la mateixa capsa que
-   «.nomes-lectors». Una sigla llarga es talla amb punts suspensius i el nom
-   sencer és al «title»: a la fila d'una línia, una candidatura de 63 lletres
-   partida en sis ratlles tornaria a fer la fila alta. La pastilla, retallada,
-   perd la caixa de toc invisible, i per això fa 30 px d'alt: per sobre dels
-   24 que demana la norma d'accessibilitat (WCAG 2.2, 2.5.8). */
+/* La fila curta conserva el nom, els habitants, el retrat i les sigles.
+   Les candidatures llargues guanyen una línia pròpia. Sense :has(), el
+   text es parteix igualment i es manté íntegre dins la segona columna. */
 @media (max-width:640px){
   .fila{display:flex;align-items:center;gap:0 10px;padding:6px 0;min-height:56px}
   .fila:has(.tira-947){padding-bottom:12px;min-height:62px}
@@ -1367,14 +1355,18 @@ const CSS = `
   .fila .municipi{font-size:1rem;line-height:1.2}
   .fila .pob{margin-left:0;font-size:.78rem}
   .fila .lloc,.fila .dades{display:none}
-  .fila .mana{flex:0 1 auto;margin:0;flex-wrap:nowrap;gap:6px;min-width:0;max-width:45%}
+  .fila .mana{flex:0 0 auto;margin:0;flex-wrap:nowrap;gap:6px;min-width:0;max-width:45%}
   .fila .mana a.persona{gap:0;flex:none}
   .fila .mana .qui-mana{position:absolute;width:1px;height:1px;overflow:hidden;
     clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
   .fila .mana .cara{width:26px;height:26px;border-width:1.5px}
   .fila .mana .cara.inicials{font-size:.62rem}
-  .fila .mana .sigla{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-    max-width:8.5em;min-height:30px;line-height:26px;font-size:.68rem}
+  .fila .mana .sigla{white-space:normal;overflow-wrap:anywhere;line-height:1.25;
+    font-size:.75rem;min-height:30px;padding:4px 7px;border-radius:9px}
+  .fila .mana a.sigla::after{inset:-6px -2px}
+  .fila:has(.sigla.llarga){flex-wrap:wrap;padding-bottom:14px}
+  .fila:has(.sigla.llarga) .mana{flex-basis:100%;max-width:100%;margin:6px 0}
+  .fila .pastilla.ordre{margin:0}
 }
 
 /* Les 43 comarques reaprofiten les pastilles de l'índex de la fitxa, però aquí
@@ -1580,21 +1572,18 @@ ${cercador("./")}
 <main>
 <section class="portada">
   <div class="presenta">${papereta(120, "felic")}<div>
-    <p class="micro">Tot Catalunya, sense triar</p>
+    <p class="micro">Municipis de Catalunya</p>
     <h1>Els 947</h1>
   </div></div>
-  <p class="entrada">Tots els municipis de Catalunya i el que en sabem: qui hi mana, si va ser la
-  llista més votada, si hi ha hagut canvi d'alcaldia a mig mandat, com estan els comptes i quantes
-  actes del ple en tenim indexades. <b>Sense cap excepció i sense cap municipi triat a dit.</b>
-  Si el que busques és posar a prova si te'ls saps tots de memòria, això ho fa
-  <a href="https://els947.cat/" target="_blank" rel="noopener">els947.cat</a>, un joc d'una altra
-  gent amb qui no tenim cap relació.</p>
+  <p class="entrada">Busca un municipi o una comarca. Filtra per població, govern i comptes municipals.</p>
   <p class="pistes">
-    <a class="prova-enllac" href="mapa/">Els mateixos 947, al mapa</a>
-    <a class="prova-enllac" href="comparador/">Posa'n quatre de costat</a>
+    <a class="prova-enllac" href="mapa/">Mapa d’alcaldies</a>
+    <a class="prova-enllac" href="comparador/">Compara municipis</a>
   </p>
 </section>
 
+<details class="resum-947">
+<summary>Els municipis en xifres</summary>
 <ul class="xifres-947">
   <li><b>${totals.municipis}</b><span>municipis, de ${totals.comarques} comarques</span></li>
   <li><b>${xifra(totals.regidories)}</b><span>regidories el 2023</span></li>
@@ -1605,6 +1594,7 @@ ${cercador("./")}
   <li><b>${totals.senseOposicio}</b><span>amb una sola candidatura al ple</span></li>
   <li><b>${totals.senseActes}</b><span>sense cap acta de ple publicada</span></li>
 </ul>
+</details>
 
 <form class="tauler" id="tauler">
   <!-- No és el cercador del web, que és el diàleg de la capçalera i porta a
@@ -1612,7 +1602,7 @@ ${cercador("./")}
   <div class="cerca-llista">
     <label class="nomes-lectors" for="cerca">Filtra els 947</label>
     <input id="cerca" type="search" autocomplete="off" spellcheck="false"
-      placeholder="Filtra la llista: esplugues, la seu…">
+      placeholder="Municipi o comarca">
   </div>
 
   <!-- El calaix: els filtres, l'ordre i la nota que els explica, plegats.
@@ -1631,7 +1621,7 @@ ${cercador("./")}
     <!-- Sense icona a posta: les quatre colles de filtres en porten perquè
          cadascuna té un tema —el ple, els comptes, el municipi— i ordenar no
          és cap tema. Posar-n'hi una de manllevada només diria que hi falta. -->
-    <h3>Per què s'ordena</h3>
+    <h3>Ordena per</h3>
     <div class="tries" role="group" aria-label="Ordena la llista">
       ${ordres.map(
         (o, i) => `<input class="commutador nomes-lectors" type="radio" name="ordre" id="o-${o.clau}" value="${
@@ -1644,14 +1634,13 @@ ${cercador("./")}
     </div>
   </section>
 
-  <p class="nota">El municipi del mig és el que queda al mig dels ${totals.municipis} quan s'ordenen:
-  diu on cau cadascun respecte dels altres, no si això està bé o malament. Els filtres es poden combinar, i
-  la xifra de cada casella diu quants dels que ara es veuen hi entrarien. Cap ordre no és un
-  rànquing de gestió, i qui no té la dada va sempre al final: un forat no és un zero.${
+  <p class="nota">Pots combinar filtres. Cada xifra indica quants municipis quedarien si hi afegissis aquell filtre.
+  El municipi del mig marca la mediana. Aquest ordre no és un rànquing de gestió.
+  Els municipis sense dades van al final i no compten com a zero.${
     llindars.renda === null
       ? ""
-      : ` La renda per persona la tenen ${xifra(llindars.ambRenda)} dels ${totals.municipis}: l'INE
-  tapa per secret estadístic la dels municipis més petits, i no tenir-la no vol dir no tenir-ne.`
+      : ` L’INE publica la renda per persona de ${xifra(llindars.ambRenda)} dels ${totals.municipis} municipis.
+  La resta queda protegida pel secret estadístic.`
   }</p>
   </div>
   </details>
@@ -1664,9 +1653,8 @@ ${cercador("./")}
 
 ${
     ambTira
-      ? `  <p class="nota tira-947-clau">La franja de sota cada municipi és qui hi ha tingut l'alcaldia del 1979
-  al 2027, mandat a mandat: cada color és una força, el gris clar és un tros que no consta i el
-  final en blanc és el que encara no ha passat. A la fitxa de cada municipi hi ha els noms.</p>
+      ? `  <p class="nota tira-947-clau">La franja de sota cada municipi mostra les alcaldies des del 1979.
+  Cada color identifica una força política. El gris clar indica que falten dades i el blanc, el temps que queda de mandat.</p>
 `
       : ""
   }  <ul class="llista" id="llista">
@@ -1685,12 +1673,9 @@ ${llista}
 </section>
 
 <section class="bloc joc">
-  <h2>I tu, te'ls saps?</h2>
-  <p>Nosaltres tenim les dades dels 947. Saber-ne els noms i on són ja és una altra cosa.
-  Hi ha un joc que ho posa a prova, i és boníssim:</p>
+  <h2>Et saps els 947 municipis?</h2>
+  <p>Posa a prova la memòria amb aquest joc de geografia. És un projecte independent de quivoto.</p>
   <p class="crida"><a href="https://els947.cat/" target="_blank" rel="noopener">Ves a jugar a els947.cat</a></p>
-  <p class="nota">No hi tenim res a veure: és el repte de geografia catalana d'algú altre,
-  i ens va recordar que 947 no és una xifra abstracta sinó 947 llocs amb gent que hi vota.</p>
 </section>
 
 <section class="bloc fonts">

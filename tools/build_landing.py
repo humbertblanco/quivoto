@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera la landing de quivoto (ca) i quienvoto (es) a web/public/.
+"""Genera les portades de quivoto (ca i es) a web/public/.
 
     python3 tools/build_landing.py
 
@@ -14,187 +14,74 @@ OUT = os.path.join(ROOT, 'web', 'public')
 
 T = {
  'ca': {
-  'lang':'ca','marca':'quivoto','domini':'quivoto.cat','altra':'Castellano','altra_url':'https://quienvoto.es','altra_lang':'es',
+  'lang':'ca','marca':'quivoto','domini':'quivoto.cat','altra':'Castellano','altra_url':'/es/','altra_lang':'es',
   'micro':'Municipals · 23 de maig de 2027',
-  'xifres':[('25','afirmacions del teu municipi'),('7','minuts'),('200','municipis, per començar'),('0','comptes i contrasenyes')],
-  'parada_titol':'Això és el que es decideix al teu ajuntament',
-  'parada_text':'Setze temes que no surten als debats de la tele i que decideixen com és el carrer on vius. A quivoto cadascun té el seu veí, i és ell qui et pregunta.',
-  'exemple_titol':'Prova-ho aquí mateix',
-  'exemple_text':'Cinc afirmacions de veritat del ple de Badalona. Respon amb la cara que et vagi i et diem amb quin grup del ple coincideixes. Cada afirmació surt d’un punt votat: una moció, unes ordenances, una modificació de pressupost.',
-  'title':'quivoto — A qui votes al teu poble? Municipals 2027',
-  'desc':'Brúixola electoral per a les municipals del 23 de maig de 2027 i observatori dels 947 municipis de Catalunya. Respon 25 afirmacions i mira qui pensa com tu.',
-  'og_alt':'quivoto: la papereta mascota i la pregunta «A qui votes al teu poble?»',
-  'locale':'ca_ES','locale_alt':'es_ES',
-  'aviat':'Aviat',
-  'salta':'Vés al contingut','menu_aria':'Seccions de l’Observatori',
-  'h1':'A qui votes<br>al teu poble?',
-  'entrada':'Les municipals no van de sigles: van de si es tanca un carril, de si puja l’IBI, de si es compren pisos. <strong>quivoto</strong> et fa 25 preguntes sobre el teu municipi i et diu qui pensa com tu.',
-  'compte':'Falten {dies} dies per al 23 de maig de 2027',
-  'form_titol':'Avisa’m quan la meva ciutat estigui llesta',
-  'form_sub':'Un sol correu quan obrim el teu municipi. Res més, i te’n pots donar de baixa quan vulguis.',
-  'email_ph':'El teu correu','muni_ph':'El teu municipi (opcional)',
-  'cerca_ph':'Busca el teu poble o un regidor',
-  'consent':'Accepto rebre un avís quan quivoto obri el meu municipi i he llegit la <a href="/privadesa.html">política de privadesa</a>.',
-  'boto':'Avisa’m','boto_ok':'Fet! Ens veiem aviat.','boto_error':'No ha funcionat. Torna-ho a provar.',
-  'obs_url':'/observatori/',
-  'obs_micro':'Això ja ho pots obrir avui',
-  'obs_titol':'La brúixola és el 2027. L’Observatori ja hi és',
-  'obs_text':'Qui mana al teu poble i amb qui, què s’hi ha votat des del 1979, com estan els comptes i què paga cadascú: els 947 municipis de Catalunya, un per un. Tot fet amb dades obertes i càlculs que qualsevol pot repetir —cap model de llenguatge pel mig— i cada xifra amb la seva font al costat.',
-  # Les xifres de la banda surten de xifres.json (vegeu obs_xifres()); aquí
-  # només hi ha què vol dir cada una, dit com ho diria un veí.
-  'obs_xifres_etq':{'municipis':'municipis, cadascun amb la seva fitxa',
-                    'electes':'electes que pots buscar pel nom',
-                    'diputacions':'diputacions i qui hi seu',
-                    'consells':'consells comarcals i qui hi seu'},
-  'obs_nou_titol':'Què hi ha de nou',
-  'obs_fitxa':{
-    'url':'m/esplugues-de-llobregat/','titol':'La fitxa del teu poble',
-    'entrada':'Qui mana i amb qui, el ple amb nom i cognoms, les eleccions des del 1979, els comptes i els impostos. I ara també:',
-    'items':[('La tira del poble','qui ha tingut l’alcaldia del 1979 al 2027, en una sola franja de colors.'),
-             ('Els teus veïns','el deute, l’IBI i la participació, al costat dels pobles que toquen de terme.'),
-             ('La casa','el pla urbanístic, els pisos turístics i el que costa viure-hi.'),
-             ('Els diners de la Generalitat','què rep l’ajuntament i si li envia els comptes.'),
-             ('Els serveis socials','quanta gent atenen i qui els presta.'),
-             ('On es vota persones','als pobles de menys de 250 habitants, quants vots va treure cada persona el 2023.')],
-    'enllac':'Mira la d’Esplugues de Llobregat'},
-  'obs_ens':{
-    'url':'ens/','titol':'Qui governa per sobre del teu ajuntament',
-    # {d} i {c}: «4 » i «40 » si xifres.json els porta; si no, res.
-    'entrada':'Les {d}diputacions i els {c}consells comarcals.',
-    'text':'Ningú no els vota directament: qui hi seu surt de les municipals. Hi trobaràs qui són, com hi han arribat, què cobren, què gasten i què reparteixen als ajuntaments.',
-    'enllac':'Busca el teu consell i la teva diputació',
-    'pisos':('Diputació','Consell comarcal','El teu ajuntament')},
-  'obs_resta_titol':'I el que ja hi era',
-  'obs_portes':[
-    ('els947.html','Els 947',
-     'Tots els municipis en una llista: on hi va haver pacte, on ha canviat l’alcaldia a mig mandat, on no hi ha oposició.'),
-    ('mapa/','El mapa',
-     'Els 947 pintats segons qui hi mana, amb els pactes, les majories i on es vota més cada partit.'),
-    ('comparador/','El comparador',
-     'Fins a quatre municipis mesurats amb la mateixa vara: deute, despesa per habitant, impostos i participació.'),
-    ('c/','Les comarques',
-     'Quantes alcaldies té cada força a cada comarca, i on són les excepcions.'),
-    ('dades/','Les dades',
-     'Tot en CSV i JSON, amb cada camp explicat i la font de cada xifra. Per comprovar-nos i reutilitzar-ho.'),
-    ('preguntes/','Les preguntes',
-     'Les 25 preguntes de la brúixola, escrites llegint les actes del ple. En set municipis ja es poden respondre.'),
-  ],
-  'obs_boto':'Obre l’Observatori',
-  'obs_nota':'Gratuït i sense registre. Google Analytics només mesura visites de manera agregada. És un esborrany: hi treballem a la vista de tothom i encara no està revisat del tot.',
-  'que_titol':'Què és quivoto',
-  'que':[('25 afirmacions del teu poble','Res de preguntes genèriques sobre Europa. Parlem del carril bici de la teva avinguda, del pressupost de la teva escola, de la taxa d’escombraries que pagues tu.'),
-         ('La posició de cada partit, amb proves','No ens creiem el que diuen els programes: mirem què han votat al ple, què van prometre el 2023 i què han dit a la premsa. Cada posició porta la seva font.'),
-         ('Els candidats, un per un','Qui encapçala cada llista, què ha fet abans, què ha votat i en què es desmarca del seu propi partit.')],
-  'com_titol':'Com funciona',
-  'com':[('Tries el teu municipi','Comencem pels 200 més poblats i anem ampliant.'),
-         ('Respons 25 afirmacions','Set minuts. Pots marcar les que més t’importen i saltar les que no.'),
-         ('Veus qui pensa com tu','Percentatge amb cada partit i cada candidat, i on discrepeu.'),
-         ('Ho comproves tu mateix','Cada posició enllaça a l’acta del ple, al programa o a la notícia.')],
+  'title':'Eleccions municipals 2027 a Catalunya | quivoto',
+  'desc':'Consulta els resultats electorals des del 1979, qui governa i els comptes dels 947 ajuntaments de Catalunya. Prova la brúixola electoral municipal.',
+  'og_alt':'La papereta de quivoto a la plaça i la pregunta «Qui mana al teu poble?»',
+  'locale':'ca_ES','locale_alt':'es_ES','arrel':'/',
+  'salta':'Ves al contingut','menu_aria':'Seccions de l’Observatori',
+  'h1':'Qui mana<br>al teu <span>poble?</span>',
+  'entrada':'Descobreix qui governa, com gasta els diners i què s’ha votat als 947 municipis de Catalunya.',
+  'cerca_ph':'Municipi, persona o partit','cerca':'Cerca',
+  'guia':'Guia de les municipals','tots':'Tots els municipis',
+  'accessos':'Explora l’Observatori',
+  'dreceres':[('mapa/','Mapa d’alcaldies'),('comparador/','Compara municipis'),('preguntes/','Brúixola electoral')],
+  'temps':'Eleccions municipals · 1979–2023',
+  'temps_titol':'Qui va guanyar les eleccions?',
+  'temps_text':'Tria un municipi i mou l’any per veure quants regidors va obtenir la llista més votada.',
+  'tria':'Municipi','any':'Any de les eleccions','anterior':'Eleccions anteriors','seguent':'Eleccions següents',
+  'resultats':'Resultats electorals','mes_votada':'Llista més votada','altres_llistes':'Altres llistes',
+  'font':'Dades del Consorci AOC','origen':'La llista més votada no sempre obté l’alcaldia.',
+  'reprodueix':'Reprodueix les eleccions','compartir':'Copia l’enllaç','fitxa':'Historial complet','exemple':'Consulta els resultats de Badalona',
+  'exemple_titol':'Què votaries tu al ple?',
+  'exemple_text':'Respon cinc preguntes de Badalona i compara les teves respostes amb el que van votar els grups municipals.',
+  'exemple_link':'Busca la brúixola del teu municipi','demo':'Brúixola electoral · Prova',
   'escala':'Molt en desacord · Més aviat no · Ni sí ni no · Més aviat sí · Molt d’acord',
-  'veinat_titol':'Tot el poble té alguna cosa a dir-te',
-  'veinat_sub':'Cada tema municipal té el seu veí. Et parlen ells, no un formulari.',
-  'dif_titol':'Per què no és una enquesta més',
-  'dif':[('Els partits responen, i si no responen també es veu','Convidem cada candidatura a contestar el mateix qüestionari. Qui no contesta surt marcat amb un «no ha respost».'),
-         ('Diem què han dit i què han fet','Si el que un partit contesta no quadra amb el que va votar al ple, t’ensenyem totes dues coses.'),
-         ('Les teves respostes no surten del teu mòbil','No hi ha comptes ni perfils. El càlcul es fa al teu navegador.'),
-         ('Independent','Sense finançament de cap partit ni de cap administració. La metodologia és pública i oberta a la crítica.')],
-  'qui_titol':'Qui hi ha al darrere',
-  'qui':'Un projecte independent fet a Catalunya. Encara som pocs: si ets periodista local, treballes amb dades obertes o vols ajudar amb el teu municipi, escriu-nos.',
-  'contacte':'hola@quivoto.cat',
-  'peu_legal':'Avís legal','peu_priv':'Privadesa','peu_metod':'Metodologia (aviat)','peu_obs':'Observatori',
+  'enrere':'Canvia la resposta anterior',
+  'form_titol':'T’avisem quan surti la teva brúixola?',
+  'form_sub':'Un correu quan estigui a punt. Et pots donar de baixa quan vulguis.',
+  'email_ph':'El teu correu','muni_ph':'Municipi (opcional)',
+  'consent':'Accepto rebre l’avís i he llegit la <a href="/privadesa.html">política de privadesa</a>.',
+  'boto':'Avisa’m','obs_url':'/observatori/',
   'peu_premsa':'Premsa','premsa_url':'/premsa.html',
   'peu':'quivoto — brúixola electoral de les municipals 2027.',
   'credit':'Un projecte d’<a href="https://x.com/humbertblanco">Humbert Blanco</a> gràcies a <a href="https://damosenelblanco.com/?utm_source=quivoto&amp;utm_medium=referral&amp;utm_campaign=credits">Damos en el Blanco</a> · <a href="https://github.com/humbertblanco/quivoto">GitHub</a>',
   'gracies_h':'Fet!','gracies_p':'T’avisarem quan obrim el teu municipi. Mentrestant, ja pots tancar aquesta pestanya.','gracies_torna':'Tornar a l’inici',
  },
  'es': {
-  'lang':'es','marca':'quienvoto','domini':'quienvoto.es','altra':'Català','altra_url':'https://quivoto.cat','altra_lang':'ca',
+  'lang':'es','marca':'quivoto','domini':'quivoto.cat','altra':'Català','altra_url':'/','altra_lang':'ca',
   'micro':'Municipales · 23 de mayo de 2027',
-  'xifres':[('25','afirmaciones de tu municipio'),('7','minutos'),('200','municipios, para empezar'),('0','cuentas y contraseñas')],
-  'parada_titol':'Esto es lo que se decide en tu ayuntamiento',
-  'parada_text':'Dieciséis temas que no salen en los debates de la tele y que deciden cómo es la calle donde vives. En quienvoto cada uno tiene su vecino, y es él quien te pregunta.',
-  'exemple_titol':'Pruébalo aquí mismo',
-  'exemple_text':'Cinco afirmaciones de verdad del pleno de Badalona. Responde con la cara que te encaje y te decimos con qué grupo del pleno coincides. Cada afirmación sale de un punto votado: una moción, unas ordenanzas, una modificación de presupuesto.',
-  'title':'quienvoto — ¿A quién votas en tu pueblo? Municipales 2027',
-  'desc':'Brújula electoral para las municipales del 23 de mayo de 2027 y observatorio de los 947 municipios de Cataluña. 25 afirmaciones para ver quién piensa como tú.',
-  'og_alt':'quienvoto: la papeleta mascota y la pregunta «¿A quién votas en tu pueblo?»',
-  'locale':'es_ES','locale_alt':'ca_ES',
-  'aviat':'Pronto',
+  'title':'Elecciones municipales 2027 en Cataluña | quivoto',
+  'desc':'Consulta quién gobierna en los 947 municipios de Cataluña, los resultados desde 1979 y las cuentas del ayuntamiento. Prueba la brújula electoral municipal.',
+  'og_alt':'La papeleta de quivoto en la plaza y la pregunta «¿Quién manda en tu pueblo?»',
+  'locale':'es_ES','locale_alt':'ca_ES','arrel':'/es/',
   'salta':'Ir al contenido','menu_aria':'Secciones del Observatorio',
-  'h1':'¿A quién votas<br>en tu pueblo?',
-  'entrada':'Las municipales no van de siglas: van de si se quita un carril, de si sube el IBI, de si se compran pisos. <strong>quienvoto</strong> te hace 25 preguntas sobre tu municipio y te dice quién piensa como tú.',
-  'compte':'Faltan {dies} días para el 23 de mayo de 2027',
-  'form_titol':'Avísame cuando mi ciudad esté lista',
-  'form_sub':'Un solo correo cuando abramos tu municipio. Nada más, y puedes darte de baja cuando quieras.',
-  'email_ph':'Tu correo','muni_ph':'Tu municipio (opcional)',
-  'cerca_ph':'Busca tu pueblo o un concejal',
-  'consent':'Acepto recibir un aviso cuando quienvoto abra mi municipio y he leído la <a href="/privadesa.html">política de privacidad</a>.',
-  'boto':'Avísame','boto_ok':'¡Hecho! Nos vemos pronto.','boto_error':'No ha funcionado. Inténtalo otra vez.',
-  'obs_url':'https://quivoto.cat/observatori/',
-  'obs_micro':'Esto ya lo puedes abrir hoy',
-  'obs_titol':'La brújula es en 2027. El Observatorio ya está',
-  'obs_text':'Quién manda en tu pueblo y con quién, qué se ha votado desde 1979, cómo están las cuentas y qué paga cada cual: los 947 municipios de Cataluña, uno a uno. Todo hecho con datos abiertos y cálculos que cualquiera puede repetir —ningún modelo de lenguaje de por medio— y cada cifra con su fuente al lado.',
-  'obs_xifres_etq':{'municipis':'municipios, cada uno con su ficha',
-                    'electes':'electos que puedes buscar por su nombre',
-                    'diputacions':'diputaciones y quién se sienta en ellas',
-                    'consells':'consejos comarcales y quién se sienta en ellos'},
-  'obs_nou_titol':'Qué hay de nuevo',
-  'obs_fitxa':{
-    'url':'m/esplugues-de-llobregat/','titol':'La ficha de tu pueblo',
-    'entrada':'Quién manda y con quién, el pleno con nombres y apellidos, las elecciones desde 1979, las cuentas y los impuestos. Y ahora también:',
-    'items':[('La tira del pueblo','quién ha tenido la alcaldía de 1979 a 2027, en una sola franja de colores.'),
-             ('Tus vecinos','la deuda, el IBI y la participación, al lado de los pueblos con los que linda.'),
-             ('La casa','el plan urbanístico, los pisos turísticos y lo que cuesta vivir allí.'),
-             ('El dinero de la Generalitat','qué recibe el ayuntamiento y si le envía las cuentas.'),
-             ('Los servicios sociales','a cuánta gente atienden y quién los presta.'),
-             ('Donde se vota a personas','en los pueblos de menos de 250 habitantes, cuántos votos sacó cada persona en 2023.')],
-    'enllac':'Mira la de Esplugues de Llobregat'},
-  'obs_ens':{
-    'url':'ens/','titol':'Quién gobierna por encima de tu ayuntamiento',
-    'entrada':'Las {d}diputaciones y los {c}consejos comarcales.',
-    'text':'Nadie los vota directamente: quien se sienta en ellos sale de las municipales. Encontrarás quiénes son, cómo han llegado, qué cobran, qué gastan y qué reparten a los ayuntamientos.',
-    'enllac':'Busca tu consejo y tu diputación',
-    'pisos':('Diputación','Consejo comarcal','Tu ayuntamiento')},
-  'obs_resta_titol':'Y lo que ya estaba',
-  'obs_portes':[
-    ('els947.html','Los 947',
-     'Todos los municipios en una lista: dónde hubo pacto, dónde ha cambiado la alcaldía a mitad de mandato, dónde no hay oposición.'),
-    ('mapa/','El mapa',
-     'Los 947 pintados según quién manda, con los pactos, las mayorías y dónde se vota más a cada partido.'),
-    ('comparador/','El comparador',
-     'Hasta cuatro municipios medidos con la misma vara: deuda, gasto por habitante, impuestos y participación.'),
-    ('c/','Las comarcas',
-     'Cuántas alcaldías tiene cada fuerza en cada comarca, y dónde están las excepciones.'),
-    ('dades/','Los datos',
-     'Todo en CSV y JSON, con cada campo explicado y la fuente de cada cifra. Para comprobarnos y reutilizarlo.'),
-    ('preguntes/','Las preguntas',
-     'Las 25 preguntas de la brújula, escritas leyendo las actas del pleno. En siete municipios ya se pueden responder.'),
-  ],
-  'obs_boto':'Abre el Observatorio',
-  'obs_nota':'Gratuito y sin registro. Google Analytics solo mide visitas de forma agregada. Las fichas están en catalán, que es la lengua de las fuentes oficiales. Es un borrador: trabajamos a la vista de todos y todavía no está revisado del todo.',
-  'que_titol':'Qué es quienvoto',
-  'que':[('25 afirmaciones de tu pueblo','Nada de preguntas genéricas sobre Europa. Hablamos del carril bici de tu avenida, del presupuesto de tu escuela, de la tasa de basuras que pagas tú.'),
-         ('La posición de cada partido, con pruebas','No nos creemos lo que dicen los programas: miramos qué han votado en el pleno, qué prometieron en 2023 y qué han dicho en prensa. Cada posición lleva su fuente.'),
-         ('Los candidatos, uno a uno','Quién encabeza cada lista, qué ha hecho antes, qué ha votado y en qué se desmarca de su propio partido.')],
-  'com_titol':'Cómo funciona',
-  'com':[('Eliges tu municipio','Empezamos por los 200 más poblados y vamos ampliando.'),
-         ('Respondes 25 afirmaciones','Siete minutos. Puedes marcar las que más te importan y saltar las que no.'),
-         ('Ves quién piensa como tú','Porcentaje con cada partido y cada candidato, y dónde discrepáis.'),
-         ('Lo compruebas tú mismo','Cada posición enlaza al acta del pleno, al programa o a la noticia.')],
+  'h1':'¿Quién manda<br>en tu <span>pueblo?</span>',
+  'entrada':'Descubre quién gobierna, cómo gasta el dinero y qué se ha votado en los 947 municipios de Cataluña.',
+  'cerca_ph':'Municipio, nombre o lista','cerca':'Buscar',
+  'guia':'Guía de las municipales','tots':'Todos los municipios',
+  'accessos':'Explora el Observatorio',
+  'dreceres':[('mapa/','Mapa de alcaldías'),('comparador/','Compara municipios'),('preguntes/','Brújula electoral')],
+  'temps':'Elecciones municipales · 1979–2023',
+  'temps_titol':'¿Quién ganó las elecciones?',
+  'temps_text':'Elige un municipio y mueve el año para ver cuántos concejales obtuvo la lista más votada.',
+  'tria':'Municipio','any':'Año de las elecciones','anterior':'Elecciones anteriores','seguent':'Elecciones siguientes',
+  'resultats':'Resultados electorales','mes_votada':'Lista más votada','altres_llistes':'Otras listas',
+  'font':'Datos del Consorci AOC','origen':'La lista más votada no siempre obtiene la alcaldía.',
+  'reprodueix':'Reproducir las elecciones','compartir':'Copia el enlace','fitxa':'Historial completo','exemple':'Consulta los resultados de Badalona',
+  'exemple_titol':'¿Qué votarías tú en el pleno?',
+  'exemple_text':'Responde a cinco preguntas de Badalona y compara tus respuestas con lo que votaron los grupos municipales.',
+  'exemple_link':'Busca la brújula de tu municipio','demo':'Brújula electoral · Prueba',
   'escala':'Muy en desacuerdo · Más bien no · Ni sí ni no · Más bien sí · Muy de acuerdo',
-  'veinat_titol':'Todo el pueblo tiene algo que decirte',
-  'veinat_sub':'Cada tema municipal tiene su vecino. Te hablan ellos, no un formulario.',
-  'dif_titol':'Por qué no es una encuesta más',
-  'dif':[('Los partidos responden, y si no responden también se ve','Invitamos a cada candidatura a contestar el mismo cuestionario. Quien no contesta aparece marcado con un «no ha respondido».'),
-         ('Decimos qué han dicho y qué han hecho','Si lo que un partido contesta no cuadra con lo que votó en el pleno, te enseñamos las dos cosas.'),
-         ('Tus respuestas no salen de tu móvil','No hay cuentas ni perfiles. El cálculo se hace en tu navegador.'),
-         ('Independiente','Sin financiación de ningún partido ni administración. La metodología es pública y abierta a la crítica.')],
-  'qui_titol':'Quién hay detrás',
-  'qui':'Un proyecto independiente hecho en Cataluña. Todavía somos pocos: si eres periodista local, trabajas con datos abiertos o quieres ayudar con tu municipio, escríbenos.',
-  'contacte':'hola@quivoto.cat',
-  'peu_legal':'Aviso legal','peu_priv':'Privacidad','peu_metod':'Metodología (pronto)','peu_obs':'Observatorio',
+  'enrere':'Cambia la respuesta anterior',
+  'form_titol':'¿Te avisamos cuando salga tu brújula?',
+  'form_sub':'Un correo cuando esté lista. Puedes darte de baja cuando quieras.',
+  'email_ph':'Tu correo','muni_ph':'Municipio (opcional)',
+  'consent':'Acepto recibir el aviso y he leído la <a href="/es/privadesa.html">política de privacidad</a>.',
+  'boto':'Avísame','obs_url':'/observatori/',
   'peu_premsa':'Prensa','premsa_url':'/es/prensa.html',
-  'peu':'quienvoto — brújula electoral de las municipales 2027.',
+  'peu':'quivoto — brújula electoral de las municipales 2027.',
   'credit':'Un proyecto de <a href="https://x.com/humbertblanco">Humbert Blanco</a> gracias a <a href="https://damosenelblanco.com/?utm_source=quivoto&amp;utm_medium=referral&amp;utm_campaign=credits">Damos en el Blanco</a> · <a href="https://github.com/humbertblanco/quivoto">GitHub</a>',
   'gracies_h':'¡Hecho!','gracies_p':'Te avisaremos cuando abramos tu municipio. Mientras, ya puedes cerrar esta pestaña.','gracies_torna':'Volver al inicio',
  },
@@ -220,18 +107,18 @@ PROVA = {
  'ca': {
   'muni':'Badalona',
   'grup_label':'Què en penses',
-  'avis':'<b>Demostració.</b> Afirmacions reals del ple, però <b>encara sense validar</b>: mira’n l’evidència abans de fer-ne cas.',
+  'avis':'<b>Prova en revisió.</b> Les posicions es dedueixen de les actes del ple.',
   'compte':'Afirmació {n} de {t}',
   'sense_js':'Necessites JavaScript per respondre-hi aquí. També pots fer la demostració sencera a l’Observatori.',
-  'privadesa':'Les teves respostes es queden al navegador. No se n’envia cap enlloc.',
+  'privadesa':'Les respostes es queden al navegador.',
   'resultat':'Amb qui coincideixes',
   'ningu':'No has respost cap afirmació.',
   'la_teva':'Tu:','el_ple':'Al ple:','acta':'l’acta',
   'detall':'Mira què es va votar a cada punt',
-  'peu_nota':'Aquestes posicions no són el que el partit <em>diu</em> que pensa: es dedueixen del seu vot al ple. Un partit pot votar en contra d’una moció per qui la presenta i no pel que hi diu. El 2027 seran les candidatures qui responguin, i llavors es podran comparar les dues coses.',
-  'peu_mes':'Cinc afirmacions és el mínim que ens posem per donar un número. A Badalona n’hi ha vint-i-cinc, i de moment set municipis en tenen.',
+  'peu_nota':'La coincidència és orientativa. El vot d’un grup en una moció pot dependre de qui la presenta o d’altres punts del text.',
+  'peu_mes':'El càlcul es basa en les cinc respostes. Pots ampliar-lo amb les 25 preguntes de Badalona.',
   'boto':'Fes les 25 de Badalona',
-  'altres':'Els altres sis municipis',
+  'altres':'Altres municipis',
   'torna':'Torna a començar',
   'grups':[
     ('Partit Popular','18 regidors · govern'),
@@ -271,18 +158,18 @@ PROVA = {
  'es': {
   'muni':'Badalona',
   'grup_label':'Qué opinas',
-  'avis':'<b>Demostración.</b> Afirmaciones reales del pleno, pero <b>todavía sin validar</b>: mira la evidencia antes de hacerles caso.',
+  'avis':'<b>Prueba en revisión.</b> Las posiciones se deducen de las actas del pleno.',
   'compte':'Afirmación {n} de {t}',
   'sense_js':'Necesitas JavaScript para responder aquí. También puedes hacer la demostración entera en el Observatorio.',
-  'privadesa':'Tus respuestas se quedan en el navegador. No se envía ninguna a ninguna parte.',
+  'privadesa':'Tus respuestas se quedan en el navegador.',
   'resultat':'Con quién coincides',
   'ningu':'No has respondido ninguna afirmación.',
   'la_teva':'Tú:','el_ple':'En el pleno:','acta':'el acta',
   'detall':'Mira qué se votó en cada punto',
-  'peu_nota':'Estas posiciones no son lo que el partido <em>dice</em> que piensa: se deducen de su voto en el pleno. Un partido puede votar en contra de una moción por quien la presenta y no por lo que dice. En 2027 serán las candidaturas quienes respondan, y entonces se podrán comparar las dos cosas.',
-  'peu_mes':'Cinco afirmaciones es el mínimo que nos ponemos para dar un número. En Badalona hay veinticinco, y de momento siete municipios las tienen. La demostración completa está en catalán, que es la lengua de las actas.',
+  'peu_nota':'La coincidencia es orientativa. El voto de un grupo puede depender de quién presenta la moción o de otros puntos del texto.',
+  'peu_mes':'El cálculo se basa en las cinco respuestas. Puedes ampliarlo con las 25 preguntas de Badalona, en catalán.',
   'boto':'Haz las 25 de Badalona',
-  'altres':'Los otros seis municipios',
+  'altres':'Otros municipios',
   'torna':'Empezar de nuevo',
   'grups':[
     ('Partit Popular','18 concejales · gobierno'),
@@ -343,7 +230,7 @@ def wordmark(t, size=30):
     """El nom amb la 'o' final dibuixada com la papereta. Per sota de 64 px, 'o' normal."""
     stem = t['marca'][:-1]
     if size < 64:
-        return f'<span class="marca" style="font-size:{size}px">{t["marca"]}</span>'
+        return f'<span class="marca">{t["marca"]}</span>'
     cara = L.cara_marca(sclera=L.WHITE)
     o = (f'<svg class="marca-o" width="{size}" height="{size}" viewBox="0 0 48 48" aria-hidden="true">'
          f'<circle cx="24" cy="24" r="22" fill="{L.WHITE}" stroke="{L.INK}" stroke-width="3"/>'
@@ -409,7 +296,7 @@ PLEC_JS = r"""(function () {
 })();"""
 
 
-def capcalera(lang, actual='cap'):
+def capcalera(lang, actual='cap', alternativa=None):
     """La mateixa capçalera que l'Observatori, a totes les pàgines de la landing.
 
     La ranura buida després del menú és on el guió del cercador compartit
@@ -417,9 +304,7 @@ def capcalera(lang, actual='cap'):
     guió no hi ha botó, en comptes d'una lupa que no fa res.
 
     La marca porta a la portada de l'idioma; el menú és el de capcalera.ts, amb
-    enllaços absoluts (t['obs_url']) perquè funcionin des de / i des de /es/:
-    '/observatori/…' en català i 'https://quivoto.cat/observatori/…' en
-    castellà, que és on viu l'Observatori. Com que encara només és en català,
+    enllaços absoluts perquè funcionin des de / i des de /es/. Com que encara només és en català,
     els noms del menú no es tradueixen i a la versió castellana porten
     hreflang="ca", igual que la resta d'enllaços de la pàgina cap allà.
 
@@ -443,76 +328,10 @@ def capcalera(lang, actual='cap'):
   <a class="logo" href="{arrel}">{wordmark(t, 30)}</a>
   <nav class="menu" id="menu-seccions" aria-label="{t['menu_aria']}">{items}</nav>
   <span class="ranura-cerca"></span>
-  <span class="etiqueta">{t['aviat']}</span>
-  <a href="{t['altra_url']}" hreflang="{t['altra_lang']}" class="idioma">{t['altra']}</a>
+  <a href="{alternativa or t['altra_url']}" hreflang="{t['altra_lang']}" class="idioma">{t['altra']}</a>
 </header>
 <script id="capcalera-menu">{PLEC_JS}</script>'''
 
-
-def xifres(t):
-    return '\n'.join(
-      f'      <div class="xifra"><b>{n}</b><span>{lab}</span></div>' for n, lab in t['xifres'])
-
-def nombre(n):
-    """4807 → «4.807». El punt de milers és el mateix en català i en castellà."""
-    return f'{n:,}'.replace(',', '.')
-
-
-def recomptes_portada():
-    """Els recomptes que la portada ensenya a la banda de l'Observatori, llegits
-    de web/public/observatori/xifres.json (l'escriu publish.ts a cada publicació).
-
-    No és xifres_observatori(), la del peu, perquè aquella demana les quatre
-    claus o res, i aquí cada xifra va per lliure: si la J38 no ha corregut, el
-    fitxer porta «diputacions» i «consells» a null, i llavors aquestes dues no
-    surten però les altres sí. Només val un enter positiu: un null, un zero, un
-    text o una clau que falta vol dir que no ho sabem, i un buit és un buit, no
-    un zero. Sense fitxer (un clon net, sense cap publicació), un diccionari buit
-    i la banda va sense xifres.
-    """
-    import json
-    cami = os.path.join(OUT, 'observatori', 'xifres.json')
-    try:
-        with open(cami, encoding='utf-8') as f:
-            x = json.load(f)
-    except (OSError, ValueError):
-        return {}
-    if not isinstance(x, dict):
-        return {}
-    return {k: v for k, v in x.items()
-            if k in ('municipis', 'electes', 'candidatures', 'diputacions', 'consells')
-            and isinstance(v, int) and not isinstance(v, bool) and v > 0}
-
-
-def obs_xifres(t, x):
-    """Quatre xifres que importen a qui hi viu —quants municipis, quants electes,
-    quantes diputacions i quants consells—, i no les de qui fa el web (fitxers,
-    pàgines). Les candidatures no hi són: ja surten al peu, just a sota, i aquí
-    hi sobrava una xifra que el veí no sap llegir. La que falta, no surt; si no
-    en queda cap, no hi ha llista."""
-    etq = t['obs_xifres_etq']
-    files = [f'      <li><b>{nombre(x[k])}</b><span>{etq[k]}</span></li>'
-             for k in ('municipis', 'electes', 'diputacions', 'consells') if k in x]
-    if not files:
-        return ''
-    return '<ul class="obs-xifres">\n' + '\n'.join(files) + '\n    </ul>'
-
-def parada(t):
-    """El veïnat com una cinta d'adhesius, cada un amb la seva inclinació."""
-    angles = [-4, 3, -2, 5, -3, 2, -5, 4, -2, 3, -4, 2, -3, 5, -2, 4]
-    return '\n'.join(
-      f'      <li style="--gir: {angles[i]}deg; --retard: {(i%7)*0.9:.1f}s">'
-      f'{L.icon(i, 58, with_face=True, delay=(i%7)*0.9)}<span>{L.ICONS[i][0]}</span></li>'
-      for i in range(16))
-
-def llista_editorial(items):
-    return '\n'.join(
-      f'      <li><h3>{h}</h3><p>{p}</p></li>' for h, p in items)
-
-def passos(items):
-    return '\n'.join(
-      f'      <li><b>{i+1}</b><div><h3>{h}</h3><p>{p}</p></div></li>'
-      for i, (h, p) in enumerate(items))
 
 def cercador_compartit(lang):
     """El diàleg del cercador de l'Observatori, tal com l'escriu
@@ -554,24 +373,9 @@ def casella_hero(t):
     return f"""<form class="cerca-hero" role="search" action="{t['obs_url']}" method="get">
         <label for="cerca-hero-camp">{LUPA}<span class="nomes-lectors">{ph}</span></label>
         <input id="cerca-hero-camp" type="search" name="q" data-cerca-camp autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="{ph}">
+        <button type="submit" class="anar" aria-label="{t['cerca']}">{FLETXA}</button>
       </form>"""
 
-
-def cards(items, cls):
-    return '\n'.join(
-      f'    <article class="{cls}"><h3>{h}</h3><p>{p}</p></article>' for h, p in items)
-
-def steps(items):
-    return '\n'.join(
-      f'    <li><span class="num">{i+1}</span><div><h3>{h}</h3><p>{p}</p></div></li>'
-      for i, (h, p) in enumerate(items))
-
-def veinat():
-    out = []
-    for i, (label, *_rest) in enumerate(L.ICONS):
-        out.append(f'    <li class="vei">{L.icon(i, 64, with_face=True, delay=(i%7)*0.9)}'
-                   f'<span>{label}</span></li>')
-    return '\n'.join(out)
 
 def escala():
     """Les cinc cares de l'escala, dibuixades amb la mateixa mascota."""
@@ -590,54 +394,6 @@ def escala():
         out.append(f'<svg class="cara-escala" width="56" height="56" viewBox="0 0 48 48" aria-hidden="true">'
                    f'<circle cx="24" cy="24" r="22" fill="{c}" stroke="{L.INK}" stroke-width="2.5"/>{ulls}{b}</svg>')
     return out
-
-
-def obs_nou(t, x):
-    """El que l'Observatori té de nou, en dues cartes que no s'assemblen: la
-    fitxa del poble, amb la llista del que hi ha entrat, i les diputacions i els
-    consells, amb tres pisos que diuen d'una ullada què vol dir «per sobre».
-
-    Els pisos són un dibuix i prou (aria-hidden): tot el que diuen ja ho diu el
-    text de la carta. El nombre de diputacions i de consells surt de xifres.json,
-    i si no hi és la frase es llegeix igual sense número («Les diputacions i els
-    consells comarcals»). Els enllaços porten a l'Observatori, que només és en
-    català: a la versió castellana van amb hreflang="ca", com els del menú.
-    """
-    base = t['obs_url']
-    hl = '' if t['lang'] == 'ca' else ' hreflang="ca"'
-    f, e = t['obs_fitxa'], t['obs_ens']
-    items = '\n'.join(f'          <li><b>{h}</b>: {txt}</li>' for h, txt in f['items'])
-    d = f"{nombre(x['diputacions'])} " if 'diputacions' in x else ''
-    c = f"{nombre(x['consells'])} " if 'consells' in x else ''
-    pisos = ''.join(f'<li>{p}</li>' for p in e['pisos'])
-    return f'''<h3 class="obs-subtitol">{t['obs_nou_titol']}</h3>
-    <div class="obs-nou">
-      <article class="obs-carta">
-        <h4>{f['titol']}</h4>
-        <p>{f['entrada']}</p>
-        <ul class="obs-llista">
-{items}
-        </ul>
-        <p class="obs-enllac"><a href="{base}{f['url']}"{hl}>{f['enllac']}</a></p>
-      </article>
-      <article class="obs-carta obs-carta-ens">
-        <ol class="obs-pisos" aria-hidden="true">{pisos}</ol>
-        <h4>{e['titol']}</h4>
-        <p>{e['entrada'].format(d=d, c=c)} {e['text']}</p>
-        <p class="obs-enllac"><a href="{base}{e['url']}"{hl}>{e['enllac']}</a></p>
-      </article>
-    </div>'''
-
-
-def obs_portes(t):
-    """La resta de portes de l'Observatori, una per fila i sense caixa: el títol
-    subratllat ja diu que és un enllaç, i tota la fila hi porta perquè al mòbil
-    el dit hi encerti. Cada porta és una cosa que ja existeix."""
-    base = t['obs_url']
-    hl = '' if t['lang'] == 'ca' else ' hreflang="ca"'
-    return '\n'.join(
-      f'      <li><a href="{base}{u}"{hl}><b>{tit}</b><span>{txt}</span></a></li>'
-      for u, tit, txt in t['obs_portes'])
 
 
 def xifres_observatori():
@@ -712,14 +468,9 @@ def footer_complet(t):
 
     x = xifres_observatori()
     municipis = f"{x['municipis']:,}".replace(',', '.') if x else '947'
-    lema = (
-      f'Quién gobierna cada uno de los {municipis} municipios de Cataluña, qué paga la gente y qué se '
-      'prometió. <b>Sin ningún modelo de lenguaje por medio</b>: fuentes oficiales y cálculos que '
-      'cualquiera puede repetir.' if es else
-      f'Qui mana a cada un dels {municipis} municipis de Catalunya, què hi paga la gent i què s’hi va '
-      'prometre. <b>Sense cap model de llenguatge pel mig</b>: fonts oficials i càlculs que '
-      'qualsevol pot repetir.'
-    )
+    lema = ('Observatorio independiente de los ayuntamientos de Cataluña. '
+            if es else 'Observatori independent dels ajuntaments de Catalunya. ')
+    prefix = t['arrel']
     xifres = ''
     quan = ''
     if x:
@@ -731,14 +482,10 @@ def footer_complet(t):
         if data:
             quan = f' Observatorio actualizado {data}.' if es else f' Observatori actualitzat {data}.'
     fonts = (
-      'Los datos son de la Generalitat de Cataluña, el Consorcio AOC, Idescat, el Ministerio de '
-      'Hacienda y el Síndic de Greuges. <b>Puedes reutilizarlos citando la fuente</b> (los del portal '
-      'de la Seu-e son CC0). De dónde sale cada cifra y cómo se calcula, en el '
-      f'<a href="{base}dades/#fonts">catálogo de fuentes</a>.{quan}' if es else
-      'Les dades són de la Generalitat de Catalunya, el Consorci AOC, l’Idescat, el Ministeri '
-      'd’Hisenda i el Síndic de Greuges. <b>Les pots reutilitzar citant-ne la font</b> (les del portal '
-      'de la Seu-e són CC0). D’on surt cada xifra i com es calcula, al '
-      f'<a href="{base}dades/#fonts">catàleg de fonts</a>.{quan}'
+      f'Consulta las <a href="{base}dades/#fonts">fuentes y los cálculos</a>. '
+      f'Puedes reutilizar los datos citando la fuente.{quan}' if es else
+      f'Consulta les <a href="{base}dades/#fonts">fonts i els càlculs</a>. '
+      f'Pots reutilitzar les dades citant-ne la font.{quan}'
     )
     # La mateixa Catalunya que catalunya() a mascota.ts, sense parpelles: aquí
     # no hi ha el CSS que les anima i no calen.
@@ -750,11 +497,11 @@ def footer_complet(t):
     legal = ('Aviso legal', 'Privacidad') if es else ('Avís legal', 'Privadesa')
     return f'''<footer class="peu peu-complet"><div>
       <div class="peu-mascota">{catalunya}</div>
-      <div class="peu-qui"><div><a class="peu-marca" href="/">{t['marca']}</a><p class="peu-lema">{lema}</p></div>{xifres}</div>
+      <div class="peu-qui"><div><a class="peu-marca" href="{prefix}">{t['marca']}</a><p class="peu-lema">{lema}<a href="mailto:hola@quivoto.cat">hola@quivoto.cat</a></p></div>{xifres}</div>
       <nav class="peu-anar" aria-label="{'Más del Observatorio' if es else 'Més de l’Observatori'}">{nav}</nav>
       <p class="peu-fonts">{fonts}</p>
       <div class="peu-baix">
-        <p class="peu-legal"><a href="/avis-legal.html">{legal[0]}</a> · <a href="/privadesa.html">{legal[1]}</a> · <a href="{t['premsa_url']}">{t['peu_premsa']}</a></p>
+        <p class="peu-legal"><a href="{prefix}avis-legal.html">{legal[0]}</a> · <a href="{prefix}privadesa.html">{legal[1]}</a> · <a href="{t['premsa_url']}">{t['peu_premsa']}</a></p>
         <p class="peu-credit">{t['credit']}</p>
       </div>
     </div></footer>'''
@@ -764,7 +511,7 @@ def escala_botons(t):
     """Les mateixes cinc cares, però clicables. L'escala va de -2 a 2."""
     etiquetes = [e.strip() for e in t['escala'].split('·')]
     return '\n        '.join(
-      f'<button type="button" class="cara-boto" data-v="{i-2}">'
+      f'<button type="button" class="cara-boto" title="{etiquetes[i]}" data-v="{i-2}">'
       f'{cara}<span class="nomes-lectors">{etiquetes[i]}</span></button>'
       for i, cara in enumerate(escala()))
 
@@ -790,133 +537,23 @@ def prova_html(t):
     }, ensure_ascii=False).replace('</', '<\\/')
     primera = p['preguntes'][0]
     return f'''<div class="prova" id="prova">
-      <p class="prova-avis">{p['avis']}</p>
-      <div class="prova-barra" role="presentation"><i id="prova-progres" style="width:0%"></i></div>
+          <div class="prova-barra" role="presentation"><i id="prova-progres"></i></div>
       <article class="carta-afirmacio" id="prova-carta">
         <p class="etiqueta-muni">{p['muni']} · <span id="prova-tema">{primera['tema']}</span></p>
         <p class="afirmacio" id="prova-text" aria-live="polite">{primera['t']}</p>
-        <div class="cares" id="prova-cares" role="group" aria-label="{p['grup_label']}">
+        <div class="cares" id="prova-cares" hidden role="group" aria-label="{p['grup_label']}">
         {escala_botons(t)}
         </div>
-        <p class="escala-text">{t['escala']}</p>
+        <div class="escala-text" aria-hidden="true"><span>{t['escala'].split(' · ')[0]}</span><span>{t['escala'].split(' · ')[-1]}</span></div>
+        <button type="button" class="prova-torna" id="prova-enrere" hidden disabled>{t['enrere']}</button>
       </article>
-      <div class="prova-fet" id="prova-fet" hidden aria-live="polite"></div>
+      <div class="prova-fet" id="prova-fet" tabindex="-1" hidden></div>
       <p class="peu-exemple" id="prova-peu">{p['compte'].format(n=1, t=len(p['preguntes']))} · {p['privadesa']}</p>
       <noscript><p class="peu-exemple">{p['sense_js']}
         <a href="{t['obs_url']}preguntes/badalona/prova/">{p['boto']}</a></p></noscript>
     </div>
     <script id="prova-dades" type="application/json">{dades}</script>
     <script>{PROVA_JS}</script>'''
-
-CSS_EXTRA = '''<style>
-/* ---------- Observatori: el que ja es pot obrir avui ----------------------
-   Tres peces que no s'assemblen, perquè no fan la mateixa feina: les xifres,
-   números sobre una ratlla de tinta i sense caixa; el que hi ha de nou, dues
-   cartes diferents (la del poble, blanca i amb llista; la de per sobre,
-   lavanda i amb els tres pisos); i la resta de portes, files subratllades.
-   Abans eren deu caixes iguals amb la mateixa ombra.
-   L'amplada del contingut és la del hero (l'ample menys els dos marges), perquè
-   a l'escriptori el text d'aquesta banda comenci a la mateixa ratlla. */
-.observatori{background:var(--menta);border-top:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);padding:var(--e5) var(--e3)}
-.obs-cos{max-width:calc(var(--ample) - 2 * var(--e3));margin:0 auto}
-.observatori .micro{color:var(--ink)}
-.observatori h2{max-width:20ch;margin-bottom:var(--e2)}
-.obs-entrada{font-size:1.12rem;max-width:56ch}
-/* El text de sota de cada xifra va en tinta i no en el gris suau: sobre la
-   menta, el gris no arriba al contrast que demana el text petit. */
-.obs-xifres{list-style:none;margin:var(--e4) 0 0;padding:var(--e3) 0 0;border-top:2.5px solid var(--ink);
-  display:grid;gap:var(--e3);grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
-.obs-xifres li{margin:0;padding:0}
-.obs-xifres b{display:block;font-family:var(--display);font-weight:900;line-height:.95;
-  letter-spacing:-.04em;font-size:clamp(2.2rem,5vw,3.2rem);font-variant-numeric:tabular-nums}
-.obs-xifres span{display:block;margin-top:6px;font-size:.92rem;font-weight:700;line-height:1.35;max-width:22ch}
-
-.obs-subtitol{font-size:clamp(1.3rem,2.6vw,1.6rem);letter-spacing:-.02em;margin:var(--e5) 0 var(--e3)}
-.obs-nou{display:grid;gap:var(--e3);grid-template-columns:minmax(0,1fr)}
-@media(min-width:860px){.obs-nou{grid-template-columns:1.2fr 1fr;align-items:start;gap:var(--e4)}}
-.obs-carta{background:var(--paper-2);border:2.5px solid var(--ink);border-radius:var(--r-l);
-  padding:var(--e3);box-shadow:5px 5px 0 var(--ink)}
-.obs-carta h4{font-family:var(--display);font-weight:900;letter-spacing:-.02em;
-  font-size:clamp(1.35rem,2.4vw,1.6rem);line-height:1.05;margin:0 0 var(--e1)}
-.obs-carta p{margin:0 0 var(--e2);line-height:1.5}
-.obs-llista{list-style:none;margin:0 0 var(--e1);padding:0;display:grid;gap:10px}
-.obs-llista li{position:relative;padding-left:24px;font-size:.95rem;line-height:1.45}
-.obs-llista li::before{content:"";position:absolute;left:0;top:.42em;width:9px;height:9px;
-  border-radius:50%;background:var(--coral);border:2px solid var(--ink)}
-.obs-carta-ens{background:var(--lavanda);transform:rotate(.6deg)}
-/* Els tres pisos: la diputació a dalt i estreta, l'ajuntament a baix i ample.
-   És un dibuix (aria-hidden): el text de la carta ja ho diu tot. */
-.obs-pisos{list-style:none;margin:0 0 var(--e3);padding:0;display:grid;gap:6px;justify-items:center}
-.obs-pisos li{width:100%;text-align:center;font-size:.82rem;font-weight:800;line-height:1.2;
-  padding:8px 10px;background:var(--paper-2);border:2px solid var(--ink);border-radius:var(--r-s)}
-.obs-pisos li:nth-child(1){width:54%}
-.obs-pisos li:nth-child(2){width:77%}
-.obs-pisos li:nth-child(3){background:var(--presec)}
-/* Enllaç de text, com «.navega» a l'Observatori: subratllat i prou, sense fletxa. */
-.obs-carta .obs-enllac{margin:0}
-.obs-enllac a{display:inline-flex;align-items:center;min-height:44px;font-weight:800;
-  text-decoration:underline;text-decoration-color:var(--coral);text-decoration-thickness:2.5px;text-underline-offset:5px}
-.obs-enllac a:hover{color:inherit;text-decoration-color:var(--ink)}
-
-.obs-portes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);column-gap:var(--e4)}
-@media(min-width:700px){.obs-portes{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:1000px){.obs-portes{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.obs-portes li{margin:0;border-top:2px solid rgba(30,27,46,.28)}
-.obs-portes a{display:block;padding:14px 0 18px;text-decoration:none;color:var(--ink)}
-.obs-portes a:hover{color:var(--ink)}
-.obs-portes b{font-family:var(--display);font-weight:800;font-size:1.15rem;letter-spacing:-.01em;
-  text-decoration:underline;text-decoration-color:var(--coral);text-decoration-thickness:2.5px;text-underline-offset:4px}
-.obs-portes a:hover b{text-decoration-color:var(--ink)}
-.obs-portes span{display:block;margin-top:5px;font-size:.93rem;line-height:1.45}
-.obs-accions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--e2);margin:var(--e4) 0 0}
-.obs-nota{margin:var(--e2) 0 0;font-size:.9rem;max-width:52ch}
-
-/* ---------- la demostració jugable ----------------------------------------
-   Les afirmacions són reals i encara no estan validades. L'avís va a dalt de
-   tot i amb el mateix pes visual que la resta: no és lletra petita. */
-.exemple{align-items:start}
-.prova-avis{margin:0 0 var(--e2);font-size:.84rem;line-height:1.45;
-  background:var(--presec);color:var(--ink);border:2.5px solid var(--ink);border-radius:var(--r-m);
-  padding:11px 15px;box-shadow:3px 3px 0 var(--ink)}
-.prova-barra{height:12px;border:2.5px solid var(--ink);border-radius:var(--r-max);
-  background:var(--paper-2);overflow:hidden;margin:0 0 var(--e3)}
-.prova-barra i{display:block;height:100%;background:var(--ink);transition:width .25s ease}
-#prova-text{min-height:3.5em}
-.cara-boto{flex:1 1 0;min-width:0;background:none;border:0;padding:2px;margin:0;
-  cursor:pointer;line-height:0;border-radius:var(--r-max);transition:transform .12s ease}
-.cara-boto .cara-escala{width:100%;height:auto;max-width:80px;display:block;margin:0 auto}
-.cara-boto:hover{transform:translateY(-5px)}
-.cara-boto:active{transform:translateY(0)}
-
-.prova-fet{background:var(--paper-2);border:3px solid var(--ink);border-radius:var(--r-l);
-  padding:var(--e3);box-shadow:8px 8px 0 var(--menta);transform:rotate(.7deg)}
-.prova-titol{font-size:1.35rem;margin:0 0 var(--e3)}
-.prova-grups{list-style:none;margin:0 0 var(--e3);padding:0;display:grid;gap:14px}
-.prova-grups li{display:grid;gap:3px}
-.prova-cap{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:10px;
-  font-size:.9rem;font-weight:800;line-height:1.2}
-.prova-sub{font-size:.72rem;font-weight:700;color:var(--ink-suau);margin-bottom:3px}
-.prova-pct{font-family:var(--display);font-weight:900;font-size:1.15rem;letter-spacing:-.03em}
-.prova-bar{display:block;height:14px;border:2.5px solid var(--ink);border-radius:var(--r-max);
-  background:var(--paper);overflow:hidden}
-.prova-bar i{display:block;height:100%;background:var(--lavanda)}
-.prova-grups li.cap .prova-bar i{background:var(--coral)}
-.prova-nota,.prova-mes{font-size:.84rem;line-height:1.5;color:var(--ink-suau);margin:0 0 var(--e2)}
-.prova-detall{border-top:2px dashed var(--vora);border-bottom:2px dashed var(--vora);
-  padding:var(--e2) 0;margin:0 0 var(--e2)}
-.prova-detall summary{cursor:pointer;font-weight:800;font-size:.88rem}
-.prova-detall ol{margin:var(--e2) 0 0;padding-left:1.15rem;display:grid;gap:var(--e2)}
-.prova-detall li{font-size:.82rem;line-height:1.45}
-.prova-detall b{display:block;font-weight:800;margin-bottom:4px}
-.prova-teva,.prova-ple{display:block;color:var(--ink-suau)}
-.prova-accions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--e2);margin:0}
-.prova-altres{font-weight:800;font-size:.88rem}
-.prova-torna{background:none;border:0;padding:0;font:inherit;font-size:.88rem;font-weight:800;
-  color:var(--ink-suau);text-decoration:underline;cursor:pointer}
-@media(prefers-reduced-motion:reduce){
-  .cara-boto,.prova-barra i{transition:none}
-}
-</style>'''
 
 # El motor de la demostració. Sense dependències i sense res que surti del
 # navegador: les respostes no es desen ni s'envien enlloc.
@@ -941,15 +578,25 @@ PROVA_JS = r'''
   var cares = document.getElementById('prova-cares');
   if (!carta || !fet || !cares) return;
 
+  var enrere = document.getElementById('prova-enrere');
   var i = 0, respostes = [];
+  cares.hidden = enrere.hidden = false;
+  enrere.addEventListener('click', function () {
+    if (!i) return;
+    i--;
+    var anterior = respostes.pop();
+    pinta();
+    cares.querySelectorAll('button')[anterior + 2].focus();
+  });
 
   function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
   function compte(n) { return T.compte.replace('{n}', n).replace('{t}', Q.length); }
 
   function pinta() {
+    enrere.disabled = i === 0;
     tema.textContent = Q[i].tema;
     text.textContent = Q[i].t;
-    progres.style.width = Math.round(100 * i / Q.length) + '%';
+    progres.style.transform = 'scaleX(' + i / Q.length + ')';
     peu.textContent = compte(i + 1) + ' · ' + T.privadesa;
   }
 
@@ -965,7 +612,7 @@ PROVA_JS = r'''
   }
 
   function acaba() {
-    progres.style.width = '100%';
+    progres.style.transform = 'scaleX(1)';
     carta.hidden = true;
     peu.hidden = true;
 
@@ -986,7 +633,7 @@ PROVA_JS = r'''
              '<span class="prova-cap"><span>' + esc(res[j].nom) + '</span>' +
              '<span class="prova-pct">' + res[j].pct + ' %</span></span>' +
              '<span class="prova-sub">' + esc(res[j].sub) + '</span>' +
-             '<span class="prova-bar"><i style="width:' + res[j].pct + '%"></i></span></li>';
+             '<span class="prova-bar"><i></i></span></li>';
       }
       h += '</ul>';
     }
@@ -1009,7 +656,10 @@ PROVA_JS = r'''
          '<button type="button" class="prova-torna" id="prova-torna">' + esc(T.torna) + '</button></p>';
 
     fet.innerHTML = h;
+    var barres = fet.querySelectorAll('.prova-bar i');
+    for (var b = 0; b < barres.length; b++) barres[b].style.width = res[b].pct + '%';
     fet.hidden = false;
+    fet.focus();
     var torna = document.getElementById('prova-torna');
     if (torna) torna.addEventListener('click', function () {
       i = 0; respostes = [];
@@ -1047,16 +697,16 @@ PAGE = '''<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<link rel="canonical" href="https://{domini}/">
+<link rel="canonical" href="https://{domini}{arrel}">
 <link rel="alternate" hreflang="ca" href="https://quivoto.cat/">
-<link rel="alternate" hreflang="es" href="https://quienvoto.es/">
+<link rel="alternate" hreflang="es" href="https://quivoto.cat/es/">
 <link rel="alternate" hreflang="x-default" href="https://quivoto.cat/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{marca}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
-<meta property="og:url" content="https://{domini}/">
-<meta property="og:image" content="https://{domini}/assets/og.png">
+<meta property="og:url" content="https://{domini}{arrel}">
+<meta property="og:image" content="https://{domini}/assets/portada-{lang}.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{og_alt}">
@@ -1065,14 +715,15 @@ PAGE = '''<!doctype html>
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
-<meta name="twitter:image" content="https://{domini}/assets/og.png">
+<meta name="twitter:image" content="https://{domini}/assets/portada-{lang}.png">
 <meta name="twitter:image:alt" content="{og_alt}">
 <meta name="theme-color" content="#FBF7EE">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/fonts.css">
 <link rel="stylesheet" href="/assets/styles.css?v={css_v}">
 <link rel="stylesheet" href="/assets/cercador.css?v={cercador_css_v}">
-{estil_extra}
+<link rel="preload" href="/assets/fonts/QGYtz_0dZAGKJJ4t3HtoW4XGnfBI.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="robots" content="index,follow,max-image-preview:large">
 <script type="application/ld+json">
 {json_ld}
 </script>
@@ -1087,88 +738,86 @@ PAGE = '''<!doctype html>
 <main id="contingut">
 
 <section class="hero">
-  <p class="micro">{micro}</p>
-  <h1>{h1}</h1>
-  <div class="hero-cos">
+  <div class="hero-text">
+    <a class="data-vot" href="{obs_url}municipals/"{obs_hl}>{calendari}{micro}</a>
+    <h1>{h1}</h1>
+    <p class="entrada">{entrada}</p>
+    {casella}
+    <div class="hero-links">
+      <a href="{obs_url}els947.html"{obs_hl}>{tots}</a>
+      <a href="{obs_url}municipals/"{obs_hl}>{guia}</a>
+    </div>
+  </div>
+  {vila}
+</section>
+<nav class="dreceres" aria-label="{accessos}">{enllacos}</nav>
+
+<section id="historia" class="historia" aria-labelledby="temps-titol">
+  <div class="dues">
     <div>
-      {casella}
-      <p class="entrada">{entrada}</p>
-      <form class="form-rapid" method="post" action="/api/subscribe.php" novalidate data-idioma="{lang}">
-        <input type="hidden" name="lang" value="{lang}">
-        <div class="ocult" aria-hidden="true"><label>No omplis això <input type="text" name="rebost" tabindex="-1" autocomplete="off"></label></div>
-        <label class="nomes-lectors" for="email-rapid">{email_ph}</label>
-        <div class="fila">
-          <input id="email-rapid" type="email" name="email" required autocomplete="email" placeholder="{email_ph}" inputmode="email">
-          <button type="submit" class="boto">{boto}</button>
+      <p class="sobre">{temps}</p>
+      <h2 id="temps-titol">{temps_titol}</h2>
+      <div id="temps-tria" hidden>
+        <p>{temps_text}</p>
+        <label for="temps-muni">{tria}</label>
+        <select id="temps-muni"></select>
+      </div>
+      <a id="temps-fitxa" href="{obs_url}m/badalona/#historia"{obs_hl}>{exemple}</a>
+    </div>
+    <div class="temps-ple">
+      <p role="status" id="temps-estat" hidden></p>
+      <div id="temps-grafic" hidden>
+        <div class="temps-urna">
+          <div class="temps-cap">
+            <h3 id="temps-nom"></h3>
+            <button type="button" id="temps-play" aria-label="{reprodueix}" title="{reprodueix}" aria-pressed="false">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path class="play" d="M4 2v16l13-8Z"/><path class="pausa" d="M4 3h4v14H4zm8 0h4v14h-4z"/></svg>
+            </button>
+            <button type="button" id="temps-copia" aria-label="{compartir}" title="{compartir}" hidden>
+              <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M9 14l6-6M6 11l-2 2a5 5 0 0 0 7 7l2-2m-2-12 2-2a5 5 0 0 1 7 7l-2 2"/></svg>
+            </button>
+          </div>
+          <div class="hemicicle" aria-hidden="true">
+            <svg id="temps-seients" viewBox="0 -6 340 183"></svg>
+            <b id="temps-any"></b>
+          </div>
+          <div class="temps-primera" aria-live="polite" aria-atomic="true">
+            <span class="nomes-lectors" id="temps-context"></span>
+            <span>{mes_votada}</span><strong id="temps-partit"></strong>
+            <b id="temps-regidors"></b>
+          </div>
+          <div class="temps-slider">
+            <button type="button" id="temps-menys" aria-label="{anterior}">{fletxa}</button>
+            <div>
+              <label class="nomes-lectors" for="temps-cursor">{any}</label>
+              <input id="temps-cursor" type="range" min="1979" max="2023" step="4" value="2023">
+              <div class="temps-anys" aria-hidden="true"><span>1979</span><span>2023</span></div>
+            </div>
+            <button type="button" id="temps-mes" aria-label="{seguent}">{fletxa}</button>
+          </div>
         </div>
-        <label class="consent"><input type="checkbox" name="consent" required> <span>{consent}</span></label>
-        <p class="resposta" role="status" aria-live="polite"></p>
-      </form>
-    </div>
-    <div class="hero-mascota">
-      {mascota}
-      <span class="segell" id="compte" data-plantilla="{compte_tpl}">{compte}</span>
+        <p class="temps-font">{origen} <a href="{obs_url}dades/#historic"{obs_hl}>{font}</a></p>
+      </div>
     </div>
   </div>
 </section>
-
-<section class="xifres-banda">
-  <div class="cinta">
-{xifres}
-  </div>
-</section>
-
-<section class="observatori">
-  <div class="obs-cos">
-    <p class="micro">{obs_micro}</p>
-    <h2>{obs_titol}</h2>
-    <p class="obs-entrada">{obs_text}</p>
-    {obs_xifres_html}
-    {obs_nou_html}
-    <h3 class="obs-subtitol">{obs_resta_titol}</h3>
-    <ul class="obs-portes">
-{obs_portes_items}
-    </ul>
-    <p class="obs-accions"><a class="boto" href="{obs_url}"{obs_hl}>{obs_boto}</a></p>
-    <p class="obs-nota">{obs_nota}</p>
-  </div>
-</section>
-
-<section class="exemple" id="prova-seccio">
-  <div class="exemple-carta">
-    {prova}
-  </div>
+<section class="exemple dues" id="prova-seccio">
   <div class="exemple-text">
+    <p class="sobre">{demo}</p>
     <h2>{exemple_titol}</h2>
     <p>{exemple_text}</p>
-    <ol class="passos">
-{com_steps}
-    </ol>
+    <p class="prova-avis">{avis}</p>
+    <a href="{obs_url}preguntes/"{obs_hl}>{exemple_link} {fletxa}</a>
   </div>
+  {prova}
 </section>
-
-<section class="parada">
-  <div class="parada-text">
-    <h2>{parada_titol}</h2>
-    <p>{parada_text}</p>
-  </div>
-  <ul class="veinat-cinta">
-{veinat_items}
-  </ul>
-</section>
-
-<section class="dif">
-  <h2>{dif_titol}</h2>
-  <ul class="editorial">
-{dif_items}
-  </ul>
-</section>
-
 <section class="final" id="avisam">
-  <div class="final-cos">
-    <h2>{form_titol}</h2>
-    <p class="sub">{form_sub}</p>
-    <form id="form-avis" method="post" action="/api/subscribe.php" novalidate data-idioma="{lang}">
+  <div class="dues">
+    <div>
+      <h2>{form_titol}</h2>
+      <p>{form_sub}</p>
+    </div>
+    <form id="form-avis" method="post" action="/api/subscribe.php" data-idioma="{lang}">
       <input type="hidden" name="lang" value="{lang}">
       <div class="ocult" aria-hidden="true"><label>No omplis això <input type="text" name="rebost" tabindex="-1" autocomplete="off"></label></div>
       <div class="camps">
@@ -1182,20 +831,11 @@ PAGE = '''<!doctype html>
       <p class="resposta" role="status" aria-live="polite"></p>
     </form>
   </div>
-  <div class="final-mascota">{mascota_petita}</div>
 </section>
-
-<section class="qui-som">
-  <h2>{qui_titol}</h2>
-  <p>{qui}</p>
-  <p><a class="correu" href="mailto:{contacte}">{contacte}</a></p>
-</section>
-
 </main>
-
 {footer}
-
-<script src="/assets/app.js" defer></script>
+<script src="/assets/app.js?v={app_v}" defer></script>
+<script src="/assets/historia.js?v={historia_v}" defer></script>
 <script src="/assets/cercador.js?v={cercador_js_v}" defer></script>
 </body>
 </html>
@@ -1223,7 +863,7 @@ GRACIES = '''<!doctype html>
   {mascota}
   <h1>{gracies_h}</h1>
   <p>{gracies_p}</p>
-  <p><a class="boto" href="/">{gracies_torna}</a></p>
+  <p><a class="boto" href="{arrel}">{gracies_torna}</a></p>
 </main>
 {footer}
 <script src="/assets/cercador.js?v={cercador_js_v}" defer></script>
@@ -1247,7 +887,7 @@ LEGAL = '''<!doctype html>
 <meta property="og:title" content="{titol} — {marca}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="https://quivoto.cat/{canonical}">
-<meta property="og:image" content="https://quivoto.cat/assets/og.png">
+<meta property="og:image" content="https://quivoto.cat/assets/portada-{lang}.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="{locale}">
@@ -1265,7 +905,7 @@ LEGAL = '''<!doctype html>
 <main id="contingut" class="document">
 <h1>{titol}</h1>
 {cos}
-<p class="tornar"><a class="boto-secundari" href="/">{tornar}</a></p>
+<p class="tornar"><a class="boto-secundari" href="{arrel}">{tornar}</a></p>
 </main>
 {footer}
 <script src="/assets/cercador.js?v={cercador_js_v}" defer></script>
@@ -1453,11 +1093,11 @@ AVIS = {
 DESC_LEGAL = {
   'privadesa': {
     'ca': 'Quines dades recull quivoto (només el correu de qui demana avís), per a què, quant de temps i com donar-se de baixa. I què publiquem dels càrrecs electes.',
-    'es': 'Qué datos recoge quienvoto (solo el correo de quien pide aviso), para qué, cuánto tiempo y cómo darse de baja. Y qué publicamos de los cargos electos.',
+    'es': 'Qué datos recoge quivoto (solo el correo de quien pide aviso), para qué, cuánto tiempo y cómo darse de baja. Y qué publicamos de los cargos electos.',
   },
   'avis-legal': {
     'ca': 'Qui hi ha darrere de quivoto, d’on surten les dades de l’Observatori, amb quina llicència les publiquem i què no ens podeu demanar.',
-    'es': 'Quién está detrás de quienvoto, de dónde salen los datos del Observatorio, con qué licencia los publicamos y qué no nos podéis pedir.',
+    'es': 'Quién está detrás de quivoto, de dónde salen los datos del Observatorio, con qué licencia los publicamos y qué no nos podéis pedir.',
   },
 }
 
@@ -1468,7 +1108,7 @@ def build_legal(lang):
     for nom, taula in (('privadesa', PRIVADESA), ('avis-legal', AVIS)):
         titol, tornar, cos = taula[lang]
         pagina = LEGAL.format(lang=t['lang'], marca=t['marca'], titol=titol, tornar=tornar,
-                              capcalera=capcalera(lang), salta=t['salta'], peu=t['peu'],
+                              capcalera=capcalera(lang, alternativa=t['altra_url'] + nom + '.html'), salta=t['salta'], arrel=t['arrel'],
                               footer=footer_complet(t),
                               css_v=versio('styles.css'), google_tag=GOOGLE_TAG,
                               **ctx_cercador(lang),
@@ -1481,8 +1121,7 @@ def build_legal(lang):
 def build_sitemap():
     """El sitemap de la landing: portada i pàgines legals, amb les alternatives
     d'idioma. Ni «gràcies» ni el 404 hi van (porten noindex i robots.txt els
-    tanca). La versió castellana de la portada viu a quienvoto.es, i un sitemap
-    no pot llistar adreces d'un altre domini: hi va només com a alternativa.
+    tanca). Les dues versions viuen a quivoto.cat.
     L'Observatori té el seu propi sitemap, que genera el pipeline."""
     import datetime, json
     avui = datetime.date.today().isoformat()
@@ -1492,8 +1131,9 @@ def build_sitemap():
             f'  <url>\n    <loc>{loc}</loc>\n' +
             ''.join(f'    <xhtml:link rel="alternate" hreflang="{hl}" href="{href}"/>\n' for hl, href in alternatives) +
             f'    <lastmod>{avui}</lastmod>\n    <priority>{prioritat}</priority>\n  </url>')
-    url('https://quivoto.cat/', '1.0',
-        (('ca', 'https://quivoto.cat/'), ('es', 'https://quienvoto.es/'), ('x-default', 'https://quivoto.cat/')))
+    alternatives = (('ca', 'https://quivoto.cat/'), ('es', 'https://quivoto.cat/es/'), ('x-default', 'https://quivoto.cat/'))
+    url('https://quivoto.cat/', '1.0', alternatives)
+    url('https://quivoto.cat/es/', '1.0', alternatives)
     for nom in ('privadesa', 'avis-legal'):
         alternatives = (('ca', f'https://quivoto.cat/{nom}.html'), ('es', f'https://quivoto.cat/es/{nom}.html'),
                         ('x-default', f'https://quivoto.cat/{nom}.html'))
@@ -1535,7 +1175,7 @@ FUNDADOR = {
   'sameAs': ['https://x.com/humbertblanco', 'https://github.com/humbertblanco'],
 }
 
-# La descripció és en català també a quienvoto.es: és el mateix node que
+# La descripció és en català també a /es/: és el mateix node que
 # escriu l'Observatori, i un node que es fusiona ha de dir el mateix a tot arreu.
 ORGANITZACIO = {
   '@type': 'Organization',
@@ -1565,8 +1205,13 @@ def json_ld(t):
     llegeix el paràmetre `?q=` de l'adreça i omple el camp, i és el que un
     cercador necessita per oferir la caixa de cerca del lloc."""
     import json
+    url = 'https://quivoto.cat' + t['arrel']
+    pagina = {'@type': 'WebPage', '@id': url + '#pagina', 'url': url, 'name': t['title'],
+              'description': t['desc'], 'isPartOf': {'@id': 'https://quivoto.cat/#lloc'},
+              'inLanguage': t['lang'], 'publisher': {'@id': ID_ORGANITZACIO},
+              'primaryImageOfPage': {'@type': 'ImageObject', 'url': f"https://quivoto.cat/assets/portada-{t['lang']}.png"}}
     lloc = {'@type': 'WebSite', '@id': f"https://{t['domini']}/#lloc", 'name': t['marca'],
-            'url': f"https://{t['domini']}/", 'description': t['desc'], 'inLanguage': t['lang'],
+            'url': f"https://{t['domini']}/", 'description': t['desc'], 'inLanguage': ['ca', 'es'],
             'publisher': {'@id': ID_ORGANITZACIO}}
     if t['lang'] == 'ca':
         lloc['potentialAction'] = {'@type': 'SearchAction',
@@ -1574,7 +1219,7 @@ def json_ld(t):
                                    'query-input': 'required name=cerca'}
     return json.dumps({
         '@context': 'https://schema.org',
-        '@graph': [ORGANITZACIO, lloc],
+        '@graph': [ORGANITZACIO, lloc, pagina],
     }, ensure_ascii=False).replace('</', '<\\/')
 
 
@@ -1645,7 +1290,7 @@ PREMSA_T = {
     ('logo','Logotip','SVG, vectorial. El nom amb la papereta com a «o».','logo.svg'),
     ('mascota','La papereta','SVG. La mascota: una papereta amb cara.','mascota.svg'),
     ('favicon','Icona','SVG quadrat, per a llistes i avatars.','favicon.svg'),
-    ('og','Imatge social','PNG de 1200 × 630, la de la portada.','og.png')],
+    ('og','Imatge social','PNG de 1200 × 630, la de la portada.','portada-ca.png')],
   'baixa':'Baixa',
   'paleta_titol':'La paleta',
   'paleta':[('Paper','FBF7EE'),('Tinta','1E1B2E'),('Coral','E2735A'),('Menta','BFE8D2'),('Lavanda','C9C4F2'),('Préssec','FFD8B8')],
@@ -1688,14 +1333,14 @@ PREMSA_T = {
  },
  'es': {
   'nom':'prensa', 'titol':'Prensa',
-  'desc':'Sala de prensa de quivoto: qué es, quién hay detrás, las cifras del Observatorio, cómo trabajamos, logotipo y paleta, y cómo citarnos. Contacto: hola@quivoto.cat.',
+  'desc':'Sala de prensa de quivoto. Consulta las cifras del Observatorio, descarga el logotipo y descubre cómo citar los datos. Escríbenos a hola@quivoto.cat.',
   'lead':'Lo que necesita un periodista para explicar quivoto sin tener que llamarnos: qué es, quién lo hace, las cifras, cómo trabajamos y los materiales para publicar. Si falta algo, escribe a <a href="mailto:hola@quivoto.cat">hola@quivoto.cat</a>.',
   'sumari_aria':'Apartados de esta página',
   'sumari':[('que-es','Qué es'),('redaccio','La redacción'),('xifres','En cifras'),('com-treballem','Cómo trabajamos'),
             ('materials','Materiales'),('citar','Cómo citarnos'),('contacte','Contacto'),('notes','Notas de prensa')],
   'que_titol':'Qué es quivoto',
   'que':[
-    'quivoto es un <strong>portal sin ánimo de lucro</strong> que reúne en un solo lugar lo que pasa en los ayuntamientos de Cataluña: quién gobierna cada municipio y con quién, qué se ha votado desde 1979, cómo están las cuentas y qué paga la gente. Es el <a href="https://quivoto.cat/observatori/">Observatorio municipal</a>, con una ficha para cada uno de los {municipis} municipios, y, de cara a las municipales del 23 de mayo de 2027, una <strong>brújula electoral</strong>: 25 afirmaciones sobre tu municipio y con qué partido coincides. En castellano la portada se llama quienvoto; el Observatorio está en catalán, que es la lengua de las fuentes oficiales.',
+    'quivoto es un <strong>portal sin ánimo de lucro</strong> que reúne en un solo lugar lo que pasa en los ayuntamientos de Cataluña: quién gobierna cada municipio y con quién, qué se ha votado desde 1979, cómo están las cuentas y qué paga la gente. Es el <a href="https://quivoto.cat/observatori/">Observatorio municipal</a>, con una ficha para cada uno de los {municipis} municipios, y, de cara a las municipales del 23 de mayo de 2027, una <strong>brújula electoral</strong>: 25 afirmaciones sobre tu municipio y con qué partido coincides. El Observatorio está en catalán, que es la lengua de las fuentes oficiales.',
     'Todo sale de fuentes oficiales y abiertas, no hay ningún modelo de lenguaje de por medio, cada cifra lleva la fuente al lado y los cálculos se pueden repetir. Los datos derivados son abiertos, con licencia CC BY 4.0, y el código es público.'],
   'redaccio_titol':'Quién hay detrás',
   'redaccio':[
@@ -1725,7 +1370,7 @@ PREMSA_T = {
     ('logo','Logotipo','SVG, vectorial. El nombre con la papeleta como «o».','logo.svg'),
     ('mascota','La papeleta','SVG. La mascota: una papeleta con cara.','mascota.svg'),
     ('favicon','Icono','SVG cuadrado, para listas y avatares.','favicon.svg'),
-    ('og','Imagen social','PNG de 1200 × 630, la de la portada.','og.png')],
+    ('og','Imagen social','PNG de 1200 × 630, la de la portada.','portada-es.png')],
   'baixa':'Descarga',
   'paleta_titol':'La paleta',
   'paleta':[('Papel','FBF7EE'),('Tinta','1E1B2E'),('Coral','E2735A'),('Menta','BFE8D2'),('Lavanda','C9C4F2'),('Melocotón','FFD8B8')],
@@ -2003,7 +1648,7 @@ PREMSA = '''<!doctype html>
 <meta property="og:title" content="{titol} — {marca}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="https://quivoto.cat/assets/og.png">
+<meta property="og:image" content="https://quivoto.cat/assets/portada-{lang}.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{og_alt}">
@@ -2012,7 +1657,7 @@ PREMSA = '''<!doctype html>
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{titol} — {marca}">
 <meta name="twitter:description" content="{desc}">
-<meta name="twitter:image" content="https://quivoto.cat/assets/og.png">
+<meta name="twitter:image" content="https://quivoto.cat/assets/portada-{lang}.png">
 <meta name="theme-color" content="#FBF7EE">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/fonts.css">
@@ -2182,7 +1827,7 @@ def build_premsa(lang):
       'logo': wordmark(T['ca'], 64),
       'mascota': L.papereta(96),
       'favicon': '<img src="/assets/favicon.svg" width="72" height="72" alt="">',
-      'og': '<img src="/assets/og.png" width="240" height="126" alt="" loading="lazy">',
+      'og': f'<img src="/assets/portada-{lang}.png" width="240" height="126" alt="" loading="lazy">',
     }
     fitxers = '\n'.join(
       f'      <li><span class="mostra">{mostres[clau]}</span><b>{nom}</b><small>{desc}</small>'
@@ -2203,7 +1848,7 @@ def build_premsa(lang):
       lang=lang, marca=t['marca'], titol=p['titol'], desc=p['desc'], url=url, og_alt=t['og_alt'],
       locale=t['locale'], locale_alt=t['locale_alt'], css_v=versio('styles.css'),
       estil_extra=CSS_PREMSA, json_ld=json_ld_premsa(lang, url, p), google_tag=GOOGLE_TAG,
-      salta=t['salta'], capcalera=capcalera(lang), lead=p['lead'], sumari_aria=p['sumari_aria'],
+      salta=t['salta'], capcalera=capcalera(lang, alternativa='/premsa.html' if es else '/es/prensa.html'), lead=p['lead'], sumari_aria=p['sumari_aria'],
       sumari='\n'.join(f'  <li><a href="#{i}">{s}</a></li>' for i, s in p['sumari']),
       que_titol=p['que_titol'], que=paragrafs(p['que']),
       redaccio_titol=p['redaccio_titol'], redaccio=paragrafs(p['redaccio']),
@@ -2228,34 +1873,40 @@ def build_premsa(lang):
     open(os.path.join(sub, p['nom'] + '.html'), 'w', encoding='utf-8').write(pagina)
 
 
-def dies_restants():
-    import datetime
-    return (datetime.date(2027, 5, 23) - datetime.date.today()).days
+FLETXA = ('<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" '
+          'stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">'
+          '<path d="M3 12h17M13 5l7 7-7 7"/></svg>')
+CALENDARI = ('<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" '
+             'stroke="currentColor" stroke-width="2.3" stroke-linecap="round">'
+             '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4M8 15h3"/></svg>')
+
+
+def vila():
+    with open(os.path.join(ROOT, 'tools', 'vila.svg'), encoding='utf-8') as f:
+        dibuix = f.read()
+    return dibuix.replace('<!-- papereta -->', '<g stroke="none">' + L.papereta(210) + '</g>')
+
 
 def build(lang):
-    t = dict(T[lang])
-    d = dies_restants()
+    t = T[lang]
     ctx = dict(t)
     ctx['google_tag'] = GOOGLE_TAG
-    ctx['compte_tpl'] = html.escape(t['compte'], quote=True)
-    ctx['compte'] = t['compte'].format(dies=d)
     ctx['capcalera'] = capcalera(lang)
     ctx['css_v'] = versio('styles.css')
-    ctx['mascota'] = L.papereta(210)
-    ctx['dif_items'] = llista_editorial(t['dif'])
-    ctx['com_steps'] = passos(t['com'])
-    ctx['veinat_items'] = parada(t)
-    ctx['xifres'] = xifres(t)
-    recomptes = recomptes_portada()
-    ctx['obs_xifres_html'] = obs_xifres(t, recomptes)
-    ctx['obs_nou_html'] = obs_nou(t, recomptes)
-    ctx['obs_portes_items'] = obs_portes(t)
+    ctx['app_v'] = versio('app.js')
+    ctx['historia_v'] = versio('historia.js')
+    ctx['vila'] = vila()
+    ctx['fletxa'] = FLETXA
+    ctx['calendari'] = CALENDARI
+    ctx['avis'] = PROVA[lang]['avis']
     ctx['obs_hl'] = '' if lang == 'ca' else ' hreflang="ca"'
+    ctx['enllacos'] = ''.join(
+        f'<a href="{t["obs_url"]}{url}"{ctx["obs_hl"]}><span aria-hidden="true">{L.icon(icona, 54, with_face=True)}</span>'
+        f'<span>{text}</span>{FLETXA}</a>'
+        for (url, text), icona in zip(t['dreceres'], (0, 15, 11)))
     ctx['prova'] = prova_html(t)
     ctx['casella'] = casella_hero(t)
     ctx.update(ctx_cercador(lang))
-    ctx['estil_extra'] = CSS_EXTRA
-    ctx['mascota_petita'] = L.papereta(150)
     ctx['footer'] = footer_complet(t)
     ctx['json_ld'] = json_ld(t)
     page = PAGE.format(**ctx)
@@ -2295,4 +1946,4 @@ if __name__ == '__main__':
         build_premsa(lg)
         print(f'  web/public/{"" if lg=="ca" else "es/"}index.html  ({n//1024} kB)')
     build_sitemap()
-    print('Landing generada. Dies fins al 23-05-2027:', dies_restants())
+    print('Portades generades.')

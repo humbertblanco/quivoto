@@ -554,29 +554,29 @@ describe("on es vota més cada partit", () => {
 
   it("sense vots no hi ha cap capa de partit: el mapa surt com sempre", () => {
     const sense = renderMapaCatalunya(files, "2026-08-29");
-    expect(sense).not.toContain('class="tries tries-partits"');
+    expect(sense).not.toContain('label="On es vota més cada partit"');
     expect(sense).not.toContain("On es vota més");
     expect(capesDe(sense).length).toBe(capesDe(html).length - 2);
   });
 
-  it("amb vots, una capa per partit amb pàgina, en una segona filera de botons amb les sigles", () => {
-    const filera = /<div class="tries tries-partits"[^>]*>([\s\S]*?)<\/div>/.exec(html)![1]!;
+  it("amb vots, una capa per partit amb pàgina, en un grup d’opcions amb les sigles", () => {
+    const filera = /<optgroup label="On es vota més cada partit">([\s\S]*?)<\/optgroup>/.exec(html)![1]!;
     expect(filera).toContain(">ERC<");
     expect(filera).toContain(">PSC<");
     // FIC té vots i cap regidoria: no té pàgina i no té capa.
     expect(filera).not.toContain(">FIC<");
     expect(html).toContain("On es vota més cada partit");
-    // La primera filera continua sent la de sempre, sense cap partit.
-    const primera = /<div class="tries" id="tries"[^>]*>([\s\S]*?)<\/div>/.exec(html)![1]!;
+    // El primer grup només conté capes de govern.
+    const primera = /<optgroup label="Qui governa">([\s\S]*?)<\/optgroup>/.exec(html)![1]!;
     expect(primera).not.toContain(">ERC<");
     expect(capes.some((c) => c.t === "On es vota més ERC")).toBe(true);
     expect(capes.some((c) => c.t.includes("FIC"))).toBe(false);
   });
 
-  it("l'índex del botó és el de la capa, no el lloc que ocupa a la filera", () => {
+  it("l'índex de l'opció és el de la capa, independentment del grup", () => {
     const index = capes.findIndex((c) => c.t === "On es vota més ERC");
     expect(index).toBeGreaterThan(0);
-    expect(html).toContain(`<button type="button" data-capa="${index}" aria-pressed="false">ERC<`);
+    expect(html).toContain(`<option value="${index}">ERC</option>`);
   });
 
   it("cada capa va del color del seu partit, en cinc graons, i es gira en fosc", () => {
@@ -665,14 +665,9 @@ describe("el cap SEO del mapa", () => {
 });
 
 /**
- * El mapa al mòbil: el mapa a la primera pantalla.
- *
- * Abans hi havia vint-i-vuit botons de capa abans del mapa i el mapa no
- * sortia fins a la segona pantalla i mitja. Per sota de 721 px els botons
- * deixen lloc a un desplegable agrupat i el mapa va just sota el títol de la
- * capa; a l'escriptori els botons continuen on eren.
+ * Un sol selector de capes, agrupades per tema, a totes les amplades.
  */
-describe("el mapa al mòbil", () => {
+describe("el selector del mapa", () => {
   const slugs = Object.keys(geometria.municipis).sort();
   const vots: VotsPartit = { erc: {} };
   slugs.forEach((s, i) => { if (i % 2) vots["erc"]![s] = { nom: s, pct: i % 80, vots: i, regidories: 1, alcaldia: false }; });
@@ -684,7 +679,7 @@ describe("el mapa al mòbil", () => {
   it("porta un desplegable amb totes les capes, agrupades, i la primera triada", () => {
     const select = /<select id="tria-capa">([\s\S]*?)<\/select>/.exec(html)![1]!;
     const valors = [...select.matchAll(/<option value="(\d+)"/g)].map((m) => Number(m[1]));
-    // Una opció per capa, amb l'índex de la llista sencera, com els botons.
+    // Una opció per capa, amb l'índex de la llista sencera.
     expect([...valors].sort((a, b) => a - b)).toEqual(capes.map((_, i) => i));
     expect(select).toContain('<option value="0" selected>Qui mana</option>');
     const grups = [...select.matchAll(/<optgroup label="([^"]+)">/g)].map((m) => m[1]);
@@ -695,10 +690,9 @@ describe("el mapa al mòbil", () => {
     expect(html).toContain('<label for="tria-capa">Què vols veure al mapa</label>');
   });
 
-  it("per sota de 721 px amaga els botons, ensenya el desplegable i posa el mapa abans del peu", () => {
-    expect(css).toContain(".mapa-tria{display:none;");
+  it("per sota de 721 px situa el selector abans del mapa i la llegenda a sota", () => {
     const mobil = css.slice(css.indexOf("@media (max-width:720px){"));
-    expect(mobil).toMatch(/^@media \(max-width:720px\)\{\s*\.tries,\.tries-cap\{display:none\}\s*\.mapa-tria\{display:block;order:0\}/);
+    expect(mobil).toContain(".mapa-tria{order:0}");
     expect(mobil).toContain(".mapa-salta,.mapa-llenc{order:2}");
     expect(mobil).toContain(".mapa-clau{order:3;");
     expect(mobil).toContain("#peu-capa{order:4;");
@@ -709,16 +703,18 @@ describe("el mapa al mòbil", () => {
     expect(css).toMatch(/\.mapa-tria select\{[^}]*font-size:1rem/);
   });
 
-  it("el desplegable i els botons pinten la mateixa capa i es diuen l'un a l'altre quina és", () => {
+  it("el desplegable pinta la capa triada i reflecteix la que es mostra", () => {
     expect(html).toContain("tria.addEventListener('change', function () { pinta(Number(tria.value)); });");
     expect(html).toContain("if (tria) tria.value = String(i);");
   });
 
-  it("els botons de l'escriptori fan de barra d'eines: una parada de tabulador per filera i fletxes per dins", () => {
-    expect(html).toContain('<div class="tries" id="tries" role="toolbar" aria-label="Què vols veure al mapa">');
-    expect(html).toMatch(/<div class="tries tries-partits" id="tries-partits" role="toolbar" aria-labelledby="tries-partits-cap">/);
-    for (const tecla of ["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp", "Home", "End"]) expect(html).toContain(`'${tecla}'`);
-    expect(html).toContain("bs[k].tabIndex = bs[k] === boto ? 0 : -1;");
+  it("a l'escriptori el mapa comparteix fila amb un sol selector i les seves dades", () => {
+    const ample = css.slice(css.indexOf("@media (min-width:721px){"), css.indexOf("@media (max-width:720px){"));
+    expect(ample).toContain(".mapa-marc{display:grid;grid-template-columns:minmax(265px,33%) minmax(0,1fr)");
+    expect(ample).toContain(".mapa-marc .mapa-llenc{grid-column:2;grid-row:1 / span 7}");
+    expect(html.match(/<select id="tria-capa">/g)).toHaveLength(1);
+    expect(html).not.toContain('role="toolbar"');
+    expect(css).not.toMatch(/\.mapa-tria\{[^}]*display:none/);
     // I un salt per sobre dels 947 enllaços del mapa per a qui va amb el tabulador.
     expect(html).toContain('<a class="mapa-salta" href="#cobertura-capa">Salta els 947 municipis del mapa</a>');
     expect(html).toContain('<p class="nota" id="cobertura-capa" tabindex="-1">');

@@ -1,0 +1,130 @@
+"""Proves de navegació amb Chromium i Playwright sobre una publicació completa.
+
+Executa python3 tools/comprova_interaccio.py [http://127.0.0.1:8788].
+No s'envia cap formulari ni es fan peticions a tercers.
+"""
+import os
+import sys
+from playwright.sync_api import sync_playwright, expect
+
+BASE = (sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8788').rstrip('/')
+
+
+def comprova(browser, ample, idioma):
+    pagina = browser.new_page(viewport={'width': ample, 'height': 850}, reduced_motion='reduce',
+                              locale='ca-ES', color_scheme='dark' if ample == 390 else 'light')
+    errors = []
+    enviaments = []
+
+    def filtra(route):
+        req = route.request
+        if not req.url.startswith(BASE + '/'):
+            route.abort()
+        elif req.url == BASE + '/api/subscribe.php' and req.method == 'POST':
+            enviaments.append(req.method)
+            route.fulfill(json={'ok': True})
+        elif req.method != 'GET' or '/api/' in req.url:
+            errors.append(req.url)
+            route.abort()
+        else:
+            route.continue_()
+
+    pagina.route('**/*', filtra)
+    pagina.on('pageerror', lambda e: errors.append(str(e)))
+    pagina.on('response', lambda r: errors.append(r.url) if r.status >= 400 else None)
+    pagina.add_init_script("""Object.defineProperty(navigator,'clipboard',
+        {value:{writeText:async text=>{window.enllac=text}}})""")
+    pagina.set_default_timeout(12000)
+    l = pagina.locator
+    inici = BASE + idioma
+    pagina.goto(inici + '?municipi=badalona&any=1979#historia')
+    expect(l('#temps-partit')).to_have_text('PSUC', timeout=12000)
+    expect(l('#temps-muni option')).to_have_count(947)
+    expect(l('#temps-seients .ple')).to_have_count(12)
+    l('#temps-cursor').press('End')
+    expect(l('#temps-seients .ple')).to_have_count(18)
+    expect(l('#temps-any')).to_have_text('2023')
+    l('#temps-play').click()
+    expect(l('#temps-any')).to_have_text('1979')
+    expect(l('#temps-any')).to_have_text('1983')
+    l('#temps-copia').click()
+    expect(l('#temps-play')).to_have_attribute('aria-pressed', 'false')
+    assert pagina.evaluate('window.enllac') == inici + '?municipi=badalona&any=1983#historia'
+    l('#temps-muni').select_option('girona')
+    expect(l('#temps-nom')).to_have_text('Girona')
+    l('#temps-menys').click()
+    expect(l('#temps-menys')).to_be_disabled()
+    l('#temps-mes').click()
+    expect(l('#temps-any')).to_have_text('1983')
+    primera = l('#prova-text').inner_text()
+    l('.cara-boto').first.click()
+    expect(l('#prova-text')).not_to_have_text(primera)
+    l('#prova-enrere').click()
+    expect(l('#prova-text')).to_have_text(primera)
+    for i in range(5):
+        l('.cara-boto').nth(i).click()
+    expect(l('#prova-fet')).to_be_visible()
+    expect(l('.prova-detall li')).to_have_count(5)
+    assert l('.prova-bar i').evaluate_all('(barres)=>barres.length>0 && barres.every(b=>b.style.width.endsWith("%"))')
+    l('#prova-torna').click()
+    expect(l('#prova-text')).to_have_text(primera)
+    form = l('form[data-idioma]')
+    form.locator('button[type=submit]').click()
+    assert not enviaments and not form.evaluate('f=>f.checkValidity()')
+    form.locator('[type=email]').fill('prova@example.invalid')
+    form.locator('[name=consent]').check()
+    form.locator('button[type=submit]').click()
+    expect(l('.resposta.ok')).to_be_visible()
+    assert len(enviaments) == 1
+    assert pagina.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    l('#cerca-hero-camp').click()
+    l('#cerca-camp').fill('PSC Badalona')
+    expect(l('.cerca-fila').first).to_contain_text('Badalona',timeout=12000)
+    pagina.keyboard.press('Escape')
+    # Un input de tipus search pot consumir el primer Escape per buidar el camp.
+    if l('dialog.cercador').is_visible():
+        expect(l('#cerca-camp')).to_have_value('')
+        pagina.keyboard.press('Escape')
+    expect(l('dialog.cercador')).not_to_be_visible()
+    l('#cerca-hero-camp').click()
+    l('#cerca-camp').fill('Badalona')
+    expect(l('.cerca-fila').first).to_have_attribute('href','/observatori/m/badalona/')
+    l('#cerca-camp').press('Enter')
+    pagina.wait_for_url(BASE + '/observatori/m/badalona/')
+    expect(l('main')).to_have_attribute('data-tema', 'resum')
+    assert pagina.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    for tema in ('diners', 'govern', 'vot', 'poble', 'fonts', 'tot', 'resum'):
+        if ample >= 1180:
+            l('#tema-' + tema).click()
+        else:
+            l('#temes-tria').select_option(tema)
+        expect(l('main')).to_have_attribute('data-tema', tema)
+        assert l('main > .bloc:visible').count() > 0
+        assert pagina.evaluate('document.documentElement.scrollWidth <= innerWidth'), tema
+    pagina.go_back()
+    expect(l('main')).to_have_attribute('data-tema','tot')
+    pagina.go_forward()
+    expect(l('main')).to_have_attribute('data-tema','resum')
+    pagina.goto(BASE + '/observatori/m/esplugues-de-llobregat/#tema-poble')
+    pagina.reload()
+    expect(l('#qui-hi-viu')).to_be_in_viewport()
+    pagina.goto(BASE + '/observatori/m/badalona/#historia')
+    expect(l('main')).to_have_attribute('data-tema','vot')
+    expect(l('#historia')).to_be_in_viewport()
+    assert not errors, errors[:5]
+    print(ample, idioma, 'Cronologia, brúixola, alta simulada, cerca, temes, historial i enllaços correctes.')
+    pagina.close()
+
+
+if __name__ == '__main__':
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.environ.get('QUIVOTO_CHROME'))
+        for ample, idioma in [(1366, '/'), (390, '/es/')]:
+            comprova(browser, ample, idioma)
+        simple = browser.new_page(java_script_enabled=False)
+        simple.route('**/*', lambda r: r.continue_() if r.request.url.startswith(BASE + '/') else r.abort())
+        simple.goto(BASE + '/observatori/m/badalona/')
+        for seccio in ('#historia', '#qui-hi-viu', '#fonts'):
+            expect(simple.locator(seccio)).to_be_visible()
+        print('Fitxa completa sense JavaScript.')
+        browser.close()

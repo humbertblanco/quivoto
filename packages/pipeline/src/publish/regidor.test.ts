@@ -977,8 +977,10 @@ describe("cap de llista", () => {
       "2026-08-30",
     );
     expect(desconeguda).toContain("<h2>Com a cap de llista</h2>");
-    expect(desconeguda).not.toContain("té l'alcaldia");
-    expect(desconeguda).not.toContain("aconseguir l'alcaldia");
+    // Comprovem la fitxa, sense els comentaris del guió de cerca.
+    const fitxa = desconeguda.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+    expect(fitxa).not.toContain("té l'alcaldia");
+    expect(fitxa).not.toContain("aconseguir l'alcaldia");
   });
 
   it("una tinència d'alcaldia no és l'alcaldia: la seva frase és la de la llista", () => {

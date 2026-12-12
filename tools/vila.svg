@@ -1,0 +1,94 @@
+<svg class="vila" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 456" width="600" height="456" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="xiprer">
+      <path d="M0 0v-38" stroke-width="5"/>
+      <path d="M0-16c-23 0-12-79 0-79s23 79 0 79Z" fill="#76BF9B"/>
+      <path d="M0-18v-29m0 15-6-8" fill="none" stroke-width="3"/>
+    </g>
+    <g id="finestra" fill="#1E1B2E" stroke="none">
+      <rect width="11" height="19" rx="1"/>
+      <path d="M-2 23h15" stroke="#1E1B2E" stroke-width="3"/>
+    </g>
+    <g id="balco">
+      <path d="M0 23V8a8 8 0 0 1 16 0v15" fill="#fff"/>
+      <path d="M-4 16h24M-4 24h24M5 17v6m6 0v-6" fill="none" stroke-width="3"/>
+    </g>
+    <g id="nuvol" fill="#fff">
+      <path d="M0 0a16 16 0 0 1 17-17 26 26 0 0 1 50-2A19 19 0 0 1 89 0Z"/>
+    </g>
+    <g id="plataner">
+      <path d="M0-28c-31 6-40-26-26-40-6-13 4-23 11-25 8-20 36-14 36 4 15 3 19 18 12 28 8 18-9 37-33 33Z" fill="#BFE8D2"/>
+      <path d="M0 0v-69m0 26-15-15M1-55l12-12" fill="none"/>
+    </g>
+    <pattern id="punts" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#1E1B2E" opacity=".27"/>
+    </pattern>
+  </defs>
+  <g stroke="#1E1B2E" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" fill="none">
+    <g class="sol">
+      <circle cx="448" cy="106" r="52" fill="#FFD8B8"/>
+      <path d="M448 40V24m-47 35-12-12m-7 59h-16m129-47 12-12m7 59h16m-35 47 12 12M401 153l-12 12m59 7v16"/>
+    </g>
+    <use href="#nuvol" x="431" y="146"/>
+    <use href="#nuvol" transform="translate(49 175) scale(.8)"/>
+    <path d="M77 72q11-3 17 6 1-12 14-15m7-27q9 0 13 9 2-9 12-10m187 123q12-3 17 7 3-10 15-10"/>
+    <path fill="#C9C4F2" d="M38 339q53-47 107-65l18-23 28 8 45-36 32 19 71-22 15-22 18 7 22-33 34 29 32 11 22 32q34 20 83 92l-20 43H58Z"/>
+    <path fill="url(#punts)" stroke="none" d="m394 172 34 29 32 11 22 32q34 20 83 92l-172-31Z"/>
+    <path fill="#BFE8D2" d="M41 340q64-104 200-74 70 16 132-8 124-50 183 55v78H41Z"/>
+    <use href="#xiprer" x="508" y="322"/>
+    <use href="#xiprer" transform="translate(531 330) scale(.77)"/>
+    <use href="#xiprer" x="94" y="306"/>
+    <g class="vol">
+      <g transform="translate(141 -2) rotate(12 111 131)">
+        <!-- papereta -->
+      </g>
+      <path d="m168 75-26-6m17 24-41-8m33 26-14-2" stroke-width="5"/>
+    </g>
+    <path fill="#FFD8B8" d="M137 385V250h66v136"/>
+    <path fill="#E2735A" d="m126 253 43-34 46 34Z"/>
+    <use href="#finestra" x="151" y="266"/><use href="#finestra" x="178" y="266"/>
+    <path fill="#fff" d="M59 395V287h77v108Z"/>
+    <path fill="#E2735A" d="m49 287 17-25h53l26 25Z"/>
+    <use href="#balco" x="74" y="300"/><use href="#balco" x="106" y="300"/>
+    <path fill="#C9C4F2" d="M115 396v-76h87v76Z"/>
+    <path fill="#fff" d="m108 320 22-21h53l26 21Z"/>
+    <path d="M131 336v18m18-18v18m18-18v18" stroke-width="8"/>
+    <path fill="#FFD8B8" d="M444 396V283h63v113Z"/>
+    <path fill="#E2735A" d="m441 283 35-29 37 29Z"/>
+    <use href="#finestra" x="460" y="297"/><use href="#finestra" x="483" y="297"/>
+    <path fill="#fff" d="M472 396v-61h80v61Z"/>
+    <path fill="#E2735A" d="m464 335 21-24h52l22 24Z"/>
+    <use href="#finestra" x="489" y="347"/><use href="#finestra" x="512" y="347"/>
+    <g class="ajuntament">
+      <path fill="#FFD8B8" d="M204 390V283h238v107Z"/>
+      <path fill="#E2735A" d="m189 283 26-32h210l32 32Z"/>
+      <path fill="#fff" d="M194 283h258v10H194Z"/>
+      <path fill="url(#punts)" stroke="none" d="M238 294h160v96H238Z"/>
+      <use href="#balco" x="217" y="304"/><use href="#balco" x="410" y="304"/>
+      <use href="#finestra" x="219" y="353"/><use href="#finestra" x="411" y="353"/>
+      <path fill="#fff" d="M253 394V261h141v133Z"/>
+      <path d="M323 227v-57" stroke-width="5"/>
+      <path fill="#E2735A" d="M324 173q14-9 29-3t26-3v26q-10 8-26 3t-29 3Z"/>
+      <path fill="#FFD8B8" d="m240 265 83-51 83 51Z"/>
+      <circle cx="323" cy="244" r="13" fill="#fff"/>
+      <path d="M323 236v8l6 3" stroke-width="3"/>
+      <path d="M246 265h155v10H246Z" fill="#fff"/>
+      <use href="#balco" x="274" y="286"/><use href="#balco" x="314" y="286"/><use href="#balco" x="354" y="286"/>
+      <path fill="#FFD8B8" d="M246 320h155v9H246Z"/>
+      <path fill="#1E1B2E" d="M266 390v-32a15 15 0 0 1 30 0v32Zm42 0v-32a15 15 0 0 1 30 0v32Zm42 0v-32a15 15 0 0 1 30 0v32Z"/>
+      <path fill="#fff" d="M244 389h158v8H244Z"/>
+    </g>
+    <use href="#plataner" transform="translate(446 396) scale(.84)"/>
+    <use href="#plataner" transform="translate(58 396) scale(.91)"/>
+    <use href="#plataner" transform="translate(546 396) scale(1.05)"/>
+    <path d="M21 397h558M81 411h425m-282 13h78m49 0h46"/>
+    <g class="bus">
+      <rect x="102" y="354" width="137" height="48" rx="10" fill="#E2735A"/>
+      <path d="M113 364h15v14h-15Zm25 0h15v14h-15Zm25 0h15v14h-15Zm25 0h14v14h-14Zm27 0h24v14h-24Z" fill="#fff" stroke-width="3"/>
+      <path d="M104 388h84" stroke="#FFD8B8"/>
+      <circle cx="129" cy="401" r="10" fill="#1E1B2E"/><circle cx="212" cy="401" r="10" fill="#1E1B2E"/>
+      <path d="M129 401h.1m83 0h.1" stroke="#fff" stroke-width="7"/>
+    </g>
+    <path d="M18 380q2-9 12-10m460 18 4-10m2 10 5-4m-19 4-1-4"/>
+  </g>
+</svg>

@@ -243,6 +243,15 @@ describe("estil: la llegenda de l'hemicicle no s'escola a les altres llegendes",
   });
 });
 
+describe("estil: amplada útil de les portades interiors", () => {
+  it("reserva la segona columna quan hi ha silueta i l'allibera a la resta", () => {
+    const css = blocs("@media (min-width:820px)");
+    expect(css).toContain(".portada:not(:has(> .on-es)){grid-template-columns:minmax(0,1fr)}");
+    expect(css).toContain(".portada .on-es{grid-column:2;");
+    expect(css).toContain(".portada > .entrada{max-width:70ch;");
+  });
+});
+
 describe("estil: els espais entre la portada, la ullada i l'índex", () => {
   /** La figura del gràfic té una sola regla de marge, i és la que es veu. */
   it("cap regla «.grafic» no en contradiu el marge", () => {

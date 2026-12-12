@@ -1,14 +1,7 @@
-/* quivoto — landing. Dues coses: el compte enrere i l'enviament del correu.
+/* quivoto — landing. Avís per correu.
    Sense JS el formulari continua funcionant (POST normal cap a /api/subscribe.php). */
 (function () {
   'use strict';
-
-  // Compte enrere fins al 23 de maig de 2027
-  var compte = document.getElementById('compte');
-  if (compte && compte.dataset.plantilla) {
-    var dies = Math.max(0, Math.ceil((new Date(2027, 4, 23) - new Date()) / 86400000));
-    compte.textContent = compte.dataset.plantilla.replace('{dies}', dies);
-  }
 
   var formularis = document.querySelectorAll('form[data-idioma]');
   if (!formularis.length || !window.fetch) return;
@@ -30,7 +23,7 @@
       headers: { 'Accept': 'application/json' },
       body: new FormData(form)
     })
-      .then(function (r) { return r.json().catch(function () { return { ok: r.ok }; }); })
+      .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
       .then(function (d) {
         if (d && d.ok) {
           resposta.className = 'resposta ok';

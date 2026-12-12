@@ -1,0 +1,38 @@
+/* S'aplica només després d'inicialitzar el selector de temes. */
+@media screen{
+  main.per-temes .tema-ocult,main.per-temes .pap-v-final{display:none!important}
+  main.per-temes:not([data-tema="tot"]) nav.index .fx-idx-nom{display:none}
+  main.per-temes > .bloc,main.per-temes > .index{scroll-margin-top:16px}
+  main.per-temes > .index{gap:0;align-items:stretch}
+  .temes{display:none;width:100%;margin-bottom:14px}
+  .per-temes .index > label{font:800 .95rem/1.3 var(--text);margin-bottom:8px}
+  #temes-tria{display:block;color:var(--ink);background:var(--paper-2);width:100%;min-height:48px;
+    font:800 1rem/1.3 var(--text);padding:10px 12px;border:2px solid var(--ink);border-radius:8px}
+  .temes button,.torna-temes{font:800 .95rem/1.2 var(--text);min-height:44px;background:transparent;
+    text-align:left;padding:9px 12px;color:var(--ink);border:1px solid var(--vora);border-radius:8px;cursor:pointer}
+  .temes button:last-child{grid-column:1/-1}
+  .temes button:hover,.torna-temes:hover{background:var(--menta);color:#1e1b2e}
+  .temes button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+  .temes button:focus-visible,.torna-temes:focus-visible{outline:3px solid var(--coral-text);outline-offset:1px}
+  .torna-temes{justify-self:start;margin-top:24px;text-decoration:underline;text-underline-offset:3px}
+  @media(max-width:1179px){
+    main.per-temes > .bloc{scroll-margin-top:60px}
+    main.per-temes > nav.index{display:block;padding-top:12px;margin:0}
+    main.per-temes .index > label{display:block}
+    main.per-temes:not([data-tema="resum"]):not([data-tema="tot"]) > .ullada,
+    main.per-temes[data-tema="resum"] > nav.index a,
+    main.per-temes[data-tema="resum"] > nav.index .fx-idx-grup{display:none}
+    main.per-temes nav.index .fx-idx-blocs{flex-wrap:wrap}
+    main.per-temes:not([data-tema="tot"]) > nav.index{border-bottom:1px solid var(--vora);padding-bottom:10px}
+    main.per-temes nav.index a{font-size:.875rem;min-height:44px}
+  }
+  @media(min-width:1180px){
+    #temes-tria,.per-temes .index > label{display:none}
+    .temes{display:grid;grid-template-columns:1fr;gap:2px;border-bottom:1px solid var(--vora);padding-bottom:12px}
+    .temes button{border:0;min-height:40px}
+    .temes button[aria-pressed="true"]::after{content:"";float:right;margin:4px 2px 0 0;
+      border:solid currentColor;border-width:2px 2px 0 0;width:8px;height:8px;transform:rotate(45deg)}
+    .torna-temes{display:none}
+  }
+}
+@media print{.temes,#temes-tria,.per-temes .index > label,.torna-temes{display:none}}

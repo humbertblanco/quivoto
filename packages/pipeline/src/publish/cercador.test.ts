@@ -21,6 +21,7 @@ type Escoltes = Record<string, (e?: unknown) => void>;
 
 type Fals = {
   value: string;
+  textContent: string;
   innerHTML: string;
   hidden: boolean;
   open: boolean;
@@ -34,6 +35,7 @@ type Fals = {
   removeAttribute(nom: string): void;
   getAttribute(nom: string): string | null;
   showModal(): void;
+  close(): void;
   focus(): void;
   appendChild(): void;
   querySelector(sel: string): Fals | null;
@@ -42,12 +44,13 @@ type Fals = {
 
 function element(fills: Record<string, Fals> = {}): Fals {
   return {
-    value: "", innerHTML: "", hidden: false, open: false, obertures: 0, atributs: {}, escoltes: {}, form: null,
+    value: "", textContent: "", innerHTML: "", hidden: false, open: false, obertures: 0, atributs: {}, escoltes: {}, form: null,
     addEventListener(nom, fn) { this.escoltes[nom] = fn; },
     setAttribute(nom, valor) { this.atributs[nom] = valor; },
     removeAttribute(nom) { delete this.atributs[nom]; },
     getAttribute(nom) { return this.atributs[nom] ?? null; },
     showModal() { this.open = true; this.obertures += 1; },
+    close() { this.open = false; },
     focus() {}, appendChild() {},
     querySelector: (sel) => fills[sel] ?? null,
     querySelectorAll: () => [],
@@ -61,6 +64,9 @@ type Opcions = {
   extern?: Fals;
   /** El `location.search` de la pàgina, per a «?q=». */
   search?: string;
+  lang?: string;
+  carregant?: boolean;
+  blocs?: Fals[];
 };
 
 /** Els tres fitxers tal com els escriu el generador, en petit. */
@@ -111,27 +117,36 @@ function munta(fitxers: Partial<Record<string, unknown>>, opcions: Opcions = {})
 
   const camp = element();
   const caixa = element();
-  const dialeg = element({ "#cerca-camp": camp, ".cerca-resultats": caixa });
+  const estat = element(), accio = element(), tanca = element();
+  const dialeg = element({ "#cerca-camp": camp, ".cerca-resultats": caixa,
+    ".cerca-tanca": tanca, "[role=status]": estat, ".cerca-accio": accio });
   dialeg.atributs["data-base"] = base;
+  dialeg.atributs["aria-label"] = "Cerca a l’Observatori";
   const boto = element();
+  const escoltes: Escoltes = {};
+  const peticions: string[] = [];
   const document = {
+    documentElement: { lang: opcions.lang ?? "ca" },
+    readyState: opcions.carregant ? "loading" : "complete",
     querySelector: (sel: string) => (sel === ".cercador" ? dialeg : null),
-    querySelectorAll: (sel: string) => (sel === "[data-cerca-camp]" && opcions.extern ? [opcions.extern] : []),
+    querySelectorAll: (sel: string) => sel.startsWith(".index") ? opcions.blocs ?? []
+      : (sel === "[data-cerca-camp]" && opcions.extern ? [opcions.extern] : []),
     createElement: () => boto,
-    addEventListener() {},
+    addEventListener(nom: string, fn: (e?: unknown) => void) { escoltes[nom] = fn; },
   };
   const fetch = (url: string) => {
     const nom = url.replace(base, "");
+    peticions.push(nom);
     const dades = fitxers[nom];
     return dades === undefined
       ? Promise.reject(new Error(`no hi ha ${nom}`))
-      : Promise.resolve({ json: () => Promise.resolve(dades) });
+      : Promise.resolve({ ok: true, json: () => Promise.resolve(dades) });
   };
   const window = { location: { search: opcions.search ?? "" } };
   new Function("document", "fetch", "window", script)(document, fetch, window);
 
   return {
-    camp, caixa, dialeg, boto,
+    camp, caixa, dialeg, boto, estat, accio, tanca, escoltes, peticions,
     busca(text: string): string {
       camp.value = text;
       camp.escoltes.input!();
@@ -187,17 +202,16 @@ describe("el guió del cercador, executat", () => {
     ]);
   });
 
-  it("l'alcaldia d'avui no es repeteix: la fila del municipi i la de regidor, i cap d'exalcalde", async () => {
+  it("l'alcaldia d'avui no es repeteix si la fila de regidor apunta a la mateixa fitxa", async () => {
     const { busca } = await obre(TOTS);
     const trobades = files(busca("puig soler"));
-    expect(trobades.map((f) => f[0])).toEqual(["Alcaldia", "Regidor"]);
-    for (const f of trobades) expect(f[3]).toBe("/observatori/m/alcanar/regidor/maria-puig-soler/");
+    expect(trobades).toEqual([["Alcaldia", "Maria Puig Soler", "Alcanar · ERC-AM", "/observatori/m/alcanar/regidor/maria-puig-soler/"]]);
   });
 
   it("l'alcaldia d'avui sense fitxa de regidor va a la seva pàgina d'alcaldia, no a l'apartat", async () => {
     const { busca } = await obre(TOTS);
     const [pons] = files(busca("pons"));
-    expect(pons).toEqual(["Alcaldia", "Joan Pons", "alcaldia d'Alins · ERC-AM", "/observatori/m/alins/alcaldia/joan-pons/"]);
+    expect(pons).toEqual(["Alcaldia", "Joan Pons", "Alins · ERC-AM", "/observatori/m/alins/alcaldia/joan-pons/"]);
   });
 
   it("sense el tercer fitxer, la cerca continua i l'alcaldia d'avui va a l'apartat d'alcaldies", async () => {
@@ -209,6 +223,89 @@ describe("el guió del cercador, executat", () => {
   it("si els electes fallen, les alcaldies d'abans arriben igualment", async () => {
     const { busca } = await obre({ "cerca.json": MUNICIPIS, "cerca-alcaldies.json": ALCALDIES });
     expect(files(busca("roig castell")).map((f) => f[1])).toEqual(["Joan Roig Castell"]);
+  });
+
+  it("filtra noms, sigles i alcaldies pel municipi sense alterar els noms sencers", async () => {
+    const electes: IndexElectes = {
+      ...ELECTES, cand: [[0, 0], [0, 1]],
+      reg: [...ELECTES.reg, ["Aina Roigé Planas", 0, 0], ["Ramon Roig", 1, 0]],
+    };
+    const { busca } = await obre({ ...TOTS, "cerca-electes.json": electes });
+    expect(files(busca("Roig Alcanar")).map((f) => f[1])).toEqual([
+      "Pau Roig Vives", "Joan Roig Castell", "Aina Roigé Planas",
+    ]);
+    expect(files(busca("Pons Alins")).map((f) => f[1])).toEqual(["Joan Pons"]);
+    expect(files(busca("ERC Alcan")).map((f) => f[3])).toEqual(["/observatori/m/alcanar/erc-am/"]);
+    expect(files(busca("Roig Castell")).map((f) => f[1])).toEqual(["Joan Roig Castell"]);
+  });
+
+  it("troba les seccions que s'escriuen després del guió i tanca el diàleg quan s'hi navega", async () => {
+    const blocs: Fals[] = [];
+    const { caixa, dialeg, escoltes, busca } = await obre(TOTS, { carregant: true, blocs });
+    const seccio = element();
+    seccio.textContent = "Els comptes";
+    seccio.setAttribute("href", "#comptes");
+    blocs.push(seccio);
+    escoltes.DOMContentLoaded!();
+    expect(files(busca("comptes"))).toEqual([["Secció", "Els comptes", "En aquesta pàgina", "#comptes"]]);
+    caixa.escoltes.click!({ target: { closest: () => seccio } });
+    expect(dialeg.open).toBe(false);
+  });
+
+  it("diferencia la cerca en curs, una baixada fallida i una consulta sense resultats", async () => {
+    const fitxers: Record<string, unknown> = {};
+    const { camp, caixa, estat, accio, peticions, boto, busca } = munta(fitxers);
+    expect(peticions).toEqual([]);
+    boto.escoltes.click!();
+    busca("roig");
+    expect(estat.textContent).toBe("Cercant…");
+    await espera();
+    expect(estat.textContent).toMatch(/No s’ha pogut/);
+    expect(accio.hidden).toBe(false);
+    Object.assign(fitxers, TOTS);
+    accio.escoltes.click!();
+    await espera();
+    expect(camp.value).toBe("roig");
+    expect(files(caixa.innerHTML)).toHaveLength(2);
+    expect(camp.atributs["aria-expanded"]).toBe("true");
+    expect(camp.atributs["aria-activedescendant"]).toBe("cerca-op-0");
+    expect(accio.hidden).toBe(true);
+    busca("no hi és");
+    expect(estat.textContent).toMatch(/Cap resultat/);
+    expect(camp.atributs["aria-expanded"]).toBe("false");
+    expect(camp.atributs["aria-activedescendant"]).toBeUndefined();
+    expect(caixa.hidden).toBe(true);
+  });
+
+  it("torna a demanar només l'índex que ha fallat i conserva la resta de resultats", async () => {
+    const fitxers: Record<string, unknown> = { ...TOTS, "cerca-electes.json": undefined };
+    const { busca, estat, accio, caixa, peticions } = await obre(fitxers);
+    expect(files(busca("roig")).map((f) => f[1])).toEqual(["Joan Roig Castell"]);
+    expect(estat.textContent).toMatch(/Falten resultats/);
+    fitxers["cerca-electes.json"] = ELECTES;
+    accio.escoltes.click!();
+    await espera();
+    expect(files(caixa.innerHTML).map((f) => f[1])).toEqual(["Pau Roig Vives", "Joan Roig Castell"]);
+    expect(peticions).toEqual(["cerca.json", "cerca-electes.json", "cerca-alcaldies.json", "cerca-electes.json"]);
+  });
+
+  it("l'Enter del camp sense resultats no tanca la cerca ni intercepta el botó de tancar", async () => {
+    const { camp, dialeg, tanca, busca } = await obre(TOTS);
+    busca("zzzz");
+    let evitat = false;
+    camp.escoltes.keydown!({ key: "Enter", preventDefault() { evitat = true; } });
+    expect(evitat).toBe(true);
+    expect(dialeg.open).toBe(true);
+    tanca.escoltes.click!();
+    expect(dialeg.open).toBe(false);
+  });
+
+  it("la portada castellana té controls, tipus i missatges en castellà", async () => {
+    const { busca, camp, tanca, estat } = await obre(TOTS, { lang: "es" });
+    expect(camp.atributs["aria-label"]).toBe("Buscar");
+    expect(tanca.textContent).toBe("Cerrar");
+    expect(files(busca("Alcanar"))[0]?.[0]).toBe("Municipio");
+    expect(estat.textContent).toBe("1 resultado");
   });
 });
 

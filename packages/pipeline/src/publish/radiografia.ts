@@ -1112,7 +1112,7 @@ function renderHemicycle(
   majority: number,
   seients: ReadonlyMap<string, SeientsCandidatura> = new Map(),
 ): string {
-  const { seats, width, height, seatRadius } = hemicycle(totalSeats, { width: 660 });
+  const { seats, width, height } = hemicycle(totalSeats, { width: 660 });
   const withSeats = candidatures.filter((c) => c.seats > 0);
 
   // Ordre polític aproximat perquè els grups quedin junts i el dibuix sigui
@@ -1152,7 +1152,7 @@ function renderHemicycle(
     <line x1="${majorityX}" y1="0" x2="${majorityX}" y2="${height}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 5" opacity=".45"/>
     ${circles}
   </svg>
-  <figcaption>${totalSeats} regidories · la ratlla marca la majoria absoluta, que són ${majority}. Cada cercle és una regidoria: ${seatRadius > 0 ? "es poden comptar" : ""}</figcaption>
+  <figcaption>Cada cercle és una regidoria. La majoria absoluta és de <b>${majority} de ${totalSeats}</b>.</figcaption>
 </figure>`;
 }
 
@@ -2697,14 +2697,17 @@ function summarySentence(
     if (!colorPer) return `<b>${escape(text)}</b>`;
     return sigla(text, { base: BASE, color: colorPer(sigles) });
   };
-  const parts: string[] = [
-    government.winnerGoverns === false
-      ? `Governa ${pastilla(government.mayorSigles)} tot i que la llista més votada va ser ${pastilla(government.winnerSigles)}`
-      : `Governa ${pastilla(government.mayorSigles ?? government.winnerSigles)}, la llista més votada`,
-    government.winnerHasMajority ? "amb majoria absoluta" : "sense majoria absoluta",
-  ];
-  if (data.mayors?.currentTermChange) parts.push("i l'alcaldia ha canviat a mig mandat");
-  return `${parts.join(", ")}.`;
+  // La majoria és de la llista de l'alcaldia, que pot ser diferent de la
+  // guanyadora. Si no consta el partit de l'alcaldia, només diem qui va guanyar.
+  const { mayorSigles, mayorSeats, winnerGoverns, winnerSigles } = government;
+  const electe = mayorSigles ?? (winnerGoverns ? winnerSigles : null);
+  if (!electe) return winnerSigles ? `La llista més votada el 2023 va ser ${pastilla(winnerSigles)}.` : "";
+  const majoria = mayorSeats !== null ? mayorSeats >= government.majority : winnerGoverns ? government.winnerHasMajority : null;
+  const com = majoria === null ? "" : majoria ? " amb majoria absoluta" : " sense majoria absoluta";
+  const guanyadora = winnerGoverns === false && winnerSigles
+    ? ` La llista més votada va ser ${pastilla(winnerSigles)}.`
+    : "";
+  return `Governa ${pastilla(electe)}${com}.${guanyadora}`;
 }
 
 /**
@@ -4862,16 +4865,14 @@ export function renderEn30Segons(
     Boolean(r) && r!.forats.length === 0 && r!.aturadaPerDesconegut !== true;
   const nom = ctx.alcaldia?.nom ? nomLlegible(ctx.alcaldia.nom) : null;
   const persona = data.continuitat?.persona ?? null;
-  const anyPersona =
-    nom && persona && fiable(persona) && mateixaPersona(persona.nom, nom)
+  // En un relleu, el primer any del mandat pot ser anterior a la presa
+  // de possessió. Fem servir la mateixa data explícita que sota el retrat.
+  const relleuActual = nom ? relleuDelMandat(data.mayors, nom) : null;
+  const anyPersona = relleuActual
+    ? relleuActual.desDe ? Number(relleuActual.desDe.slice(0, 4)) : null
+    : nom && persona && fiable(persona) && mateixaPersona(persona.nom, nom)
       ? persona.desDeAny
-      : nom
-        ? (() => {
-            // Sense ratxa, el relleu a mig mandat diu des de quan hi és qui hi és.
-            const desDe = relleuDelMandat(data.mayors, nom)?.desDe ?? null;
-            return desDe ? Number(desDe.slice(0, 4)) : null;
-          })()
-        : null;
+      : null;
   const partit = data.continuitat?.partit ?? null;
   const anyPartit =
     partit && fiable(partit) && partit.legislatures > 1 && (!siglesAlcaldia || !partit.sigles || sameForce(partit.sigles, siglesAlcaldia))
@@ -4910,10 +4911,10 @@ export function renderEn30Segons(
   if (government) {
     const seients = government.mayorSeats;
     const total = government.totalSeats;
-    if (seients !== null && total > 0 && government.winnerGoverns !== false && seients >= government.majority) {
-      frases.push(`La seva llista té <b>${number(seients)} de les ${number(total)}</b> regidories: majoria absoluta, i pot aprovar les coses sense els vots de ningú més.`);
+    if (seients !== null && total > 0 && seients >= government.majority) {
+      frases.push(`La seva llista té <b>${number(seients)} de les ${number(total)}</b> regidories i majoria absoluta.`);
     } else if (seients !== null && total > 0) {
-      frases.push(`La seva llista té <b>${number(seients)} de les ${number(total)}</b> regidories, i la majoria absoluta és de ${number(government.majority)}${
+      frases.push(`La seva llista té <b>${number(seients)} de les ${number(total)}</b> regidories. La majoria absoluta és de ${number(government.majority)}${
         coalicio === "governa sola" ? ": governa sola, en minoria" : coalicio ? `: ${coalicio}` : ""
       }.`);
     } else if (coalicio && coalicio !== "governa sola") {
@@ -4928,7 +4929,7 @@ export function renderEn30Segons(
     const c = comptes.comparison.find((x) => x.key === "deute-habitant") ?? null;
     const delMig =
       c && c.median !== null
-        ? `; el municipi del mig dels ${c.groupSize > 0 ? `${number(c.groupSize)} ` : ""}de la seva mida en deu ${formatValue(c.median, deute.unit)}`
+        ? `. La mediana dels ${c.groupSize > 0 ? `${number(c.groupSize)} ` : ""}municipis de mida similar és de ${formatValue(c.median, deute.unit)}`
         : "";
     frases.push(`L'ajuntament deu <b>${formatValue(deute.value, deute.unit)}</b> per habitant (${comptes.year})${delMig}.`);
   }
@@ -4937,8 +4938,8 @@ export function renderEn30Segons(
   const gasta = despesaPerHabitant(data.despesaProgrames, data.spending);
   if (gasta) {
     const ref = gasta.referencia;
-    frases.push(`Gasta <b>${number(Math.round(gasta.perHabitant))} €</b> per habitant l'any (liquidat el ${gasta.any})${
-      ref ? `; el municipi del mig de la seva mida, ${number(Math.round(ref.mediana))} €` : ""
+    frases.push(`El ${gasta.any} va gastar <b>${number(Math.round(gasta.perHabitant))} €</b> per habitant${
+      ref ? ` (mediana del grup, ${number(Math.round(ref.mediana))} €)` : ""
     }.`);
   }
 
@@ -4947,8 +4948,8 @@ export function renderEn30Segons(
   if (votar?.censusSize && votar.voters !== null && votar.voters !== undefined) {
     const pct = (100 * votar.voters) / votar.censusSize;
     const m = ctx.medianes?.participacio["M20231"] ?? null;
-    frases.push(`Al maig del 2023 hi va anar a votar el <b>${percent(pct)}</b> del cens${
-      m ? `; al municipi del mig de la seva mida, el ${percent(m.mediana)}` : ""
+    frases.push(`A les municipals del 2023 va votar el <b>${percent(pct)}</b> del cens${
+      m ? ` (mediana del grup, ${percent(m.mediana)})` : ""
     }.`);
   }
 
@@ -4962,11 +4963,13 @@ export function renderEn30Segons(
       })
     : "";
   return `<section class="fx-30" aria-labelledby="fx-30-titol">
-  <h2 id="fx-30-titol">En 30 segons</h2>
-  <ul>
-    ${frases.map((f) => `<li>${f}</li>`).join("\n    ")}
-  </ul>
-  ${relleu}
+  <details>
+    <summary><h2 id="fx-30-titol">Resum en 30 segons</h2></summary>
+    <ul>
+      ${frases.map((f) => `<li>${f}</li>`).join("\n      ")}
+    </ul>
+    ${relleu}
+  </details>
 </section>`;
 }
 
@@ -5018,7 +5021,7 @@ function renderUllada(
     etiqueta?: DadaEtiqueta | null;
   };
   const pastilles: Pastilla[] = [];
-  const delMig = "el poble del mig de la seva mida";
+  const delMig = "la mediana del grup";
   /** «els de la seva mida: mediana 1.050 € (23 municipis)», amb quants quan se sap. */
   const elsSeus = (mediana: string, quants: number | null | undefined): { etq: string; valor: string } => ({
     etq: "els de la seva mida",
@@ -5031,7 +5034,7 @@ function renderUllada(
     const ref = gasta.referencia;
     const dif = ref ? Math.round(gasta.perHabitant - ref.mediana) : null;
     pastilles.push({
-      etq: "Gasta per habitant",
+      etq: "Despesa per habitant",
       xifra: `${number(Math.round(gasta.perHabitant))} €`,
       // La marca del mig és la mediana: la barra plena són dues medianes.
       part: ref ? Math.min(100, (100 * gasta.perHabitant) / (2 * ref.mediana)) : null,
@@ -5060,7 +5063,7 @@ function renderUllada(
     const comparacio = comptes.comparison.find((c) => c.key === "deute-habitant") ?? null;
     const p = comparacio?.percentile ?? null;
     pastilles.push({
-      etq: "Deu per habitant",
+      etq: "Deute per habitant",
       xifra: formatValue(deute.value, deute.unit),
       // La barra és la posició dins del grup, de qui menys deu a qui més.
       part: p,
@@ -5098,7 +5101,7 @@ function renderUllada(
       xifra: `${number(Math.round(ibi.rebutMitja))} €`,
       part: ibi.comparacio?.percentil ?? null,
       peu: ibi.comparacio
-        ? `el més habitual als de la seva mida són ${number(Math.round(ibi.comparacio.mediana))} €`
+        ? `Mediana del grup, ${number(Math.round(ibi.comparacio.mediana))} €`
         : `l'any, el ${ibi.darrerAny}`,
       on: "#que-paga",
       tema: "fiscalitat",
@@ -5117,7 +5120,7 @@ function renderUllada(
       xifra: `${decimal(aigua.preu.subministrament, 2)} €`,
       part: aigua.comparacio?.percentil ?? null,
       peu: aigua.comparacio
-        ? `per m³ · el més habitual als de la seva mida són ${decimal(aigua.comparacio.mediana, 2)} €`
+        ? `per m³ · mediana del grup, ${decimal(aigua.comparacio.mediana, 2)} €`
         : `per metre cúbic, el ${aigua.darrerAny}`,
       on: "#que-paga",
       tema: "medi ambient",
@@ -5141,7 +5144,7 @@ function renderUllada(
     const m = medianes?.participacio["M20231"] ?? null;
     const dif = m ? Math.round(10 * (pct - m.mediana)) / 10 : null;
     pastilles.push({
-      etq: "Va anar a votar",
+      etq: "Participació el 2023",
       xifra: percent(pct),
       part: Math.min(100, pct),
       peu:
@@ -5167,33 +5170,30 @@ function renderUllada(
   // partit, com a tot el web; el «des de» surt de la ratxa, i quan la ratxa no
   // hi és no s'inventa cap any.
   const government = data.government;
-  if (government && (government.mayorSigles || government.winnerSigles)) {
-    const sigles = government.mayorSigles ?? government.winnerSigles;
+  const sigles = government?.mayorSigles ?? (government?.winnerGoverns ? government.winnerSigles : null);
+  if (government && sigles) {
     const ratxa = data.continuitat?.partit ?? null;
     const desDe =
-      ratxa && ratxa.anys > 0
+      ratxa && ratxa.anys > 0 && !ratxa.forats.length && !ratxa.aturadaPerDesconegut && (!ratxa.sigles || sameForce(ratxa.sigles, sigles))
         ? ratxa.legislatures <= 1
           ? `des del ${ratxa.desDeAny}, primera legislatura`
           : `des del ${ratxa.desDeAny} · ${number(ratxa.legislatures)} legislatures`
         : "";
     pastilles.push({
-      etq: "Mana des de",
+      etq: "Alcaldia",
       // Sense enllaç a posta: la tessel·la sencera ja és un <a> cap a #ple, i
       // un enllaç dins d'un enllaç no és HTML vàlid —el navegador el reparteix
       // com pot i el xip acabava vestit amb l'estil de la tessel·la, gegant.
       xifra: `${sigla(sigles, { color: colorPer(sigles) })}${desDe ? ` <small class="des-de">${desDe}</small>` : ""}`,
       part: null,
-      peu: government.winnerGoverns === false ? "no va guanyar: hi va haver pacte" : "la llista més votada",
+      peu: government.winnerGoverns === false ? "No va ser la llista més votada" : government.winnerGoverns ? "La llista més votada" : "",
       on: "#ple",
       tema: "el ple",
     });
   }
 
   if (pastilles.length < 3) return "";
-  // «cinc» és la classe que posa les cinc pastilles en una fila a partir de
-  // 900 px de contenidor, en 3+2 fins a 600 i en 2+2+1 a sota. «.ullada» a
-  // seques la comparteixen la comarca i l'AMB.
-  return `<section class="ullada cinc" aria-label="El poble en cinc xifres">
+  return `<section class="ullada cinc" aria-label="El municipi en xifres">
   <ul>${pastilles
     .map(
       (p) => `<li><a href="${p.on}"${
@@ -5630,10 +5630,9 @@ export function renderComparat(data: RadiografiaData, medianes?: MedianesMunicip
   const visibles = files.filter(ambPunt).slice(0, 4);
   const plegades = files.filter((f) => !visibles.includes(f));
   return `<section class="bloc comparat" id="comparat">
-  <h2>On cau entre els seus</h2>
-  <p class="entrada-bloc">Entre els <b>${number(grup.mida)} municipis de la seva mida</b> (${escape(grup.etiqueta)}), que és el
-  que vol dir «els seus» a tota la fitxa. Cada barra va del municipi més baix del grup al més alt; la ratlla és
-  el municipi del mig (la mediana) i el punt de coral, aquest municipi.</p>
+  <h2>Municipis de mida similar</h2>
+  <p class="entrada-bloc">Comparem <b>${number(grup.mida)} municipis</b> ${escape(grup.etiqueta)}.
+    El punt indica la posició ${de(escape(data.municipality.name))} i la ratlla marca la mediana del grup.</p>
   <p class="comparat-llegenda" aria-hidden="true"><span>el més baix del grup</span><span>el del mig</span><span>el més alt</span></p>
   <ol class="comparat-files">
     ${visibles.map(fila).join("\n    ")}
@@ -5648,10 +5647,9 @@ export function renderComparat(data: RadiografiaData, medianes?: MedianesMunicip
   </details>`
   }
   ${veins}
-  <p class="nota oberta">Les barres diuen on cau, no cap veredicte: un deute alt pot ser una piscina nova, i un
-  rebut alt, un servei més. Cada fila porta al bloc que ho explica. Per triar les xifres i els municipis
-  hi ha el <a href="${BASE}comparador/?m=${escape(data.municipality.slug)}">comparador</a>, i per veure
-  els 947 ordenats, els <a href="${BASE}ranquings/">rànquings</a>.</p>
+  <p class="nota oberta">Consulta el detall de cada indicador o obre el
+  <a href="${BASE}comparador/?m=${escape(data.municipality.slug)}">comparador</a> per triar altres municipis.
+  També pots veure els <a href="${BASE}ranquings/">rànquings de Catalunya</a>.</p>
 </section>`;
 }
 
@@ -5854,7 +5852,7 @@ function barraEtsA(): string {
 const OBRE_DETALL_JS = `<script>
 (function(){
   function obre(){
-    var id = decodeURIComponent(location.hash.slice(1));
+    var id; try { id = decodeURIComponent(location.hash.slice(1)); } catch (_) { return; }
     if (!id) return;
     var desti = document.getElementById(id);
     if (!desti || !desti.closest || !desti.closest("details:not([open])")) return;
@@ -5933,13 +5931,67 @@ function treuLletraPetita(html: string): { cos: string; lletra: string } {
  * de la web, les pastilles). Fa servir els tokens de la casa i res més.
  */
 const FITXA_CSS = senseComentaris(`
-/* En 30 segons: frases, no targetes. Un filet de color a l'esquerra i prou. */
-.fx-30{margin:var(--e4) 0 0;padding:var(--e3) var(--e3) var(--e3) calc(var(--e3) + 2px);
-  border-left:6px solid var(--menta);background:var(--paper-2);border-radius:0 var(--r-m) var(--r-m) 0}
-.fx-30 h2{font-family:var(--display);font-weight:900;font-size:1.15rem;letter-spacing:-.01em;margin:0 0 var(--e2)}
-.fx-30 ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
-.fx-30 li{font-size:1rem;line-height:1.45;max-width:70ch}
+/* La capçalera presenta la persona i el territori. El mapa deixa espai
+   al nom del poble, fins i tot amb escut i una paraula llarga. */
+.portada{padding-bottom:var(--e3)}
+.portada .micro{margin-bottom:10px}
+.portada .titol-amb-escut{flex-wrap:nowrap;gap:12px}
+.portada .titol-amb-escut h1{min-width:0;font-size:clamp(2.15rem,9vw,4rem);line-height:1;letter-spacing:-.04em}
+.portada .escut{height:auto;max-height:52px;max-width:48px}
+.portada .entrada{font-size:1rem;line-height:1.45;text-wrap:pretty;overflow-wrap:anywhere}
+.portada .entrada span{display:inline-block}
+.portada .resum{margin-top:var(--e2);max-width:38ch;font-size:clamp(1.15rem,2.4vw,1.45rem);text-wrap:pretty}
+.portada > .alcaldia{margin-top:var(--e2);line-height:1.35}
+.portada .nom-alcaldia{font-size:1.2rem}
+.portada .carrec-alcaldia,.portada .relleu-alcaldia{font-size:.9rem}
+.portada .mapa-silueta > path:first-of-type{fill:var(--menta);stroke-width:9}
+.portada .mapa-silueta > circle[fill="none"]{stroke-width:11}
+.portada .on-es figcaption{font-size:.88rem;font-weight:800;text-align:center;margin-top:12px}
+.portada .on-es a{color:var(--ink);text-decoration:underline 2px var(--coral)}
+@media (prefers-color-scheme:dark){.portada .mapa-silueta > path:first-of-type{fill:#29493f}}
+@media (min-width:820px){
+  .portada{grid-template-columns:minmax(0,1fr)}
+  .portada.amb-mapa{grid-template-columns:minmax(0,1fr) 28%;column-gap:var(--e4)}
+  .portada .on-es{margin:0;align-self:center}
+}
+@media (max-width:520px){
+  .portada .escut{max-height:38px;max-width:32px}
+  .portada .entrada{font-size:.93rem}
+  .portada .titol-amb-escut{gap:9px}
+  .portada .mapa-silueta > circle[fill="none"]{stroke-width:22}
+  .portada .mapa-silueta > path:first-of-type{stroke-width:14}
+}
+
+/* El resum en text és opcional. En desplegar-lo, el comparador queda
+   disponible al mateix lloc, també si no hi ha guions. */
+.fx-accions{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:0 var(--e2);
+  border-top:1.5px solid var(--vora);padding:4px 0}
+.fx-accions + .ullada{margin-top:0}
+.fx-compara{display:inline-flex;align-items:center;min-height:44px;font-weight:800;font-size:.95rem;
+  text-decoration:underline 2px var(--coral);text-underline-offset:5px}
+.fx-compara:hover,.fx-30 summary:hover{color:var(--coral-text)}
+.fx-30{flex:1 1 175px;min-width:0}
+.fx-30 summary{display:flex;align-items:center;gap:10px;list-style:none;min-height:44px;cursor:pointer}
+.fx-30 summary::-webkit-details-marker{display:none}
+.fx-30 summary::before{content:"+";display:grid;place-items:center;flex:none;width:24px;height:24px;
+  background:var(--menta);border:2px solid #1E1B2E;color:#1E1B2E;border-radius:50%;font:900 1.1rem/1 var(--display)}
+.fx-30 details[open] summary::before{content:"−"}
+.fx-30 h2{font-size:1.08rem;letter-spacing:-.01em;margin:0}
+.fx-30 ul{margin:var(--e1) 0 var(--e2);padding:0 0 0 var(--e2);list-style:none;display:grid;
+  gap:10px;border-left:4px solid var(--menta)}
+.fx-30 li{font-size:1rem;line-height:1.45;max-width:65ch;text-wrap:pretty}
 .fx-30 li .sigla{vertical-align:baseline}
+@media (max-width:679px){
+  .fx-30{flex-basis:100%}
+  .fx-30 + .fx-compara{padding-left:34px}
+}
+
+/* El gràfic i els resultats de cada candidatura es llegeixen junts. */
+@media (min-width:760px){
+  .fx-ple{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.92fr);gap:var(--e4);align-items:start}
+  .fx-ple .hemicicle{margin-top:var(--e2)}
+  .fx-ple .hemicicle + ul{grid-template-columns:1fr}
+}
 
 /* Més detall: el resum ja s'ha dit; això és per a qui en vol més. */
 .fx-mes{margin:var(--e3) 0 0;border-top:1.5px solid var(--vora)}
@@ -6009,37 +6061,45 @@ const FITXA_CSS = senseComentaris(`
   outline:3px solid var(--coral);outline-offset:2px;border-radius:4px}
 
 /* La tira del poble a la portada. */
-.fx-tira{margin:var(--e3) 0 0;min-width:0}
-.fx-tira-etq{margin:0;font-size:.8rem;font-weight:800;color:var(--ink-suau)}
+.fx-tira{margin:var(--e2) 0 0;min-width:0}
+.fx-tira-etq{margin:0;font-size:.86rem;font-weight:700;color:var(--ink-suau)}
 
 /* La portada al mòbil: el mapa, miniatura al costat de la línia de dades. La
    línia de dades és sempre la tercera peça (rètol, títol, dades), i per això
    la fila es pot dir pel número. Sense mapa (classe «amb-mapa» absent), la
    portada és la de sempre i la línia de dades fa tota l'amplada. */
 @media (max-width:819px){
-  .portada.amb-mapa{display:grid;grid-template-columns:minmax(0,1fr) 120px;column-gap:var(--e2);align-items:start}
+  .portada.amb-mapa{display:grid;grid-template-columns:minmax(0,1fr) min(29%,120px);column-gap:12px;align-items:start}
   .portada.amb-mapa > *{grid-column:1 / -1;min-width:0}
   .portada.amb-mapa > .entrada{grid-column:1;grid-row:3}
-  .portada.amb-mapa > .on-es{grid-column:2;grid-row:3;margin:0;max-width:120px;width:120px;align-self:center}
-  .portada.amb-mapa > .on-es figcaption{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .portada.amb-mapa > .on-es{grid-column:2;grid-row:3;margin:0;width:100%;align-self:center}
+  .portada.amb-mapa > .on-es figcaption{display:none}
 }
 
-/* La franja que obre cada capítol: quieta, el nom en gran i els blocs que hi
-   ha. Un punt del color del capítol (marca, no veredicte) i prou; el bloc que
-   la segueix no porta la ratlla de dalt, perquè la franja ja fa de separació. */
-.fx-cap{margin:var(--e4) 0 0;padding:var(--e3);background:var(--paper-2);border:1.5px solid var(--vora);border-radius:var(--r-m)}
-.fx-cap-nom{display:flex;align-items:center;gap:12px;margin:0;font-family:var(--display);font-weight:900;
-  font-size:clamp(1.55rem,6vw,2.1rem);line-height:1.05;letter-spacing:-.025em}
-.fx-cap-nom::before{content:"";flex:none;width:16px;height:16px;border-radius:50%;background:var(--fx-c);border:2px solid var(--ink)}
+/* Cada capítol té una línia de color i un títol, també imprès. */
+.fx-cap{margin:var(--e4) 0 0;padding-top:var(--e2);border-top:8px solid var(--fx-c)}
+.fx-cap-nom{margin:0;font-family:var(--display);font-weight:900;
+  font-size:clamp(2rem,6vw,2.9rem);line-height:1.05;letter-spacing:-.035em;text-wrap:balance}
+
 .fx-cap-qui-mana{--fx-c:var(--lavanda)}
 .fx-cap-diners{--fx-c:var(--presec)}
 .fx-cap-poble{--fx-c:var(--menta)}
 .fx-cap-fonts{--fx-c:var(--coral)}
-.fx-cap-que{margin:6px 0 0;max-width:60ch;color:var(--ink-suau);font-size:.98rem;line-height:1.45}
-.fx-cap-blocs{list-style:none;margin:var(--e1) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:0 var(--e2)}
+.fx-cap-que{margin:6px 0 0;max-width:60ch;color:var(--ink-suau);font-size:1rem;line-height:1.45}
+.fx-cap-blocs{list-style:none;margin:var(--e1) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:0 var(--e2);border-bottom:1px solid var(--vora)}
 .fx-cap-blocs a{display:inline-flex;align-items:center;min-height:44px;font-weight:800;font-size:.9rem;
   text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-color:var(--vora)}
 .fx-cap-blocs a:hover{text-decoration-color:currentColor}
+@media (min-width:1180px){
+  nav.index{padding-top:var(--e3)}
+  /* Al costat del rail només hi ha un enllaç que no hi surti ja. */
+  .fx-cap:not(.fx-cap-fonts) .fx-cap-blocs{display:none}
+}
+@media (max-width:560px){
+  .bloc{padding:var(--e3) 0}
+  .fx-cap{margin-top:var(--e3)}
+  .fx-cap-blocs a{font-size:.86rem}
+}
 .fx-cap + .bloc{border-top:0}
 @media (max-width:1179px){.fx-cap-primer .fx-cap-blocs{display:none}}
 
@@ -6059,9 +6119,10 @@ const FITXA_CSS = senseComentaris(`
 @media (min-width:1180px){
   nav.index{flex-wrap:nowrap;max-height:calc(100vh - 2 * var(--e3));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
   nav.index > *{flex:none}
-  nav.index .fx-idx-nom{margin:var(--e2) 0 2px;padding-left:14px;font-size:.8rem;color:var(--ink-suau)}
+  nav.index .fx-idx-nom{margin:var(--e2) 0 4px;padding-left:14px;font-size:1rem}
   nav.index .fx-idx-blocs{display:flex;flex-direction:column}
-  nav.index .fx-idx-blocs a{padding-top:6px;padding-bottom:6px}
+  nav.index .fx-idx-blocs a{padding-top:7px;padding-bottom:7px;font-size:.86rem;font-weight:700}
+  nav.index .fx-idx-blocs a[aria-current]{background:var(--paper-2);font-weight:900}
   nav.index a:focus-visible{outline-offset:-3px}
 }
 /* La mateixa agrupació dins la llista de la barra «Ets a». */
@@ -6572,13 +6633,13 @@ export function renderJoc(
       xifra: number(ple.regidories),
       peu: ple.canviaMida ? `es voten el maig del 2027 · ara en són ${number(ple.regidories2023!)}` : "es voten el maig del 2027",
     }));
-    tires.push(tira({ etq: "En calen", xifra: number(ple.majoria), peu: "per governar sense pactar amb ningú" }));
+    tires.push(tira({ etq: "Majoria absoluta", xifra: number(ple.majoria), peu: "regidories necessàries" }));
   } else if (totalSeats > 0) {
     tires.push(tira({ etq: "Regidories", xifra: number(totalSeats), peu: "les del ple del 2023" }));
-    tires.push(tira({ etq: "En calen", xifra: number(majority), peu: "per governar sense pactar amb ningú" }));
+    tires.push(tira({ etq: "Majoria absoluta", xifra: number(majority), peu: "regidories necessàries" }));
   }
 
-  if (government) {
+  if (government && (government.mayorSigles || government.winnerGoverns)) {
     const sigles = government.mayorSigles ?? government.winnerSigles;
     // Les regidories de la llista de l'alcaldia: les que la mètrica del govern
     // li atribueix i, si no les porta, les de la guanyadora quan l'alcaldia és
@@ -6589,7 +6650,7 @@ export function renderJoc(
     const teMajoria = seients !== null ? seients >= majority : government.winnerGoverns !== false && government.winnerHasMajority;
     tires.push(
       tira({
-        etq: "Les té",
+        etq: "Alcaldia actual",
         xifra: sigla(sigles, { base: BASE, color: colorPer(sigles) }),
         peu: `${seients !== null ? `${number(seients)} de ${number(totalSeats)}${ple?.canviaMida ? " al ple d'ara" : ""} · ` : ""}${teMajoria ? "majoria absoluta" : "en minoria"}`,
         classe: "les-te",
@@ -6633,8 +6694,7 @@ export function renderJoc(
     ? `<a class="boto-joc" href="${BASE}preguntes/${escape(m.slug)}/prova/">Respon les ${number(p.quantes)} preguntes</a>`
     : p
       ? `<a class="boto-joc" href="${BASE}preguntes/${escape(m.slug)}/">Llegeix les ${number(p.quantes)} preguntes</a>`
-      : `<span class="crida-text">Estem preparant una brúixola electoral per a ${escape(m.name)}: 25 preguntes
-         sobre el teu poble i què n'ha dit cada candidatura, amb l'evidència al costat.</span>`;
+      : `<span class="crida-text">Estem preparant una brúixola electoral per a ${escape(m.name)}.</span>`;
 
   return `<section class="joc-banda" id="joc" aria-labelledby="joc-titol">
   <div class="mascota" aria-hidden="true">${papereta(96, "pregunta")}</div>
@@ -6795,13 +6855,13 @@ type Seccio = {
 // ------------------------------------------------------------ el cap SEO
 
 /**
- * «Sabadell: qui mana, comptes i vots». Si no hi cap amb la marca —«Cruïlles,
+ * «Sabadell: alcaldia, ple i eleccions». Si no hi cap amb la marca —«Cruïlles,
  * Monells i Sant Sadurní de l'Heura» ja en gasta 42—, el nom amb la comarca,
  * que és el que distingeix dos pobles que es diuen igual; i si ni això, el nom.
  */
 export function titolMunicipi(m: Pick<RadiografiaData["municipality"], "name" | "comarca">): string {
   return titolQueCap([
-    `${m.name}: qui mana, comptes i vots`,
+    `${m.name}: alcaldia, ple i eleccions`,
     m.comarca ? `${m.name}, ${m.comarca}` : m.name,
     m.name,
   ]);
@@ -6823,27 +6883,20 @@ export function descripcioMunicipi(
 ): string {
   const m = data.municipality;
   const g = data.government;
-  const sigles = g?.mayorSigles ?? g?.winnerSigles ?? null;
-  // La majoria és la de qui governa, no la de qui va guanyar: quan hi ha
-  // pacte són dues llistes diferents. Sense els escons de l'alcaldia, la de
-  // la llista més votada només val si és ella qui governa.
-  const majoria =
-    g && g.mayorSeats !== null
-      ? g.mayorSeats >= g.majority
-      : g && g.winnerGoverns !== false
-        ? g.winnerHasMajority
-        : null;
+  const sigles = g?.mayorSigles ?? (g?.winnerGoverns ? g.winnerSigles : null);
+  const majoria = g && g.mayorSeats !== null ? g.mayorSeats >= g.majority : g?.winnerGoverns ? g.winnerHasMajority : null;
   const regidories = g && g.mayorSeats !== null && g.totalSeats > 0 ? ` (${g.mayorSeats} de ${g.totalSeats} regidories)` : "";
-  const quiMana = alcaldia.nom
+  const municipi = de(m.name);
+  const nom = alcaldia.nom ? nomLlegible(alcaldia.nom) : null;
+  const titular = nom
     ? alcaldia.carrec && esAlcaldia(alcaldia.carrec)
-      ? `, ${carrecCurt(alcaldia.carrec)} ${nomLlegible(alcaldia.nom)}`
-      : `, alcaldia: ${nomLlegible(alcaldia.nom)}`
-    : "";
+      ? `${nom}, ${carrecCurt(alcaldia.carrec).toLowerCase()} ${municipi}.`
+      : `${nom} té l'alcaldia ${municipi}.`
+    : `Consulta els comptes ${municipi}, el ple i els resultats electorals des del 1979.`;
   const govern = sigles
-    ? `Governa ${sigles}${majoria === null ? "" : majoria ? " amb majoria absoluta" : " sense majoria absoluta"}${regidories}${
-        g?.winnerGoverns === false && g.winnerSigles ? `, tot i que la més votada va ser ${g.winnerSigles}` : ""
-      }${quiMana}.`
-    : `Qui mana a ${m.name}, com estan els comptes i com s'ha mogut el vot des del 1979.`;
+    ? `Governa ${sigles}${majoria === null ? "" : majoria ? " amb majoria absoluta" : " sense majoria absoluta"}${regidories}.`
+    : null;
+  const guanyadora = g?.winnerGoverns === false && g.winnerSigles ? `La llista més votada va ser ${g.winnerSigles}.` : null;
 
   const habitants = m.population ? `${number(m.population)} habitants.` : null;
 
@@ -6856,9 +6909,9 @@ export function descripcioMunicipi(
     deute !== null ? `Deute ${number(Math.round(deute))} € per habitant` : null,
     ibi !== null ? `IBI mitjà ${number(Math.round(ibi))} €` : null,
   ].filter((t) => t !== null);
-  const comptes = diners.length > 0 ? `${diners.join(", ")}.` : null;
+  const comptes = diners.length > 0 ? [`${diners.join(", ")}.`, `${diners[0]}.`] : null;
 
-  return frasesQueCaben([govern, habitants, comptes, "Fonts oficials."]);
+  return frasesQueCaben([titular, govern, guanyadora, habitants, comptes ?? "Fonts oficials."]);
 }
 
 /**
@@ -7049,19 +7102,18 @@ export function renderRadiografia(
   // diners, el vot, la gent, i al final què en sabem i el 23-M.
 
   const ple = current
-    ? `${renderHemicycle(current.candidatures, totalSeats, majority, seientsDelPle(data, candidaturaDelGrup, alcaldia))}
+    ? `<div class="fx-ple">${renderHemicycle(current.candidatures, totalSeats, majority, seientsDelPle(data, candidaturaDelGrup, alcaldia))}
   ${
     // Els slugs els mana `assignaSlugs()`, que és qui escriu els directoris:
     // amb `slugify()` cru, dues candidatures del mateix ple que en donessin un
     // d'igual enllaçarien totes dues a la primera i la segona pàgina no
     // l'enllaçaria ningú.
     renderLegend(current.candidatures, slugDeCandidatura(current.candidatures))
-  }`
+  }</div>`
     : "";
   const pleLletra = current
-    ? `<details class="nota"><summary>La lletra petita</summary>Calen <b>${majority}</b> regidories de ${totalSeats} per aprovar-hi res tot sol.
-  L'índex de fragmentació que hi havia aquí (partits efectius) s'ha tret: l'hemicicle ja ho ensenya
-  i es pot comptar amb els dits, i el número obligava a explicar-lo cada vegada.</details>`
+    ? `<details class="nota"><summary>La lletra petita</summary>Els cercles representen les regidories de cada candidatura a les eleccions del 2023.
+  Les barres comparen els vots de cada llista amb els de la més votada.</details>`
     : "";
 
   const regidors =
@@ -7226,9 +7278,10 @@ export function renderRadiografia(
       ? `<p class="entrada-bloc">${
           data.history.alternances === 0
             ? "<b>La mateixa força ha guanyat totes les eleccions</b> des del " + (data.history.firstYear ?? 1979) + "."
-            : "L'ajuntament ha canviat de mans <b>" + data.history.alternances + (data.history.alternances === 1 ? " vegada" : " vegades") + "</b> en " + data.history.elections + " eleccions."
+            : "La força més votada ha canviat <b>" + data.history.alternances + (data.history.alternances === 1 ? " vegada" : " vegades") + "</b> en " + data.history.elections + " eleccions."
         }</p>
   ${renderFamilyHistory(data.history)}
+  <p><a href="/?municipi=${encodeURIComponent(m.slug)}#historia">Ves als resultats de ${escape(m.name)} any a any</a></p>
   <details class="nota"><summary>La lletra petita</summary>Cada columna és el ple sortit d'una elecció, i cada tros, una força.
   Comparem per força i no per sigles perquè les coalicions locals es rebategen sovint:
   el mateix partit hi surt com a PSC-PSOE, PSC-PM i PSC-CP segons l'any.
@@ -7270,13 +7323,13 @@ export function renderRadiografia(
   // què en sabem: és la regla que fa que cap «no consta» de la fitxa sigui un zero.
   const dades = `${vinyetaPapereta(
     "noConsta",
-    "Un buit és un buit: quan una font no publica una dada, aquí hi diu «no consta», i mai no hi posem un zero.",
+    "«No consta» vol dir que la font no publica la dada. El zero es reserva per als valors confirmats.",
   )}
   <p>${coverageText}</p>
   ${notable.length > 0
     ? `<p class="avis-dades"><b>Hi ha ${notable.length === 1 ? "una cosa" : `${notable.length} coses`} que no ens quadra${notable.length === 1 ? "" : "n"} d'aquest municipi:</b>
        ${notable.map((i) => escape(ISSUE_TEXT[i.kind]!)).join("; ")}.
-       Ho tenim obert i no ho amaguem: si alguna xifra d'aquesta pàgina en depèn, agafa-la amb pinces.</p>`
+       Les dades afectades estan pendents de verificació.</p>`
     : ""}
   ${
     transparencia !== ""
@@ -7372,7 +7425,7 @@ export function renderRadiografia(
   // —quan són les properes eleccions— necessiten una data ISO; sense, el bloc
   // no surt, que és millor que una data inventada.
   const consultatIso = /^\d{4}-\d{2}-\d{2}/.test(data.generatedAt) ? data.generatedAt.slice(0, 10) : null;
-  const siglesGovern = government?.mayorSigles ?? government?.winnerSigles ?? null;
+  const siglesGovern = government?.mayorSigles ?? (government?.winnerGoverns ? government.winnerSigles : null);
   const vot2023 = data.participation.find((p) => p.electionId === "M20231") ?? null;
   const rapides =
     consultatIso === null
@@ -7397,7 +7450,7 @@ export function renderRadiografia(
                     majoriaAbsoluta:
                       government.mayorSeats !== null
                         ? government.mayorSeats >= government.majority
-                        : government.winnerGoverns !== false
+                        : government.winnerGoverns
                           ? government.winnerHasMajority
                           : null,
                     mesVotada: government.winnerSigles,
@@ -7431,17 +7484,16 @@ export function renderRadiografia(
   const seccions: Seccio[] = (
     [
       // ---- Qui mana: el ple, qui hi ha per sobre, com ha anat el mandat i el vot.
-      { id: "ple", capitol: "qui-mana", titol: "El ple, i com s'hi va arribar", curt: "El ple", icona: "el ple", html: quiMana },
+      { id: "ple", capitol: "qui-mana", titol: "Com es reparteix el ple", curt: "El ple", icona: "el ple", html: quiMana },
       // Just després de qui mana a l'ajuntament, qui mana un pis més amunt.
       { id: "per-sobre", capitol: "qui-mana", titol: "Per sobre de l'ajuntament", curt: "Diputació i consell", html: perSobre },
       {
         id: "mandat",
         capitol: "qui-mana",
-        titol: "Com han anat aquests quatre anys",
+        titol: "Què ha canviat durant el mandat",
         curt: "El mandat",
         html: mandat
-          ? `<p class="entrada-bloc">El que ha canviat des del començament del mandat, i el mateix canvi
-  als municipis de la seva mida.</p>
+          ? `<p class="entrada-bloc">Evolució del municipi i dels altres de mida similar.</p>
   ${mandat}`
           : "",
       },
@@ -7484,11 +7536,11 @@ export function renderRadiografia(
       // capítol (l'alcaldia, qui governa, el ple, les eleccions, el vot).
       { id: "preguntes-rapides", capitol: "qui-mana", titol: "Preguntes ràpides", classe: "geo-preguntes", html: rapides.cos },
       // ---- Els diners: els comptes del mandat, el pressupost, el que paga la gent i el que costa el govern.
-      { id: "comptes", capitol: "diners", titol: "Què ha fet aquest govern amb els comptes", curt: "Els comptes", html: comptes },
+      { id: "comptes", capitol: "diners", titol: "Els comptes de l'ajuntament", curt: "Els comptes", html: comptes },
       {
         id: "diners",
         capitol: "diners",
-        titol: ambDiners ? "Els diners: quants són, d'on surten i on van" : "D'on surten i on van els diners",
+        titol: "Ingressos i despeses",
         curt: "Quant gasta",
         icona: ambDiners ? "fiscalitat" : undefined,
         html: diners,
@@ -7512,39 +7564,36 @@ export function renderRadiografia(
         titol: "Què paga la gent",
         icona: "fiscalitat",
         html: quePaga
-          ? `<p class="entrada-bloc">El que costa l'aigua, el que surt al rebut de l'IBI i els tipus que vota el ple,
-  amb els avisos que fan que aquestes xifres es puguin comparar sense mentir.</p>
+          ? `<p class="entrada-bloc">Preu de l'aigua, rebut de l'IBI i tipus impositius que aprova el ple.</p>
   ${quePaga}`
           : "",
       },
       {
         id: "sous",
         capitol: "diners",
-        titol: "Què costa el govern, i què se'n pot saber",
+        titol: "Retribucions del govern municipal",
         curt: "Què costa el govern",
         icona: "fiscalitat",
         html: sous
-          ? `<p class="entrada-bloc">El que l'ajuntament dedica a retribuir els membres del seu govern, què en publica
-  de cada regidoria i qui, a més, té un càrrec en un altre ens. Cap xifra de sou individual: la que publiquen
-  els ajuntaments és només la part que paguen ells, i publicar-la exculparia.</p>
+          ? `<p class="entrada-bloc">Les xifres de l'ajuntament només inclouen el que paga el municipi.
+  Les retribucions d'altres administracions es mostren per separat quan són públiques.</p>
   ${sous}`
           : "",
       },
       {
         id: "contractacio",
         capitol: "diners",
-        titol: "Què contracta, i amb quanta competència",
+        titol: "Contractes i competència",
         curt: "Què contracta",
         html: contractacio
-          ? `<p class="entrada-bloc">Quant ha adjudicat aquest ajuntament i quantes de les seves licitacions van
-  rebre una sola oferta, comparat amb els municipis de la seva mida.</p>
+          ? `<p class="entrada-bloc">Import adjudicat i licitacions amb una sola oferta, en comparació amb municipis de mida similar.</p>
   ${contractacio}`
           : "",
       },
       {
         id: "escombraries",
         capitol: "diners",
-        titol: "Les escombraries: el que costen i el que se'n recull",
+        titol: "Cost i recollida dels residus",
         curt: "Les escombraries",
         icona: "residus",
         html: escombraries,
@@ -7621,7 +7670,7 @@ export function renderRadiografia(
   // «On cau entre els seus» va el primer i fora de tot capítol: és part del
   // resum que hi ha abans de l'índex, com l'ullada i «En 30 segons».
   const index = [
-    ...(comparat === "" ? [] : ['<a href="#comparat">On cau entre els seus</a>']),
+    ...(comparat === veins ? [] : ['<a href="#comparat">Municipis de mida similar</a>']),
     ...capitols.flatMap(({ capitol, blocs }) => {
       const enllacos = blocs.filter((seccio) => seccio.alIndex !== false).map(enllacIndex);
       return enllacos.length === 0 ? [] : [grupIndex(capitol, enllacos)];
@@ -7690,6 +7739,8 @@ ${capSeo({
   ],
 })}
 ${tipografia(BASE)}
+<link rel="stylesheet" href="/assets/temes.css?v=1">
+<script src="/assets/temes.js?v=1" defer></script>
 <style>${RADIOGRAFIA_CSS}${senseComentaris(MASCOTA_CSS)}${FOTOS_WIKIMEDIA_CSS}${WIKIDATA_FITXA_CSS}${CENS_FITXA_CSS}${ALTRES_ELECCIONS_CSS}${data.votSeccions ? senseComentaris(VOT_SECCIONS_CSS) : ""}${data.marges ? MARGES_CSS : ""}${data.socioeconomia ? senseComentaris(SOCIOECONOMIA_CSS) : ""}${data.gaip ? senseComentaris(GAIP_FITXA_CSS) : ""}${LLISTES_OBERTES_CSS}${perSobre ? PER_SOBRE_CSS : ""}${senseComentaris(CRIMINALITAT_CSS)}${senseComentaris(TIRA_POBLE_CSS)}${senseComentaris(PAPERETA_POSTURES_CSS)}${veins ? senseComentaris(VEINS_CSS) : ""}${senseComentaris(URBANISME_FITXA_CSS)}${senseComentaris(COOPERACIO_CSS)}${serveisSocials ? senseComentaris(SERVEIS_ENS_CSS) : ""}${rapides.cos ? senseComentaris(GEO_CSS) : ""}${FITXA_CSS}</style>
 </head>
 <body>
@@ -7773,7 +7824,7 @@ ${cercador(BASE)}
      */
     data.mayors && data.mayors.history.length > 0
       ? `<div class="fx-tira">
-    <p class="fx-tira-etq"><a href="#alcaldies">Qui ha tingut l'alcaldia</a>, mandat a mandat</p>
+    <p class="fx-tira-etq"><a href="#alcaldies">Qui ha tingut l'alcaldia</a> des del 1979</p>
     ${tiraDelPoble(tiraDesDeHistorial(data.mayors, m.name), { mida: "gran" })}
   </div>`
       : ""
@@ -7786,15 +7837,15 @@ ${cercador(BASE)}
     mapa.length > 0
       ? `<figure class="on-es">
       ${renderMapa(mapa, { amplada: 300, destacat: m.slug, descripcio: `Mapa de Catalunya amb ${m.name} destacat` })}
-      <figcaption>${escape(m.name)}, entre els 947 municipis de Catalunya</figcaption>
+      <figcaption><a href="${BASE}mapa/">Explora el mapa de Catalunya</a></figcaption>
     </figure>`
       : ""
   }
 </section>
 
+<div class="fx-accions">
 ${
-  // El resum en frases va just sota la portada i abans de cap xifra: és el
-  // que respon «què he de saber d'aquest poble» a qui no baixarà més avall.
+  // Resum alternatiu en text i comparador amb el municipi ja triat.
   renderEn30Segons(data, {
     alcaldia,
     medianes,
@@ -7802,6 +7853,9 @@ ${
     siglesDelGrup: (grup) => candidaturaDelGrup(grup)?.sigles ?? null,
   })
 }
+
+  <a class="fx-compara" href="${BASE}comparador/?m=${escape(m.slug)}">Compara amb un altre municipi</a>
+</div>
 
 ${renderUllada(data, medianes, colorPerGrup)}
 

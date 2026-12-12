@@ -40,33 +40,52 @@ export const CERCADOR_CSS = `
 @media (prefers-reduced-motion:reduce){.obre-cerca{transition:none}}
 @media (max-width:520px){ .obre-cerca span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)} .obre-cerca{padding:0 11px} }
 
-.cercador{width:min(560px,calc(100vw - 32px));padding:0;border:2.5px solid var(--ink);
-  border-radius:var(--r-m);box-shadow:6px 6px 0 var(--ink);background:var(--paper-2);color:var(--ink);
-  margin-top:12vh}
-.cercador::backdrop{background:rgba(30,27,46,.45)}
-.cerca-cap{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--paper);
-  border-bottom:2.5px solid var(--ink);color:var(--ink)}
-.cerca-cap input{flex:1 1 auto;min-width:0;border:0;background:none;font-family:var(--text);
-  font-size:1rem;font-weight:700;color:var(--ink);outline:none}
-.cerca-cap input::placeholder{color:var(--ink-suau);font-weight:600}
-/* «Esc» i la mena de cada fila, tal com estan escrits: en majúscules
-   espaiades eren rètols de plantilla, i «CANDIDATURA» ni hi cabia. */
-.cerca-tanca{font-family:var(--text);font-size:.74rem;font-weight:700;letter-spacing:0;
-  color:var(--ink-suau);background:none;border:2px solid var(--vora);
-  border-radius:6px;padding:3px 7px;cursor:pointer}
-.cerca-resultats{max-height:min(420px,54vh);overflow-y:auto}
-.cerca-buit{font-size:.9rem;color:var(--ink-suau);margin:0;padding:20px 18px;line-height:1.45}
-.cerca-fila{display:flex;align-items:center;gap:12px;padding:11px 16px;text-decoration:none;
-  color:inherit;border-top:1px solid var(--vora)}
+html:has(.cercador[open]){overflow:hidden}
+.cercador{width:min(620px,calc(100vw - 32px));max-width:none;padding:0;
+  border:2px solid var(--ink);border-radius:var(--r-m);background:var(--paper-2);color:var(--ink);
+  margin:clamp(12px,10vh,100px) auto auto;max-height:85vh;max-height:85dvh;overscroll-behavior:contain}
+.cercador[open]{display:flex;flex-direction:column}
+.cercador::backdrop{background:rgba(30,27,46,.58)}
+.cerca-cap{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 22px;
+  background:var(--paper);border-bottom:2px solid var(--ink);color:var(--ink)}
+.cerca-cap svg{flex:none}
+.cerca-cap input{flex:1;min-width:0;padding:0;border:0;background:none;font-family:var(--display);
+  font-size:1.28rem;font-weight:650;line-height:1.25;color:var(--ink);outline:none;min-height:44px}
+.cerca-cap input::placeholder{color:var(--ink-suau);font-weight:500;opacity:1}
+.cerca-cap:focus-within{border-color:var(--coral-text)}
+.cerca-tanca{min-width:44px;min-height:44px;flex:none;padding:0 10px;font:700 .88rem var(--text);
+  color:var(--ink);background:none;border:0;border-radius:var(--r-s);cursor:pointer}
+.cerca-tanca:hover{background:var(--presec);color:#1E1B2E}
+.cerca-resultats{max-height:min(480px,54vh);max-height:min(480px,54dvh);overflow-y:auto;overscroll-behavior:contain}
+.cerca-fila{display:flex;align-items:center;gap:16px;padding:13px 22px;text-decoration:none;
+  color:var(--ink);border-top:1px solid var(--vora);line-height:1.3}
 .cerca-fila:first-child{border-top:0}
-.cerca-fila.tria{background:var(--presec);color:#1E1B2E}
-.cerca-fila .mena{flex:none;font-size:.74rem;font-weight:700;letter-spacing:0;
-  color:var(--ink-suau);width:6.4em}
-.cerca-fila.tria .mena{color:rgba(30,27,46,.66)}
-.cerca-fila .qui{display:flex;flex-direction:column;gap:1px;min-width:0}
-.cerca-fila .qui b{font-family:var(--display);font-weight:900;font-size:1rem;letter-spacing:-.01em}
-.cerca-fila .qui span{font-size:.76rem;color:var(--ink-suau);font-weight:700}
-.cerca-fila.tria .qui span{color:rgba(30,27,46,.7)}
+.cerca-fila .mena{order:1;flex:none;font-size:.81rem;font-weight:700;color:var(--ink-suau);margin-left:auto}
+.cerca-fila .qui{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}
+.cerca-fila .qui b{font-family:var(--display);font-weight:750;font-size:1.15rem;letter-spacing:-.01em}
+.cerca-fila .qui span{font-size:.875rem;color:var(--ink-suau);font-weight:650}
+.cerca-fila.tria{background:var(--presec);color:#1E1B2E;box-shadow:inset 4px 0 #C24429}
+.cerca-fila.tria .mena,.cerca-fila.tria .qui span{color:#524D63}
+.cerca-fila:hover{color:var(--ink);background:var(--paper)}
+.cerca-fila.tria:hover{color:#1E1B2E;background:var(--presec)}
+.cerca-fila:hover b{text-decoration:underline;text-underline-offset:3px}
+.cerca-peu{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px;min-height:44px;
+  padding:6px 22px;color:var(--ink-suau);font:700 .88rem/1.35 var(--text)}
+.cerca-resultats:not([hidden]) + .cerca-peu{border-top:1px solid var(--vora);background:var(--paper)}
+.cerca-accio{color:var(--ink);border:0;background:none;cursor:pointer;font:inherit;
+  min-height:44px;padding:0;text-decoration:underline;text-decoration-thickness:2px;
+  text-decoration-color:var(--coral-text);text-underline-offset:4px}
+.cerca-accio:hover{color:var(--coral-text)}
+@media (max-width:560px),(max-height:540px){
+  .cercador{margin-top:12px;width:min(620px,calc(100vw - 20px));max-height:calc(100dvh - 24px);border-radius:var(--r-s)}
+  .cerca-cap{gap:9px;padding:5px 4px 5px 14px}
+  .cerca-cap input{font-size:1.05rem}
+  .cerca-fila{gap:10px;padding:11px 14px}
+  .cerca-fila .qui b{font-size:1.05rem}
+  .cerca-fila .mena{font-size:.76rem}
+  .cerca-peu{padding:9px 14px;font-size:.83rem}
+}
+@media (forced-colors:active){.cerca-fila.tria{outline:2px solid Highlight;outline-offset:-3px}}
 `;
 
 /**
@@ -122,7 +141,8 @@ const FULL = `
 }
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--text);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
-h1,h2{font-family:var(--display);font-weight:900;letter-spacing:-.025em;line-height:1.03;margin:0}
+h1,h2{font-family:var(--display);font-weight:900;letter-spacing:-.025em;line-height:1.06;margin:0;
+  text-wrap:balance;overflow-wrap:anywhere}
 h1{font-size:clamp(2.6rem,9vw,4.6rem)}
 h2{font-size:clamp(1.5rem,4vw,2.1rem);margin-bottom:var(--e2)}
 p{margin:0 0 var(--e2)}
@@ -152,29 +172,26 @@ a{color:inherit;text-underline-offset:3px}
 
    A l'escriptori el menú no es plega darrere de cap botó: hi cap sencer, i un
    botó que amaga vuit coses que hi caben és més feina que les vuit coses. Entre
-   720 i 900 px baixa sencer a una segona fila, que encara és una sola fila. Al
+   720 i 1180 px baixa sencer a una segona fila. Al
    mòbil, en canvi, eren dues files més i la capçalera feia 180 px: allà el menú
    es plega darrere d'un botó «Menú» (vegeu més avall i capcalera.ts). */
 .capcalera{display:flex;align-items:center;gap:var(--e2);flex-wrap:wrap;
-  max-width:var(--ample);margin:0 auto;padding:var(--e3)}
+  max-width:var(--ample);margin:0 auto;padding:var(--e2) var(--e3);border-bottom:1px solid var(--vora)}
 .capcalera .menu{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-left:auto}
 .capcalera .menu a,.capcalera .menu .ara{font-family:var(--text);font-weight:800;font-size:.82rem;
   text-decoration:none;display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}
 .capcalera .menu a:hover{text-decoration:underline;text-decoration-thickness:2.5px;text-underline-offset:5px}
 /* On ets, subratllat amb el coral de la casa. És l'única marca de color de la
    fila: si tot hi cridés, no s'hi sabria on ets. */
-.capcalera .ara{color:var(--coral-text);text-decoration:underline;
+.capcalera .menu .ara{color:var(--coral-text);text-decoration:underline;
   text-decoration-thickness:2.5px;text-underline-offset:5px}
-/* Amb set entrades el menú ja no cap al costat del logotip a partir de 900px:
-   s'hi quedava a mitges i l'etiqueta queia sola a una segona fila. Aquí el menú
-   baixa sencer a la seva pròpia fila —com fa la landing— i la fila de dalt es
-   queda amb el logotip, el rastre, la casella i l'etiqueta a la dreta. El gap
-   vertical del menú embolcallat és de 4px: dues files d'enllaços de 44px amb
-   els 14 d'espai normal serien una capçalera de tres dits. */
-@media (max-width:900px){
-  .capcalera{gap:12px}
-  .capcalera .menu{order:1;flex:1 1 100%;margin-left:0;gap:4px 14px}
-  .capcalera .etiqueta{margin-left:auto}
+/* Fins als 1180px la columna fa 900px com a màxim. Amb els nou enllaços,
+   la cerca i l'etiqueta saltaven de línia i quedaven soles a l'esquerra. */
+@media (max-width:1179px){
+  .capcalera{gap:4px 12px}
+  .capcalera .menu{order:1;flex:1 1 100%;margin-left:0;gap:4px 11px;justify-content:space-between}
+  .capcalera .ranura-cerca{margin-left:auto}
+  .capcalera .obre-cerca{margin-right:0}
 }
 /* Sota de 720px la fila ja va justa i l'etiqueta d'esborrany és el primer que
    sobra: no diu on ets ni t'hi porta. El logotip i la casella no es mouen mai
@@ -212,6 +229,7 @@ a{color:inherit;text-underline-offset:3px}
 @media (max-width:720px){
   .capcalera.amb-plec{position:relative;flex-wrap:nowrap;gap:10px}
   .capcalera.amb-plec .logo{margin-right:auto}
+  .capcalera.amb-plec .ranura-cerca{margin-left:0}
   .capcalera.amb-plec .obre-cerca{margin:0;min-height:44px}
   .capcalera .obre-menu{display:inline-flex;align-items:center;gap:9px;flex:none;min-height:44px;
     padding:0 15px 0 16px;font-family:var(--text);font-weight:800;font-size:.86rem;color:var(--ink);
@@ -231,7 +249,7 @@ a{color:inherit;text-underline-offset:3px}
 }
 /* Els objectius de toc que van sols (no els enllaços dins d'una frase) han de
    fer 44px d'alt: la mida on un dit hi encerta sense ampliar la pàgina. */
-.logo{font-family:var(--display);font-weight:900;letter-spacing:-.05em;font-size:1.3rem;text-decoration:none;
+.logo{font-family:var(--display);font-weight:900;letter-spacing:-.05em;font-size:1.65rem;text-decoration:none;
   display:inline-flex;align-items:center;min-height:44px}
 
 ${CERCADOR_CSS}
@@ -248,6 +266,7 @@ main{max-width:var(--ample);margin:0 auto;padding:0 var(--e3) var(--e5)}
 .micro a:hover{color:var(--coral-text)}
 .entrada{font-size:1.15rem;color:var(--ink-suau);margin:var(--e2) 0 0}
 .entrada-bloc{color:var(--ink-suau)}
+.bloc > p,.entrada-bloc,.nota,.compta,figcaption,.peu-nota{max-width:70ch;text-wrap:pretty}
 .bloc{padding:var(--e4) 0;border-top:2.5px solid var(--ink)}
 /* Tot el que té id és una àncora, i no només els blocs: els subtítols de dins
    d'un bloc fusionat —«#alcaldies», «#balanc»— també hi porten, i sense el
@@ -393,25 +412,19 @@ img.cara-alcaldia{background:
 @container (min-width:470px) and (max-width:819px){
   .ullada:not(.cinc) li:last-child:nth-child(odd){grid-column:1 / -1}
 }
-/* La fitxa municipal en porta cinc —gasta, deu, paga, vota, mana— i van en
-   una fila a partir de 900 px de contenidor. Entre 600 i 899 fan tres i dues
-   sobre sis columnes de fons, de manera que les dues de baix omplen la fila en
-   comptes de deixar-hi una cel·la buida; entre 470 i 599 fan dues, dues i una
-   d'ample. Va amb classe pròpia perquè «.ullada» la comparteixen la comarca i
-   l'AMB, que en tenen sis. */
-@container (min-width:900px){ .ullada.cinc ul{grid-template-columns:repeat(5,minmax(0,1fr))} }
-@container (min-width:600px) and (max-width:899px){
-  .ullada.cinc ul{grid-template-columns:repeat(6,minmax(0,1fr))}
-  .ullada.cinc li{grid-column:span 2}
-  .ullada.cinc li:nth-child(n+4){grid-column:span 3}
+/* La fitxa en porta de tres a cinc. Hi caben totes en una fila a
+   l'escriptori i dues per fila al mòbil. L'última aprofita l'amplada. */
+.ullada.cinc ul{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--e2)}
+@container (min-width:800px){
+  .ullada.cinc ul{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
 }
-@container (min-width:470px) and (max-width:599px){ .ullada.cinc li:last-child{grid-column:1 / -1} }
+@container (max-width:799px){.ullada.cinc li:last-child:nth-child(odd){grid-column:1 / -1}}
+@container (max-width:265px){.ullada.cinc ul{grid-template-columns:minmax(0,1fr)}}
 /* La pastilla de sigles com a xifra, i el «des de» petit al costat: la
    pastilla no ha de fer la mida del número, que la faria un botó. */
 .ullada .xifra .sigla{font-size:.55em;display:inline-block;width:auto;height:auto;
   min-height:0;line-height:1.4;padding:1px 12px;vertical-align:.22em}
 /* El «des del 2019 · 2 legislatures» va sota el xip, petit i sense estirar-lo. */
-.ullada .xifra .des-de{display:block;font-size:.45em;font-weight:700;color:var(--ink-suau);margin-top:4px}
 .ullada .xifra .des-de{display:block;font-family:var(--text);font-size:.74rem;font-weight:800;
   letter-spacing:0;color:var(--ink-suau);margin-top:4px;line-height:1.3}
 /* La icona del tema al davant de cada xifra: és el que fa que el resum es
@@ -486,6 +499,19 @@ img.cara-alcaldia{background:
 .ullada a.entre-947{display:block;flex:0 0 auto;min-height:0;margin-top:-10px;padding:0 0 var(--e2) 37px;
   text-align:left;font-size:.76rem;font-weight:800;letter-spacing:0;color:var(--coral-text);
   text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+/* El resum municipal té etiquetes curtes i la unitat sempre a la vista. */
+.ullada.cinc a:not(.entre-947){grid-template-columns:22px minmax(0,1fr);column-gap:7px;min-height:0;
+  grid-template-rows:auto auto 5px auto;align-content:start}
+.ullada.cinc .dibuix{grid-row:1;align-self:center;margin:0}
+.ullada.cinc .dibuix .icona{width:22px;height:22px}
+.ullada.cinc .etq,.ullada.cinc .peu{display:block;overflow:visible;overflow-wrap:anywhere}
+.ullada.cinc .etq{font-size:.86rem;min-height:0;align-self:center;color:var(--ink)}
+.ullada.cinc .xifra,.ullada.cinc .on,.ullada.cinc .peu{grid-column:1 / -1}
+.ullada.cinc .xifra{margin:7px 0;font-size:clamp(1.55rem,4vw,2rem)}
+.ullada.cinc .xifra .sigla{white-space:normal;overflow-wrap:anywhere}
+.ullada.cinc .peu{font-size:.82rem}
+.ullada.cinc a.entre-947{padding-left:0;font-size:.82rem;min-height:36px}
+@container (max-width:410px) or (min-width:800px){.ullada.cinc .etq{min-height:2.5em;display:flex;align-items:center}}
 .ullada a.entre-947:hover,.ullada a.entre-947:focus-visible{text-decoration-thickness:2.5px}
 /* A les tires («.tires .peu») l'enllaç va dins del peu, en línia, i només
    canvia de color: allà el peu no és cap enllaç i no cal treure'l de res. */
@@ -545,8 +571,8 @@ img.cara-alcaldia{background:
    pleguen mai: van amb «.oberta» i es llegeixen sempre. */
 .nota{font-size:.92rem;color:var(--ink-suau);margin-top:var(--e2)}
 details.nota{margin-top:var(--e2)}
-details.nota > summary{font-size:.8rem;font-weight:700;color:var(--ink-suau);cursor:pointer;
-  list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:26px;
+details.nota > summary{font-size:.88rem;font-weight:800;color:var(--ink);cursor:pointer;
+  list-style:none;display:inline-flex;align-items:center;gap:8px;min-height:36px;
   text-decoration:underline;text-decoration-color:var(--vora);text-underline-offset:3px}
 details.nota > summary::-webkit-details-marker{display:none}
 details.nota > summary::before{content:"+";font-weight:900;font-size:.9rem;line-height:1}
@@ -592,7 +618,7 @@ details.nota > .serie{font-size:1rem}
 /* --- hemicicle --- */
 .hemicicle{margin:0 0 var(--e3)}
 .hemicicle svg{width:100%;height:auto;display:block}
-.hemicicle figcaption{font-size:.86rem;color:var(--ink-suau);text-align:center;margin-top:var(--e1)}
+.hemicicle figcaption{font-size:.9rem;color:var(--ink-suau);text-align:center;margin:var(--e1) auto 0}
 /* Tres posicions fixes per força: marca i sigles, regidories, vots. Amb
    «flex-wrap» cada fila partia per un lloc diferent i no es podien comparar.
    El selector és la constant LLEGENDA (vegeu-la a dalt): només la llegenda de
@@ -776,8 +802,7 @@ details.grup.al-govern{background:rgba(191,232,210,.16);border-radius:0 var(--r-
    només hi ha el color, que és la menta del govern, i el lloc. */
 .marca-govern{background:var(--menta);color:#1E1B2E}
 .grup li.govern .marca-govern{margin-left:auto;flex:none}
-.resum-govern{background:var(--paper-2);border:2.5px solid var(--ink);border-radius:var(--r-m);
-  box-shadow:var(--ombra);padding:var(--e2);margin:0 0 var(--e3);font-size:1rem}
+.resum-govern{border-left:5px solid var(--menta);padding-left:var(--e2);margin:0 0 var(--e3);font-size:1rem}
 .grup .qui a{text-decoration:none;border-bottom:1.5px solid var(--vora)}
 .grup li:first-child{border-top:0}
 .grup li.alcaldia .qui{font-weight:900}
@@ -1085,8 +1110,8 @@ details.grup.al-govern{background:rgba(191,232,210,.16);border-radius:0 var(--r-
    són les mateixes que a la resta de la fitxa, però damunt de la lavanda van
    sempre de paper blanc amb tinta fosca, també en fosc: la banda porta la
    tinta escrita a mà i el gris del text s'hi ha de girar amb ella. */
-.joc-banda{background:var(--lavanda);color:#1E1B2E;border:2.5px solid #1E1B2E;border-radius:var(--r-l);
-  box-shadow:6px 6px 0 #1E1B2E;padding:var(--e3);margin-top:var(--e4);
+.joc-banda{background:var(--lavanda);color:#1E1B2E;border-block:2.5px solid #1E1B2E;
+  padding:var(--e3);margin-top:var(--e4);
   display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:var(--e3);align-items:start}
 .joc-banda .mascota{grid-column:1;padding-top:4px}
 .joc-banda .cos-joc{grid-column:2;min-width:0}
@@ -1130,8 +1155,12 @@ details.grup.al-govern{background:rgba(191,232,210,.16);border-radius:0 var(--r-
   .joc-banda .tires .xifra{font-size:1.4rem}
 }
 @media (max-width:560px){
-  .joc-banda{grid-template-columns:64px minmax(0,1fr);column-gap:var(--e2);padding:var(--e2)}
-  .joc-banda .papereta{width:64px;height:75px}
+  .joc-banda{grid-template-columns:54px minmax(0,1fr);column-gap:12px;padding:var(--e2)}
+  .joc-banda .cos-joc{display:contents}
+  .joc-banda .cos-joc > *{grid-column:1 / -1;min-width:0}
+  .joc-banda .cos-joc > h2{grid-column:2;grid-row:1;align-self:center;margin:0}
+  .joc-banda .papereta{width:54px;height:63px}
+  .joc-banda .tires .sigla{white-space:normal;overflow-wrap:anywhere}
 }
 
 /* --- les tires: la xifra petita de tota la fitxa --------------------------
@@ -1303,6 +1332,10 @@ details.grup.al-govern{background:rgba(191,232,210,.16);border-radius:0 var(--r-
 @media (min-width:820px){
   .portada{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,300px);
     column-gap:var(--e5);align-items:start}
+  /* Perfils, comparador i mapa: la segona columna només té sentit quan
+     la portada inclou la silueta que situa el municipi. */
+  .portada:not(:has(> .on-es)){grid-template-columns:minmax(0,1fr)}
+  .portada > .entrada{max-width:70ch;text-wrap:pretty}
   .portada > *{grid-column:1}
   .portada .on-es{grid-column:2;grid-row:1 / span 99;max-width:none;width:100%;margin:6px 0 0}
 }
@@ -1342,15 +1375,20 @@ details.grup.al-govern{background:rgba(191,232,210,.16);border-radius:0 var(--r-
      recorregut de la pàgina: es veu on ets i quant en queda. */
   main > .index a[aria-current]{background:none;color:var(--ink);font-weight:900;
     border-left-color:var(--ink);border-left-width:4px;padding-left:12px}
-  /* Una línia de text de 1.180px no es llegeix: l'amplada de més va als blocs
-     de dades i la prosa es queda on ha d'estar. */
-  .bloc > p,.entrada-bloc,.nota,.compta,figcaption,.peu-nota{max-width:70ch}
 }
 /* El «transition:none» de dalt (el de l'índex en pastilles) arriba abans i pesa
    menys que el rail: sense repetir-lo aquí, qui demana menys moviment el tenia
    igualment a la barra de l'esquerra. */
 @media (min-width:1180px) and (prefers-reduced-motion:reduce){ main > .index a{transition:none} }
-@media (max-width:560px){ .alcaldies thead{display:none} .alcaldies tr{display:grid;grid-template-columns:auto 1fr;gap:0 var(--e2);padding:var(--e1) 0;border-bottom:1px solid var(--vora)} .alcaldies th,.alcaldies td{border:0;padding:1px 0} .alcaldies tbody th{grid-row:span 3} }
+@media (max-width:560px){
+  .alcaldies{table-layout:fixed}
+  .alcaldies thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .alcaldies tbody tr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;
+    padding:var(--e1) 0;border-bottom:1px solid var(--vora)}
+  .alcaldies th,.alcaldies td{min-width:0;border:0;padding:1px 0;overflow-wrap:anywhere}
+  .alcaldies .partit,.alcaldies .marca-canvi{white-space:normal}
+  .alcaldies tbody th{grid-row:span 3}
+}
 
 /* La crida a respondre les preguntes: ha de destacar sobre el text de la pàgina
    sense semblar publicitat, perquè el que hi ha darrere és un esborrany.
@@ -1516,7 +1554,7 @@ h2.amb-icona .icona{width:40px;height:40px;flex:0 0 auto}
 .resultat-vot{font-weight:800;color:var(--ink-suau)}
 .vots-grups{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
 .vot-grup{white-space:normal}
-.font-acta{font-size:.78rem;font-weight:800;color:var(--coral)}
+.font-acta{font-size:.84rem;font-weight:800;color:var(--coral-text)}
 /* Què compta exactament la xifra: no és lletra petita decorativa, és el que
    impedeix confondre nacionalitat amb lloc de naixement. Per això es llegeix. */
 /* Què compta exactament una xifra. A les dues targetes de l'origen es llegeix
@@ -1663,11 +1701,11 @@ a.prova-enllac:hover{color:var(--coral-text)}
 .comparat-files li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px var(--e2);align-items:center;
   min-width:0;padding:12px 0;border-bottom:1px solid var(--vora)}
 .comparat-files .etq{min-width:0;overflow-wrap:anywhere;font-family:var(--display);font-weight:900;
-  font-size:1rem;line-height:1.2}
-.comparat-files .etq a{color:inherit;text-decoration:none}
-.comparat-files .etq a:hover,.comparat-files .etq a:focus-visible{text-decoration:underline;text-decoration-thickness:2px}
-.comparat-files .etq small{display:block;font-family:var(--text);font-weight:700;font-size:.74rem;
-  letter-spacing:0;color:var(--ink-suau);margin-top:2px}
+  font-size:1.05rem;line-height:1.32}
+.comparat-files .etq a{color:inherit;text-decoration:underline;text-decoration-thickness:1.5px;text-decoration-color:var(--vora)}
+.comparat-files .etq a:hover,.comparat-files .etq a:focus-visible{text-decoration-color:var(--coral);text-decoration-thickness:2px}
+.comparat-files .etq small{display:block;font-family:var(--text);font-weight:700;font-size:.8rem;
+  letter-spacing:0;color:var(--ink-suau);margin-top:4px}
 .comparat-files .xifra{min-width:0;overflow-wrap:anywhere;text-align:right;font-family:var(--display);
   font-weight:900;font-size:1.45rem;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .comparat-files .xifra.buit{font-family:var(--text);font-weight:700;font-size:.86rem;color:var(--ink-suau)}

@@ -133,12 +133,11 @@ describe("renderPortada amb la mostra", () => {
   it("posa els blocs en l'ordre decidit, i cada títol és l'enllaç a la seva pàgina", () => {
     const titols = [...main.matchAll(/<h2><a href="([^"]+)">([^<]+)<\/a><\/h2>/g)].map((m) => [m[1], m[2]]);
     expect(titols).toEqual([
-      ["els947.html", "Els municipis més grans"],
-      ["mapa/", "Qui mana"],
-      ["partit/", "Els partits"],
-      ["c/", "Les comarques"],
-      ["preguntes/", "Respon les preguntes"],
-      ["comparador/", "Compara"],
+      ["els947.html", "Alcaldies de les ciutats més poblades"],
+      ["comparador/", "Compara municipis"],
+      ["preguntes/", "Què hauries votat al ple?"],
+      ["partit/", "Els partits als ajuntaments"],
+      ["c/", "Les comarques més poblades"],
     ]);
   });
 
@@ -149,7 +148,7 @@ describe("renderPortada amb la mostra", () => {
    */
   it("porta el botó que obre el cercador, amagat fins que hi ha guió, i l'enllaç als 947 al costat", () => {
     expect(html).toContain('<button type="button" class="obre-cerca" data-obre-cerca hidden>');
-    expect(html).toContain("Escriu el nom del teu poble");
+    expect(html).toContain("Cerca municipis i persones");
     const crida = main.slice(main.indexOf('<p class="cerca-poble">'), main.indexOf("</p>", main.indexOf('<p class="cerca-poble">')));
     // El botó va sol, i l'enllaç ve després: cap dels dos no conté l'altre.
     expect(crida.indexOf("<a href")).toBeGreaterThan(crida.indexOf("</button>"));
@@ -169,7 +168,7 @@ describe("renderPortada amb la mostra", () => {
     expect(llista).toContain('<a href="m/l-hospitalet-de-llobregat/#alcaldies">David Quirós</a>');
     // Terrassa: llista local, la pastilla grisa i sense enllaç enlloc.
     expect(llista).toContain('<b class="sigla" style="--c:#8b8b8b;--t:');
-    expect(main).toContain('<a href="els947.html">i 939 més</a>');
+    expect(main).toContain('<a href="els947.html">Consulta els altres 939 municipis</a>');
   });
 
   /**
@@ -206,12 +205,8 @@ describe("renderPortada amb la mostra", () => {
     expect(llista).toContain('<span class="qui">sense alcaldia identificada</span>');
   });
 
-  /**
-   * La columna dreta de la capçalera quedava buida a partir de 820px. Ara hi
-   * ha l'Observatori en xifres, i és l'única porta dels rànquings des de la
-   * portada amb dades: no tenen bloc propi.
-   */
-  it("posa l'Observatori en xifres al costat del títol, cada xifra enllaçada a la seva pàgina", () => {
+  it("posa la navegació en xifres entre el mapa i les ciutats", () => {
+    expect(main.indexOf('<figure id="mana">')).toBeLessThan(main.indexOf('<nav class="xifres"'));
     const nav = main.slice(main.indexOf('<nav class="xifres"'), main.indexOf("</nav>", main.indexOf('<nav class="xifres"')));
     expect(main.indexOf('<nav class="xifres"')).toBeLessThan(main.indexOf('<section class="bloc" id="grans">'));
     expect([...nav.matchAll(/<li><a class="navega" href="([^"]+)"><b>([^<]+)<\/b> ([^<]+)<\/a>/g)].map((m) => [m[1], m[2], m[3]])).toEqual([
@@ -219,12 +214,12 @@ describe("renderPortada amb la mostra", () => {
       ["c/", "43", "comarques"],
       ["partit/", "15", "partits"],
       ["ranquings/", expect.stringMatching(/^\d+$/), "rànquings"],
-      ["preguntes/", "23", "pobles amb preguntes"],
+      ["preguntes/", "23", "municipis amb preguntes"],
     ]);
     expect(main).toContain('href="ranquings/"');
   });
 
-  it("dibuixa el mapa dels 947 pintat per força, enllaçat al mapa gran i amb la clau al costat", () => {
+  it("dibuixa el mapa dels 947 pintat per força, enllaçat al mapa gran i amb el filtre al costat", () => {
     expect(main).toContain('<a class="minimapa-enllac" href="mapa/"');
     const svg = main.slice(main.indexOf('<svg class="minimapa"'), main.indexOf("</svg>", main.indexOf('<svg class="minimapa"')) + 6);
     expect(svg).toContain('viewBox="0 0 800 800"');
@@ -241,17 +236,13 @@ describe("renderPortada amb la mostra", () => {
   it("cada taca del mapa petit diu la força i quantes alcaldies pinta, amb l'etiqueta comuna i el títol per a qui no té script", () => {
     const svg = main.slice(main.indexOf('<svg class="minimapa"'), main.indexOf("</svg>", main.indexOf('<svg class="minimapa"')) + 6);
     // Cinc del PSC: les sis ciutats de la mostra menys l'Hospitalet, que la geometria no té; el recompte és el de la taca.
-    // Sota, les xifres del bloc dels partits: alcaldies, regidories i gent governada, les de la marca sencera.
-    expect(svg).toMatch(
-      /<path fill="#d00c3c" d="M[^"]+" data-valor="PSC · 5 alcaldies" data-extres="alcaldies¦125‖regidories¦1\.512‖població governada¦12\.500\.000 habitants"><title>PSC · 5 alcaldies · alcaldies: 125 · regidories: 1\.512 · població governada: 12\.500\.000 habitants<\/title><\/path>/,
-    );
-    expect(svg).toContain(
-      'data-valor="ERC · 1 alcaldia" data-extres="alcaldies¦330‖regidories¦2.909‖població governada¦33.000.000 habitants"><title>ERC · 1 alcaldia · alcaldies: 330',
-    );
-    // Les llistes locals i el gris no són cap marca amb pàgina: cap xifra de més.
-    expect(svg).not.toMatch(/class="local" d="M[^"]+" data-valor="[^"]+" data-extres/);
-    expect(svg).toMatch(/<path class="local" d="M[^"]+" data-valor="Llistes locals o sense marca · 2 alcaldies">/);
-    expect(svg).toMatch(/<path class="cap" d="M[^"]+" data-valor="Sense identificar · \d+ municipis">/);
+    expect(svg).toContain('data-forca="psc" data-valor="PSC · 5 alcaldies"><title>PSC · 5 alcaldies</title>');
+    expect(svg).toContain('data-forca="erc" data-valor="ERC · 1 alcaldia"><title>ERC · 1 alcaldia</title>');
+    // L'alcaldia no sempre es pot lligar a una candidatura. El recompte de la
+    // taula no ha de substituir ni duplicar el de la taca al mateix tooltip.
+    expect(svg).not.toContain('data-extres="alcaldies');
+    expect(svg).toContain('data-forca="local" data-valor="Llistes locals o sense marca · 2 alcaldies">');
+    expect(svg).toMatch(/data-forca="cap" data-valor="Sense identificar · \d+ municipis">/);
     // El contorn no és cap força i no diu res.
     expect(svg).toMatch(/<path class="contorn" d="M[^"]+"\/>/);
     // L'enllaç no porta cap rètol nadiu: seria el segon.
@@ -262,12 +253,19 @@ describe("renderPortada amb la mostra", () => {
     expect(html.split('<script id="grafics-etiqueta">')).toHaveLength(2);
     expect(html.indexOf('<script id="grafics-etiqueta">')).toBeLessThan(html.indexOf("</body>"));
     expect(html).toContain(".etiqueta-grafic{position:fixed");
-    // La clau: les forces amb alcaldia, el gris i el ratllat.
-    const clau = main.slice(main.indexOf('<ul class="clau-mini">'), main.indexOf("</ul>", main.indexOf('<ul class="clau-mini">')));
-    expect(clau).toContain('href="./partit/erc/"');
-    expect(clau).not.toContain('href="./partit/vox/"');
-    expect(clau).toContain("<b>97</b> alcaldies de llistes locals o sense marca");
-    expect(clau).toContain("<b>15</b> sense identificar");
+  });
+
+  it("filtra cada color pel recompte real del mapa, inclosos els locals i els municipis sense dades", () => {
+    const filtre = main.slice(main.indexOf('<select id="filtre-alcaldies"'), main.indexOf("</select>"));
+    expect(filtre).toContain('hidden>');
+    expect(filtre).toContain('<option value="">Totes les alcaldies</option>');
+    expect(filtre).toContain('<option value="erc">ERC (1)</option>');
+    expect(filtre).toContain('<option value="psc">PSC (5)</option>');
+    expect(filtre).not.toContain('value="vox"');
+    expect(filtre).toContain('<option value="local">Llistes locals o sense marca (2)</option>');
+    expect(filtre).toMatch(/<option value="cap">Sense identificar \(\d+\)<\/option>/);
+    for (const [, id] of main.matchAll(/data-forca="([^"]+)"/g)) expect(filtre).toContain(`value="${id}"`);
+    expect(main).toContain('href="mapa/">Mapa d’alcaldies</a>');
   });
 
   it("el mapa petit pesa menys de 60 kB", () => {
@@ -276,52 +274,77 @@ describe("renderPortada amb la mostra", () => {
     expect(Buffer.byteLength(svg, "utf8")).toBeGreaterThan(30_000);
   });
 
-  it("posa les quinze marques amb les seves alcaldies i regidories, cadascuna a la seva pàgina", () => {
-    const marques = main.slice(main.indexOf('<ul class="marques">'), main.indexOf("</ul>", main.indexOf('<ul class="marques">')));
-    expect(marques.match(/<li>/g)).toHaveLength(15);
-    expect(marques.match(/class="sigla( llarga)?"/g)).toHaveLength(15);
-    expect(marques).toContain('<a href="partit/erc/" title="Nom ERC a tot Catalunya">');
-    expect(marques).toContain("<b>330</b> alcaldies · <b>2.909</b> regidories");
-    expect(marques).toContain("<b>1</b> alcaldia · <b>9</b> regidories");
-    expect(marques).toContain("<b>0</b> alcaldies · <b>12</b> regidories");
+  it("enllaça cada partit i mostra les seves alcaldies, regidories i habitants en columnes ordenables", () => {
+    const taula = main.slice(main.indexOf('<table class="marques"'), main.indexOf("</table>"));
+    expect(taula.match(/<th scope="row">/g)).toHaveLength(15);
+    expect(taula.match(/<td data-xifra=/g)).toHaveLength(45);
+    expect(taula).toContain('<a href="partit/erc/" title="Nom ERC a tot Catalunya">ERC</a>');
+    expect([...taula.matchAll(/data-ordre="([^"]+)"/g)].map((m) => m[1])).toEqual(["Alcaldies", "Regidories", "Habitants"]);
+    for (const p of mostra().partits) {
+      const fila = taula.split(`href="partit/${p.id}/"`)[1]!.split("</tr>")[0]!;
+      expect([...fila.matchAll(/data-xifra="(\d+)"/g)].map((m) => Number(m[1]))).toEqual([p.alcaldies, p.regidories, p.habitants]);
+    }
+    expect(taula).toContain('data-xifra="33000000">33.000.000');
+    expect(taula).toContain('data-xifra="0">0<span aria-hidden="true" class="barra-ob"><i style="--valor:0.000%"');
+    expect(main).toContain('El mapa agrupa les alcaldies per sigles.');
+  });
+
+  it("manté una escala per columna i cap barra artificial quan tots els valors són zero", () => {
+    const partit = { ...mostra().partits[0]!, alcaldies: 0, habitants: 0 };
+    const pagina = cos(renderPortada(comptes(), "avui", mostra({ partits: [partit] })));
+    expect(pagina).not.toMatch(/--valor:(Infinity|NaN)/);
+    expect(pagina.match(/--valor:0.000%/g)).toHaveLength(2);
+    expect(pagina.match(/--valor:100.000%/g)).toHaveLength(1);
   });
 
   it("posa sis comarques amb la força que hi mana més, i l'enllaç a totes", () => {
-    const taula = main.slice(main.indexOf('<table class="comarques-taula">'), main.indexOf("</table>"));
+    const inici = main.indexOf('<table class="comarques-taula">');
+    const taula = main.slice(inici, main.indexOf("</table>", inici));
     expect(taula.match(/<tr><th scope="row">/g)).toHaveLength(6);
     expect(taula).toContain('<a href="c/barcelones/">Barcelonès</a>');
     expect(taula).toContain("<td>2.390.000</td>");
     expect(taula).toContain('href="./partit/psc/"');
     expect(taula).toContain('<span class="sec">4 de 5</span>');
-    expect(main).toContain('<a href="c/">les 43 comarques</a>');
+    expect(main).toContain('<a href="c/">Totes les 43 comarques</a>');
   });
 
-  it("posa un xip per poble amb preguntes: els que es responen com a botó a la prova, la resta a l'esborrany", () => {
-    const xips = main.slice(main.indexOf('<ul class="xips">'), main.indexOf("</ul>", main.indexOf('<ul class="xips">')));
-    expect(xips.match(/<li>/g)).toHaveLength(23);
-    expect(xips.match(/class="xip jugable"/g)).toHaveLength(3);
-    expect(xips).toContain('<a class="xip jugable" href="preguntes/esplugues-de-llobregat/prova/">Esplugues de Llobregat <small>respon</small></a>');
-    expect(xips).toContain('<a class="xip" href="preguntes/poble-5/">Poble 5</a>');
-    expect(main).toContain("a 3 ja es poden respondre");
+  it("separa les proves disponibles dels esborranys en dues llistes natives", () => {
+    const preguntes = main.slice(main.indexOf('id="preguntes"'), main.indexOf('</section>', main.indexOf('id="preguntes"')));
+    const [proves, esborranys] = [...preguntes.matchAll(/<details>([\s\S]*?)<\/details>/g)].map((m) => m[1]!);
+    expect(proves).toContain('<summary>Tria un municipi per respondre (3)</summary>');
+    expect(proves?.match(/<li>/g)).toHaveLength(3);
+    expect(proves).toContain('<a class="xip" href="preguntes/esplugues-de-llobregat/prova/">Esplugues de Llobregat</a>');
+    expect(esborranys).toContain('<summary>Consulta els esborranys (20)</summary>');
+    expect(esborranys?.match(/<li>/g)).toHaveLength(20);
+    expect(esborranys).toContain('<a class="xip" href="preguntes/poble-5/">Poble 5</a>');
+    expect(esborranys).not.toContain('/prova/');
+  });
+
+  it("si només hi ha esborranys, no convida a respondre", () => {
+    const preguntes = [{ slug: "olot", nom: "Olot", jugable: false }];
+    const pagina = cos(renderPortada(comptes(), "avui", mostra({ preguntes })));
+    expect(pagina).toContain('<summary>Consulta els esborranys (1)</summary>');
+    expect(pagina).not.toContain("Tria un municipi per respondre");
+    expect(pagina).not.toContain("Compara les teves respostes");
   });
 
   it("posa les tres comparacions amb què arrenca el comparador", () => {
     expect(main).toContain('<a href="comparador/?m=esplugues-de-llobregat,sant-just-desvern">');
-    expect(main).toContain('<a href="comparador/?m=girona,lleida,tarragona"><b>Tres capitals de província</b><span>Girona · Lleida · Tarragona</span></a>');
+    expect(main).toContain('<a href="comparador/?m=girona,lleida,tarragona"><b>Girona · Lleida · Tarragona</b><span>Tres capitals de província</span></a>');
     expect(main).toContain('<a href="comparador/?m=olot,salt">');
   });
 
   it("l'AMB i la trajectòria són una línia cadascuna, no una targeta", () => {
-    expect(main).toContain('<a href="amb/">L\'Àrea Metropolitana</a> <span>36 municipis · 3,4 M habitants</span>');
-    expect(main).toContain('<a href="trajectoria/">D\'on surten els que manen</a> <span>284 persones');
+    expect(main).toContain('<a href="amb/">Àrea Metropolitana de Barcelona</a> <span>36 municipis · 3,4 M habitants</span>');
+    expect(main).toContain('<a href="trajectoria/">Trajectòries polítiques</a> <span>284 persones');
   });
 
   it("la descàrrega és una sola línia al final, sense xifres", () => {
     expect(main.match(/href="dades\/"/g)).toHaveLength(1);
-    expect(main).toContain('<p class="baixa">Tot el que hi ha aquí es pot <a href="dades/">baixar en CSV i JSON</a>.</p>');
+    expect(main).toContain('<a href="dades/">Descarrega les dades en CSV i JSON</a><a href="dades/#fonts">Consulta les fonts</a>');
     expect(main).not.toContain("1.897");
     expect(main).not.toContain("fitxers");
-    expect(main.indexOf('href="dades/"')).toBeGreaterThan(main.indexOf("Per què això i no un portal de dades"));
+    expect(main.indexOf('href="dades/"')).toBeGreaterThan(main.indexOf("<h2>Dades obertes</h2>"));
   });
 
   it("no enllaça el que no s'ha publicat", () => {
@@ -376,7 +399,9 @@ describe("renderPortada sense la mostra", () => {
     expect(main).not.toContain('class="reixa"');
     expect(main).not.toContain('<ol class="grans">');
     expect(main).not.toContain('<svg class="minimapa"');
-    expect(main).not.toContain('<ul class="marques">');
+    expect(main).not.toContain('<table class="marques"');
+    expect(main).not.toContain('id="filtre-alcaldies"');
+    expect(main).toContain('<svg class="catalunya"');
     expect([...seccions(main).matchAll(/<li><a class="navega" href="([^"]+)">/g)].map((m) => m[1])).toEqual([
       "els947.html",
       "mapa/",
@@ -409,7 +434,7 @@ describe("renderPortada sense la mostra", () => {
       "comparador/",
     ]);
     // Sense preguntes, la xifra de preguntes tampoc no surt a la capçalera.
-    expect(sense).not.toContain("pobles amb preguntes");
+    expect(sense).not.toContain("municipis amb preguntes");
   });
 });
 
@@ -497,7 +522,7 @@ describe("la portada enllaça les diputacions i els consells", () => {
 
   it("amb ens, una línia al costat de la de l'AMB, amb els recomptes", () => {
     const html = main(renderPortada(comptes(), "avui", mostra(), ens));
-    expect(html).toContain('<a href="ens/">Diputacions i consells comarcals</a> <span>1 diputació · 2 consells comarcals:');
+    expect(html).toContain('<a href="ens/">Diputacions i consells comarcals</a> <span>1 diputació · 2 consells comarcals</span>');
     expect(html.indexOf('href="ens/"')).toBeGreaterThan(html.indexOf('href="amb/"'));
   });
 
@@ -510,8 +535,7 @@ describe("la portada enllaça les diputacions i els consells", () => {
 /**
  * La marca de la casa (vegeu «les pastilles» a estil.ts): la navegació és text
  * subratllat, sense vora de pastilla ni fletxa al final, i cap etiqueta va en
- * majúscules espaiades. La sigla del partit i el botó del joc són les úniques
- * peces arrodonides que hi queden.
+ * majúscules espaiades.
  */
 describe("la portada segueix la marca", () => {
   const ambMostra = renderPortada(comptes(), "avui", mostra());
@@ -542,14 +566,10 @@ describe("la portada segueix la marca", () => {
     expect(senseMostra).toContain('<li><a class="navega" href="mapa/">El mapa</a></li>');
   });
 
-  it("el títol de cada bloc és un enllaç subratllat, i el recompte de cada marca també", () => {
+  it("subratlla els títols enllaçats i els noms dels partits, sense capses a cada enllaç", () => {
     const css = estil(ambMostra);
     expect(regles(css, ".bloc h2 a")).toContain("text-decoration:underline");
-    expect(regles(css, ".marques .compte")).toContain("text-decoration:underline");
-    expect(regles(css, ".xip")).toContain("text-decoration:underline");
-  });
-
-  it("el poble que ja es pot respondre conserva el dibuix de botó: obre el joc", () => {
-    expect(regles(estil(ambMostra), ".xip.jugable")).toContain("var(--r-max)");
+    expect(css).toMatch(/\.marques a\{[^}]*text-decoration:underline/);
+    expect(cos(ambMostra)).not.toContain('class="xip jugable"');
   });
 });

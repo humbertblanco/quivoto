@@ -509,7 +509,8 @@ describe("renderEns · el que s'ha arreglat després de mirar les pàgines", () 
     const h = renderEns({ ...d, membres: [...d.membres, elBruc, olot] }, GENERAT);
     expect(h).toContain('seu al ple del <a href="../../m/bruc/">Bruc</a>');
     expect(h).toContain(`té l'alcaldia d'<a href="../../m/olot/">Olot</a>`);
-    expect(h).not.toMatch(/de el |de Olot/);
+    // El guió del cercador també inclou missatges en castellà.
+    expect(h.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")).not.toMatch(/\bde el |\bde Olot/);
   });
 
   it("la despesa és la no financera i els préstecs es diuen a part", () => {

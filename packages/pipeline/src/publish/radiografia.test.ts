@@ -1995,7 +1995,7 @@ describe("la mediana del grup", () => {
     expect(html).toContain("60,0 %");
     // El script de l'etiqueta dels gràfics porta la frase «mediana dels seus»
     // com a text que compon; el que no hi pot haver és cap mediana escrita.
-    // I «On cau entre els seus» porta les medianes de l'IBI, l'aigua i la
+    // I «Municipis de mida similar» porta les medianes de l'IBI, l'aigua i la
     // selectiva, que són seves i no de la participació: es treu de la comprovació.
     expect(
       html
@@ -2133,14 +2133,14 @@ describe("el registre de seccions", () => {
     );
     const ids = seccions(html);
     for (const id of ["regidors", "alcaldies", "trajectoria", "moviments", "impostos", "joc"]) expect(ids, id).not.toContain(id);
-    // «On cau entre els seus» va abans de l'índex i és el primer bloc amb id;
+    // «Municipis de mida similar» va abans de l'índex i és el primer bloc amb id;
     // el primer de després de l'índex continua sent «Qui mana», que a l'índex
     // es diu «El ple» perquè «Qui mana» és el nom del seu capítol.
     expect(ids.slice(0, 2)).toEqual(["comparat", "ple"]);
     expect(html).toContain('<a href="#ple">El ple</a>');
     const on = html.indexOf('id="ple"');
     const bloc = html.slice(on, html.indexOf("<section", on));
-    expect(bloc).toContain("El ple, i com s'hi va arribar");
+    expect(bloc).toContain("Com es reparteix el ple");
     expect(bloc).toContain('class="hemicicle"');
     expect(bloc).toMatch(/<h3 class="subtitol[^"]*" id="alcaldies">Les alcaldies des del 1979<\/h3>/);
     expect(bloc).toContain('<table class="alcaldies">');
@@ -2422,7 +2422,7 @@ describe("qui seu al ple: el recompte del govern", () => {
     const on = html.indexOf('id="ple"');
     const bloc = html.slice(on, html.indexOf("<section", on));
     expect(html).toContain('<a href="#ple">El ple</a>');
-    expect(html).toContain("El ple, i com s'hi va arribar");
+    expect(html).toContain("Com es reparteix el ple");
     expect(bloc).toMatch(/<h3 class="subtitol[^"]*" id="regidors">Qui seu al ple<\/h3>/);
     expect(bloc.match(/<li class="persona[^"]*"><a href="regidor\//g)?.length).toBe(3);
     expect(bloc).toContain('title="Marta Farrés Falgueras · Alcaldessa"');
@@ -2501,12 +2501,12 @@ describe("la portada i el cap de pàgina", () => {
     expect(css).toContain(".preus{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}");
   });
 
-  it("amb set entrades, el menú baixa sencer a la seva fila i la regla d'encongir toca els enllaços", () => {
+  it("amb nou entrades, el menú baixa sencer a la seva fila i la regla d'encongir toca els enllaços", () => {
     const html = renderRadiografia(fitxa());
     const css = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
     // A 900px el menú ocupa la seva pròpia fila, com a la landing: si no,
     // l'etiqueta queia sola a una segona fila entre 720 i 900.
-    expect(css).toContain(".capcalera .menu{order:1;flex:1 1 100%;margin-left:0;gap:4px 14px}");
+    expect(css).toContain(".capcalera .menu{order:1;flex:1 1 100%;margin-left:0;gap:4px 11px;justify-content:space-between}");
     // I la regla de 420px ha d'apuntar als enllaços: el contenidor no mana
     // sobre una mida que cada enllaç porta escrita.
     expect(css).toContain(".capcalera .menu a,.capcalera .menu .ara{font-size:.78rem}");
@@ -2546,23 +2546,23 @@ describe("l'ullada: cinc xifres en paraules", () => {
     );
     expect(u).toContain('class="ullada cinc"');
     const etiquetes = [...u.matchAll(/<span class="etq">([^<]+)<\/span>/g)].map((m) => m[1]);
-    expect(etiquetes).toEqual(["Gasta per habitant", "Deu per habitant", "Rebut mitjà d'IBI", "Va anar a votar", "Mana des de"]);
+    expect(etiquetes).toEqual(["Despesa per habitant", "Deute per habitant", "Rebut mitjà d'IBI", "Participació el 2023", "Alcaldia"]);
     // Cada peu diu la comparació amb paraules, no només amb una barra.
     expect(u).toContain("1.200 €");
-    expect(u).toContain("150 € més que el poble del mig de la seva mida"); // 1.200 − 1.050
+    expect(u).toContain("150 € més que la mediana del grup"); // 1.200 − 1.050
     expect(u).toContain("450 €");
     expect(u).toContain("més que 4 de cada 10 dels de la seva mida"); // percentil 40
     expect(u).toContain("362 €");
-    expect(u).toContain("el més habitual als de la seva mida són 348 €");
+    expect(u).toContain("Mediana del grup, 348 €");
     expect(u).toContain("60,0 %");
-    expect(u).toContain("8,5 punts més que el poble del mig de la seva mida");
+    expect(u).toContain("8,5 punts més que la mediana del grup");
     // El xip de sigles és un <b>, no un <a>: la tessel·la sencera ja és un
     // enllaç cap a #ple, i un enllaç dins d'un enllaç no és HTML vàlid —el
     // navegador el repartia com podia i el xip sortia gegant.
     expect(u).toContain('<b class="sigla"');
     expect(u).not.toContain('<a class="sigla"');
     expect(u).toContain("des del 2011 · 4 legislatures");
-    expect(u).toContain("la llista més votada");
+    expect(u).toContain("La llista més votada");
     // I els dos blocs que no volien dir res ja no hi són.
     expect(u).not.toMatch(/òrgans de govern|transparència/i);
     expect(u).not.toContain("Cost del govern");
@@ -2570,12 +2570,13 @@ describe("l'ullada: cinc xifres en paraules", () => {
     for (const on of ["#diners", "#comptes", "#que-paga", "#participacio", "#ple"]) expect(u).toContain(`href="${on}"`);
   });
 
-  it("el deute es diu en paraules també als extrems, i qui va pactar ho diu", () => {
+  it("el deute es diu en paraules als extrems i la llista de l'alcaldia pot no ser la guanyadora", () => {
     const f = finances();
     f.comparison[0]!.percentile = 12;
     const u = ullada(renderRadiografia(fitxa({ finances: f, government: govern({ winnerGoverns: false, winnerSigles: "ERC-AM" }) })));
     expect(u).toContain("entre els que menys deuen dels de la seva mida");
-    expect(u).toContain("no va guanyar: hi va haver pacte");
+    expect(u).toContain("No va ser la llista més votada");
+    expect(u).not.toContain("hi va haver pacte");
     f.comparison[0]!.percentile = 90;
     expect(ullada(renderRadiografia(fitxa({ finances: f })))).toContain("entre els que més deuen dels de la seva mida");
   });
@@ -2584,14 +2585,14 @@ describe("l'ullada: cinc xifres en paraules", () => {
     const u = ullada(renderRadiografia(fitxa({ finances: finances(), government: govern(), rebutIbi: ibi({ publicable: false }) })));
     expect(u).toContain("Paga per l'aigua");
     expect(u).toContain("1,50 €");
-    expect(u).toContain("el més habitual als de la seva mida són 1,61 €");
+    expect(u).toContain("mediana del grup, 1,61 €");
     expect(u).not.toContain("Rebut mitjà d'IBI");
   });
 
   it("amb menys de tres xifres no hi ha ullada, i el CSS posa les cinc en fila", () => {
     const html = renderRadiografia(fitxa({ despesaProgrames: null, rebutIbi: null, preuAigua: null }));
     expect(html).not.toContain('class="ullada');
-    expect(html).toContain(".ullada.cinc ul{grid-template-columns:repeat(5,minmax(0,1fr))}");
+    expect(html).toContain(".ullada.cinc ul{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}");
   });
 
   it("cada tessel·la amb xifra porta l'etiqueta comuna: la mediana dels de la seva mida i la font", () => {
@@ -2783,7 +2784,7 @@ describe("la banda «Què t'hi jugues»", () => {
     expect(b).toContain('class="papereta"');
     expect(b).toContain("Què t'hi jugues el 23 de maig del 2027");
     const etiquetes = [...b.matchAll(/<span class="etq">([^<]+)<\/span>/g)].map((m) => m[1]);
-    expect(etiquetes).toEqual(["Regidories", "En calen", "Les té", "Canvis de mans des del 1979"]);
+    expect(etiquetes).toEqual(["Regidories", "Majoria absoluta", "Alcaldia actual", "Canvis de mans des del 1979"]);
     expect(b).toContain('<span class="xifra">27</span>');
     expect(b).toContain('<span class="xifra">14</span>');
     expect(b).toContain('href="../../partit/psc/"');
@@ -2886,7 +2887,7 @@ describe("el ple del 2027, deduït del padró", () => {
       results: { M20231: { totalVotes: 20, seats: 1, candidatures: [] } },
     }));
     expect(b).toContain("L'alcaldia");
-    expect(b).not.toContain('<span class="etq">En calen</span>');
+    expect(b).not.toContain('<span class="etq">Majoria absoluta</span>');
     expect(b).toContain("funciona amb consell obert");
   });
 });
@@ -3142,7 +3143,7 @@ describe("«Qui hi viu» a la fitxa: tres columnes com a molt, i l'etiqueta dels
 });
 
 /**
- * «On cau entre els seus»: el resum de les comparacions que fins ara anaven
+ * «Municipis de mida similar»: el resum de les comparacions que fins ara anaven
  * escampades per la fitxa. Deu files fixes, cadascuna amb la posició dins del
  * grup en una barra i en una frase, i cap veredicte.
  */
@@ -3181,7 +3182,7 @@ describe("on cau entre els seus", () => {
   it("és un bloc amb id, entre l'ullada i la banda del 23-M, i l'índex hi porta el primer", () => {
     const html = completa();
     expect(html).toContain('<section class="bloc comparat" id="comparat">');
-    expect(html).toContain("<h2>On cau entre els seus</h2>");
+    expect(html).toContain("<h2>Municipis de mida similar</h2>");
     const ullada = html.indexOf('<section class="ullada');
     const comparat = html.indexOf('id="comparat"');
     const index = html.indexOf('<nav class="index"');
@@ -3189,15 +3190,16 @@ describe("on cau entre els seus", () => {
     expect(comparat).toBeGreaterThan(ullada);
     expect(index).toBeGreaterThan(comparat);
     const nav = html.slice(index, html.indexOf("</nav>", index));
-    expect(nav).toContain('<a href="#comparat">On cau entre els seus</a>');
+    expect(nav).toContain('<a href="#comparat">Municipis de mida similar</a>');
     expect(nav.indexOf('href="#comparat"')).toBeLessThan(nav.indexOf('href="#comptes"'));
   });
 
   it("diu amb qui es compara i enllaça el comparador i els rànquings", () => {
     const b = bloc(completa());
     // El denominador es diu un sol cop, a l'entrada; les files ja no el repeteixen.
-    expect(b).toContain("Entre els <b>23 municipis de la seva mida</b> (de més de 50.000 habitants)");
-    expect(b.match(/municipis de la seva mida/g)?.length).toBe(1);
+    expect(b).toContain("Comparem <b>23 municipis</b> de més de 50.000 habitants.");
+    expect(b.match(/23 municipis/g)?.length).toBe(1);
+    expect(b).toContain("El punt indica la posició de Sabadell i la ratlla marca la mediana del grup.");
     expect(b).toContain('href="../../comparador/?m=sabadell"');
     expect(b).toContain('href="../../ranquings/"');
   });
@@ -3367,20 +3369,20 @@ describe("el cap SEO de la fitxa municipal", () => {
   });
   const completa = (): RadiografiaData => fitxa({ government: govern(), carrecs: seu(), finances: finances() });
 
-  it("el títol: «municipi: qui mana, comptes i vots», amb la marca", () => {
-    expect(titolDe(renderRadiografia(fitxa()))).toBe("Sabadell: qui mana, comptes i vots · quivoto");
+  it("el títol: «municipi: alcaldia, ple i eleccions», amb la marca", () => {
+    expect(titolDe(renderRadiografia(fitxa()))).toBe("Sabadell: alcaldia, ple i eleccions · quivoto");
   });
 
   it("amb els noms llargs no passa de seixanta amb la marca; amb els llarguíssims, el nom i la comarca", () => {
     for (const name of ["Sant Sadurní d'Osormort", "Vilanova i la Geltrú"]) {
       const titol = titolMunicipi({ name, comarca: "Osona" });
-      expect(titol).toBe(`${name}: qui mana, comptes i vots`);
+      expect(titol).toBe(`${name}: alcaldia, ple i eleccions`);
       expect(titol.length + " · quivoto".length).toBeLessThanOrEqual(TITOL_MAXIM);
     }
     // A partir de 25 lletres de nom hi cap el títol sencer però no la marca:
     // `capSeo` la deixa, que és el que diu de fer.
     const senseMarca = titolMunicipi({ name: "Santa Margarida i els Monjos", comarca: "Alt Penedès" });
-    expect(senseMarca).toBe("Santa Margarida i els Monjos: qui mana, comptes i vots");
+    expect(senseMarca).toBe("Santa Margarida i els Monjos: alcaldia, ple i eleccions");
     expect(senseMarca.length).toBeLessThanOrEqual(TITOL_MAXIM);
     const titol = titolMunicipi({ name: "Cruïlles, Monells i Sant Sadurní de l'Heura", comarca: "Baix Empordà" });
     expect(titol).toBe("Cruïlles, Monells i Sant Sadurní de l'Heura, Baix Empordà");
@@ -3394,22 +3396,22 @@ describe("el cap SEO de la fitxa municipal", () => {
     expect(html).not.toContain("— Observatori municipal");
   });
 
-  it("la descripció: qui governa, amb quina majoria, qui té l'alcaldia, habitants, deute i IBI", () => {
+  it("la descripció identifica el municipi, l'alcaldia, la majoria i les xifres que hi caben", () => {
     const descripcio = descripcioDe(renderRadiografia(completa()));
     expect(descripcio).toBe(
-      "Governa PSC-CP amb majoria absoluta (14 de 27 regidories), alcaldessa Marta Farrés Falgueras. 224.092 habitants. Deute 450 € per habitant, IBI mitjà 362 €.",
+      "Marta Farrés Falgueras, alcaldessa de Sabadell. Governa PSC-CP amb majoria absoluta (14 de 27 regidories). 224.092 habitants. Deute 450 € per habitant.",
     );
     expect(descripcio.length).toBeLessThanOrEqual(DESCRIPCIO_MAXIMA);
     expect(descripcio.length).toBeGreaterThanOrEqual(70);
   });
 
-  it("amb pacte diu qui va ser la més votada, i sense càrrec a la seu diu «alcaldia:»", () => {
+  it("sense càrrec a la seu diu «té l'alcaldia» i distingeix la llista més votada", () => {
     const descripcio = descripcioMunicipi(
       fitxa({ government: govern({ mayorSigles: "ERC-AM", mayorSeats: 8, winnerGoverns: false, winnerHasMajority: false }) }),
       { nom: "Gabriel Fernàndez Díaz", carrec: null },
     );
     expect(descripcio).toContain(
-      "Governa ERC-AM sense majoria absoluta (8 de 27 regidories), tot i que la més votada va ser PSC-CP, alcaldia: Gabriel Fernàndez Díaz.",
+      "Gabriel Fernàndez Díaz té l'alcaldia de Sabadell. Governa ERC-AM sense majoria absoluta (8 de 27 regidories). La llista més votada va ser PSC-CP.",
     );
   });
 
@@ -3417,11 +3419,22 @@ describe("el cap SEO de la fitxa municipal", () => {
     const html = renderRadiografia(fitxa({ rebutIbi: null }));
     const descripcio = descripcioDe(html);
     expect(descripcio).toBe(
-      "Qui mana a Sabadell, com estan els comptes i com s'ha mogut el vot des del 1979. 224.092 habitants. Fonts oficials.",
+      "Consulta els comptes de Sabadell, el ple i els resultats electorals des del 1979. 224.092 habitants. Fonts oficials.",
     );
     expect(descripcio).not.toContain("majoria");
     expect(html.slice(0, html.indexOf("</head>"))).not.toMatch(/null|undefined/);
     expect(descripcio.length).toBeGreaterThanOrEqual(70);
+  });
+
+  it("si no es coneix la llista de l'alcaldia no l'atribueix a la guanyadora", () => {
+    const dades = fitxa({ government: govern({ mayorSigles: null, mayorSeats: null, winnerGoverns: null }) });
+    const text = descripcioMunicipi(dades, { nom: "Marta Farrés Falgueras", carrec: null });
+    expect(text).toContain("té l'alcaldia de Sabadell");
+    expect(text).not.toContain("Governa");
+    const html = renderRadiografia(dades);
+    const portada = html.slice(html.indexOf('<section class="portada">'), html.indexOf('</section>'));
+    expect(portada).toContain("La llista més votada el 2023 va ser");
+    expect(portada).not.toContain("Governa");
   });
 
   it("l'Open Graph porta la imatge pròpia del municipi i el canònic", () => {
@@ -3429,7 +3442,7 @@ describe("el cap SEO de la fitxa municipal", () => {
     expect(html).toContain('<meta property="og:image" content="https://quivoto.cat/observatori/og/sabadell.png">');
     expect(html).toContain('<link rel="canonical" href="https://quivoto.cat/observatori/m/sabadell/">');
     expect(html).toContain('<meta property="og:type" content="article">');
-    expect(html).toContain('<meta property="og:title" content="Sabadell: qui mana, comptes i vots · quivoto">');
+    expect(html).toContain('<meta property="og:title" content="Sabadell: alcaldia, ple i eleccions · quivoto">');
   });
 
   it("el fil d'Ariadna passa per la comarca, i el City la porta com a contenidor", () => {
@@ -3755,12 +3768,12 @@ describe("la fitxa en curt: «En 30 segons», la barra «Ets a» i els «Més de
     expect(f).toHaveLength(5);
     expect(f[0]).toContain("<b>Marta Farrés Falgueras</b> té l'alcaldia des del 2019");
     expect(f[0]).toContain("i el seu partit hi mana des del 2011");
-    expect(f[1]).toContain("<b>14 de les 27</b> regidories: majoria absoluta");
-    expect(f[2]).toBe("L'ajuntament deu <b>450 €</b> per habitant (2025); el municipi del mig dels 23 de la seva mida en deu 520 €.");
-    expect(f[3]).toMatch(/^Gasta <b>[\d.]+ €<\/b> per habitant l'any \(liquidat el \d{4}\)/);
-    expect(f[4]).toBe("Al maig del 2023 hi va anar a votar el <b>60,0 %</b> del cens; al municipi del mig de la seva mida, el 51,5 %.");
-    // Cap veredicte, i cap «mediana» a la vista.
-    expect(html).not.toMatch(/millor|pitjor|mediana/);
+    expect(f[1]).toContain("<b>14 de les 27</b> regidories i majoria absoluta");
+    expect(f[2]).toBe("L'ajuntament deu <b>450 €</b> per habitant (2025). La mediana dels 23 municipis de mida similar és de 520 €.");
+    expect(f[3]).toMatch(/^El \d{4} va gastar <b>[\d.]+ €<\/b> per habitant/);
+    expect(f[4]).toBe("A les municipals del 2023 va votar el <b>60,0 %</b> del cens (mediana del grup, 51,5 %).");
+    // La mediana identifica la referència de cada grup sense fer-ne un veredicte.
+    expect(html).not.toMatch(/millor|pitjor/);
   });
 
   it("cada frase cau sencera quan li falta la dada, i no se n'inventa cap tros", () => {
@@ -3769,7 +3782,7 @@ describe("la fitxa en curt: «En 30 segons», la barra «Ets a» i els «Més de
     expect(senseRatxa[0]).toContain("té l'alcaldia, amb");
     expect(senseRatxa.join(" ")).not.toContain("des del");
     // Sense mediana de participació: la xifra sola, sense «municipi del mig».
-    expect(senseRatxa.at(-1)).toBe("Al maig del 2023 hi va anar a votar el <b>60,0 %</b> del cens.");
+    expect(senseRatxa.at(-1)).toBe("A les municipals del 2023 va votar el <b>60,0 %</b> del cens.");
     // Sense comptes no hi ha frase del deute.
     expect(senseRatxa.join(" ")).not.toContain("deu");
     // Una ratxa amb legislatures sense alcalde registrat no diu des de quan.
@@ -3794,7 +3807,7 @@ describe("la fitxa en curt: «En 30 segons», la barra «Ets a» i els «Més de
     const bloc = html.indexOf('<section class="fx-30"');
     expect(bloc).toBeGreaterThan(portada);
     expect(bloc).toBeLessThan(html.indexOf('<section class="ullada'));
-    expect(html).toContain('<h2 id="fx-30-titol">En 30 segons</h2>');
+    expect(html).toContain('<summary><h2 id="fx-30-titol">Resum en 30 segons</h2></summary>');
   });
 
   it("sense majoria, diu les regidories, la majoria que cal i amb qui governa quan la seu ho diu sencer", () => {
@@ -3813,11 +3826,29 @@ describe("la fitxa en curt: «En 30 segons», la barra «Ets a» i els «Més de
       alcaldia,
       siglesDelGrup: (grup) => (/PSC/.test(grup) ? "PSC-CP" : /ERC/.test(grup) ? "ERC-AM" : null),
     }));
-    expect(f[1]).toContain("<b>2 de les 27</b> regidories, i la majoria absoluta és de 14: governa en coalició amb");
+    expect(f[1]).toContain("<b>2 de les 27</b> regidories. La majoria absoluta és de 14: governa en coalició amb");
     expect(f[1]).toContain("ERC-AM");
     // Si un grup no es pot posar amb sigles, es diu quants són, no quins.
     const f2 = frases(renderEn30Segons(fitxa({ government: g, carrecs }), { alcaldia }));
     expect(f2[1]).toContain("governa en coalició de 2 grups");
+  });
+
+  it("en un relleu pren la data de possessió i no el primer any del mandat", () => {
+    const mayors = {
+      history: [{ term: "2023-2027", name: "MARTA FARRÉS FALGUERAS", partyRaw: "PSC-CP", tookOfficeOn: "2024-10-02" }],
+      changes: [], currentTermChange: { term: "2023-2027", mayors: [] }, distinctPeople: 2,
+    } as unknown as RadiografiaData["mayors"];
+    const html = renderEn30Segons(fitxa({ government: govern(), mayors, continuitat }), { alcaldia });
+    expect(frases(html)[0]).toContain("té l'alcaldia des del 2024");
+    expect(frases(html)[0]).not.toContain("des del 2019");
+  });
+
+  it("permet saltar al comparador des de dalt i desplegar el resum sense JavaScript", () => {
+    const html = renderRadiografia(fitxa({ government: govern(), finances: finances() }));
+    const accions = html.slice(html.indexOf('<div class="fx-accions">'), html.indexOf('<section class="ullada'));
+    expect(accions).toContain('class="fx-compara" href="../../comparador/?m=sabadell"');
+    expect(accions).toMatch(/<details>\s*<summary><h2 id="fx-30-titol">/);
+    expect(accions).not.toContain("<details open");
   });
 
   it("la barra «Ets a» del mòbil: un botó amb la llista plegada, que sense guió no existeix", () => {
@@ -3892,7 +3923,7 @@ describe("on cau entre els seus: quatre files a la vista i la resta plegades", (
     expect(b).toContain('<ol class="comparat-files" start="5">');
     expect(b.match(/<li[ >]/g)).toHaveLength(10);
     // El denominador, un sol cop, a l'entrada.
-    expect(b).toContain("Entre els <b>23 municipis de la seva mida</b>");
+    expect(b).toContain("Comparem <b>23 municipis</b>");
     expect(b).toContain('<span>el del mig</span>');
   });
 });
@@ -3961,11 +3992,12 @@ describe("la portada: la tira del poble, el mapa petit i el text planer", () => 
     expect(renderRadiografia(fitxa())).not.toContain('class="tp tp-gran"');
   });
 
-  it("al mòbil el mapa és una miniatura de 120 px al costat de la línia de dades", () => {
+  it("al mòbil el mapa és una miniatura de fins a 120 px al costat de la línia de dades", () => {
     const html = renderRadiografia(fitxa());
     const css = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
     expect(css).toContain("@media (max-width:819px){");
-    expect(css).toContain(".portada.amb-mapa > .on-es{grid-column:2;grid-row:3;margin:0;max-width:120px;width:120px;align-self:center}");
+    expect(css).toContain("grid-template-columns:minmax(0,1fr) min(29%,120px)");
+    expect(css).toContain(".portada.amb-mapa > .on-es{grid-column:2;grid-row:3;margin:0;width:100%;align-self:center}");
     // Sense mapa, la portada no es parteix en dues columnes.
     expect(html).toContain('<section class="portada">');
     const ambMapa = renderRadiografia(fitxa(), [{ slug: "sabadell", nom: "Sabadell", lat: 41.548, lon: 2.107 }, { slug: "vic", nom: "Vic", lat: 41.93, lon: 2.254 }]);
@@ -3995,7 +4027,7 @@ describe("la papereta, una vegada per bloc com a molt", () => {
     const on = html.indexOf('id="dades"');
     const dades = html.slice(on, html.indexOf("</section>", on));
     expect(dades).toContain('<div class="pap-vinyeta pap-v-noConsta" role="note">');
-    expect(dades).toContain("Un buit és un buit");
+    expect(dades).toContain("«No consta» vol dir que la font no publica la dada");
     expect(html).toContain(".pap-vinyeta{");
   });
 
@@ -4034,7 +4066,7 @@ describe("els teus veïns", () => {
     expect(html).toContain('<span class="vn-xifra vn-buit">no consta</span>');
   });
 
-  it("sense files o sense veïns no hi ha res, i a la fitxa va dins d'«On cau entre els seus»", () => {
+  it("sense files o sense veïns no hi ha res, i a la fitxa va dins d'«Municipis de mida similar»", () => {
     expect(renderVeinsTria("sabadell", "Sabadell", undefined)).toBe("");
     expect(renderVeinsTria("sabadell", "Sabadell", [])).toBe("");
     expect(renderVeinsTria("no-existeix", "Enlloc", files947)).toBe("");
@@ -4198,13 +4230,13 @@ describe("els capítols: qui mana, els diners, com és el poble i d'on surt", ()
     const html = plena();
     const on = html.indexOf('id="cap-qui-mana"');
     const primerTitol = html.slice(html.indexOf("<h2", on), html.indexOf("</h2>", on));
-    expect(primerTitol).toContain("El ple, i com s'hi va arribar");
+    expect(primerTitol).toContain("Com es reparteix el ple");
     expect(primerTitol).not.toContain("Qui mana");
     const { nav } = grups(html);
     expect(nav).toContain('<a href="#mandat">El mandat</a>');
     expect(nav).not.toContain(">Com ha anat</a>");
     expect(nav).not.toContain(">Per sobre</a>");
-    expect(html).toContain("Com han anat aquests quatre anys");
+    expect(html).toContain("Què ha canviat durant el mandat");
   });
 
   it("la franja de cada capítol porta als seus blocs, sense ser un h2 ni repetir l'índex al mòbil", () => {

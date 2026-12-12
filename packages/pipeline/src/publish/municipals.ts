@@ -639,8 +639,8 @@ export function renderMunicipals(generatedAt: string, opcions: OpcionsMunicipals
   const url = `${SITE}/observatori/municipals/`;
   const diaEscrit = `${diaSetmana(dia)} ${dataCurta(dia)}`;
   const cap = capSeo({
-    titol: "Com funcionen les municipals del 2027",
-    descripcio: `Les municipals són el ${diaEscrit}. El calendari, qui pot votar, el vot per correu, com es reparteixen les regidories i com es tria l'alcaldia, amb l'article de la llei.`,
+    titol: "Eleccions municipals 2027 a Catalunya: calendari i vot",
+    descripcio: `Consulta el calendari de les municipals del 2027, qui pot votar, com demanar el vot per correu i com es trien els regidors i l’alcaldia.`,
     url,
     tipus: "article",
     imatge: imatgeOg(FITXER_OG.global("municipals")),
@@ -674,10 +674,10 @@ ${cercador(base)}
     <p class="micro">Eleccions municipals</p>
     <h1>Com funcionen les municipals del 2027</h1>
   </div></div>
-  <p class="entrada">El <b>${escape(diaEscrit)}</b> es vota als 947 municipis de Catalunya. Aquí hi ha el calendari,
-  qui pot votar, com es reparteixen les regidories i com es tria l'alcaldia, explicat en pla i amb l'article de la llei al costat.</p>
+  <p class="entrada">Les eleccions als 947 ajuntaments de Catalunya ${decret ? "són" : "estan previstes per al"} <b>${decret ? "el " : ""}${escape(diaEscrit)}</b>.</p>
   <p class="mun-cerca"><button type="button" class="obre-cerca" data-obre-cerca hidden>${LUPA}<span>Busca el teu municipi</span></button>
-  <a href="${base}els947.html">Mira els 947, un per un</a></p>
+  <a href="${base}els947.html">Tots els municipis</a>
+  <a href="${base}preguntes/">Prova la brúixola electoral</a></p>
 </section>
 
 <nav class="index" aria-label="Seccions d'aquesta pàgina">

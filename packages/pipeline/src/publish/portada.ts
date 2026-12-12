@@ -7,7 +7,7 @@ import { capcalera, tipografia } from "./capcalera";
 import { cara } from "./cara";
 import { cercador } from "./cercador";
 import { geometria } from "./mapa";
-import { atributsEtiqueta, GRAFICS_JS, textEtiqueta, type DadaEtiqueta } from "./grafics";
+import { atributsEtiqueta, GRAFICS_JS } from "./grafics";
 import { peu } from "./peu";
 import { METRIQUES } from "./ranquings";
 import { sigla } from "./sigla";
@@ -15,72 +15,8 @@ import type { MostraMunicipi, PortadaMostra } from "./portada-mostra";
 import type { DadesEns } from "./ens-tipus";
 
 /**
- * La portada de l'Observatori.
- *
- * Era un fitxer escrit a mà amb dues targetes, després deu targetes generades
- * que explicaven què hi havia darrere de cada enllaç: «la fitxa d'un poble:
- * qui mana i amb qui, el ple amb nom i cognoms, les dotze eleccions…». Cada
- * una era una descripció d'una pàgina, i una descripció no és una dada. Qui
- * arribava a la portada llegia deu vegades «aquí hi ha coses» i no en veia cap.
- *
- * Ara la portada **ensenya** en comptes d'explicar: les vuit ciutats més grans
- * amb la cara i el nom de qui hi mana, el mapa dels 947 pintat per força, les
- * quinze marques amb les seves alcaldies, les sis comarques més poblades, els
- * pobles que ja tenen preguntes i tres comparacions per començar. Cada bloc és
- * un tros de la pàgina a què porta, i el títol del bloc és l'enllaç.
- *
- * ## Les ciutats grans, amb cara
- *
- * Cada capsa porta el retrat de l'alcaldia, o les seves inicials sobre el
- * color de la força quan la seu no en publica cap. Durant un temps no en va
- * portar: qui tenia foto i qui no en tenia feien vuit capses de vuit mides, i
- * es van treure totes. El que ho arregla és `cara()` de `cara.ts`, la mateixa
- * cara que ensenyen la fitxa, la comarca i el partit: **sempre fa la mateixa
- * mida**, tingui retrat o no, i les vuit capses tornen a ser iguals amb la
- * cara posada. La cara és decorativa —`alt=""`, sense enllaç—: el nom és el
- * text i és el text el que porta a la fitxa de la persona. I si l'alcaldia no
- * s'ha identificat, hi va un interrogant al mateix cercle, gris, perquè la
- * capsa no s'encongeixi.
- *
- * ## Les xifres al costat del títol
- *
- * A partir de 820 px la capçalera és una reixa de dues columnes —la mateixa
- * que a la fitxa posa la silueta del municipi a la dreta— i aquí la dreta
- * quedava buida: mig full en blanc al costat del títol. Ara hi va una targeta
- * amb l'Observatori en xifres, cada xifra enllaçada a la seva pàgina. És la
- * porta dels rànquings, que no tenen bloc propi i fins ara només s'hi arribava
- * pel menú, i en un telèfon es queda sota la crida del cercador com una fila
- * de pastilles.
- *
- * ## Les dues versions
- *
- * `renderPortada()` rep la mostra quan qui la crida ha obert la base de dades
- * —`publish.ts`— i no la rep quan no pot —`portada-ara.ts`, que refresca la
- * portada mentre una ingesta llarga té la base ocupada. Sense mostra no hi ha
- * targetes que expliquin res: només els enllaços a les seccions, que és el
- * mínim que fa que la portada no sigui un carreró.
- *
- * ## El mapa petit
- *
- * És la mateixa geometria de l'ICGC que dibuixa el mapa dels 947 i la silueta
- * de cada fitxa, i pesa el que pesa: 62 kB de camins a 1.600 unitats. Aquí es
- * torna a escriure a 800 —a l'amplada que té a la portada, mig píxel per unitat
- * ja és més fi que la pantalla—, es treuen els punts que en arrodonir queden
- * a sobre l'un de l'altre, i els municipis de la mateixa força s'escriuen en un
- * sol camí, que és el que estalvia 947 etiquetes i deixa que la taca d'una
- * força es vegi com una taca. En surten uns 50 kB en comptes de 66.
- *
- * ## Per què el botó de cerca no va dins de cap enllaç
- *
- * Un control interactiu dins d'un altre no és HTML vàlid, i el clic pujaria
- * fins a l'enllaç i canviaria de pàgina alhora que obre el diàleg. Va sol, neix
- * amagat i el guió del cercador l'ensenya: sense JavaScript, al costat hi ha
- * l'enllaç a la llista dels 947, on el poble es pot trobar a mà.
- *
- * ## La descàrrega
- *
- * Era una targeta amb el recompte de fitxers. Per a qui ve a mirar el seu
- * poble és soroll, i qui la vol la troba: una línia al final, sense xifres.
+ * La publicació completa inclou les dades i el mapa de les alcaldies.
+ * Durant una ingesta, portada-ara.ts només té recomptes i enllaços.
  */
 
 const escape = (t: string): string =>
@@ -102,7 +38,7 @@ export type ComptesPortada = {
   /** Marques amb pàgina pròpia a `partit/`. */
   partits: number;
   /**
-   * Persones de la pàgina «D'on surten els que manen», o null si no s'ha
+   * Persones de la pàgina «Trajectòries polítiques», o null si no s'ha
    * pogut generar: llavors no hi ha pàgina i no s'hi enllaça.
    */
   trajectoria: number | null;
@@ -203,59 +139,35 @@ function geometriaCompacta(): NonNullable<typeof compacta> {
 const GRIS_LOCAL = "#8b8b8b";
 
 /**
- * Els 947 pintats per la força de l'alcaldia, en un sol camí per força.
- *
- * Els municipis que la mostra no anomena es pinten com «sense identificar»:
- * el contorn de Catalunya ha de sortir sencer encara que la base tingui sis
- * municipis, que és el que passa a les proves.
+ * El filtre i les etiquetes compten els mateixos municipis que es pinten.
+ * El mapa agrupa les sigles de l'alcaldia actual. La taula de partits, en
+ * canvi, només atribueix l'alcaldia quan lliga amb una candidatura del 2023.
  */
-export function mapaQuiMana(mostra: PortadaMostra): string {
-  const geo = geometriaCompacta();
-  const colors = new Map(mostra.partits.map((p) => [p.id, p.color]));
-  const sigles = new Map(mostra.partits.map((p) => [p.id, p.sigles]));
+function grupsMapa(mostra: PortadaMostra) {
+  const partits = new Map(mostra.partits.map((p) => [p.id, p]));
   const marcaDe = new Map(mostra.quiMana.map((q) => [q.slug, q.brandId]));
   const grups = new Map<string, string[]>();
-  for (const [slug, cami] of geo.municipis) {
-    const marca = marcaDe.get(slug) ?? null;
-    const grup = marca && colors.has(marca) ? marca : marca === "local" ? "local" : "cap";
-    grups.set(grup, [...(grups.get(grup) ?? []), cami]);
+  for (const [slug, cami] of geometriaCompacta().municipis) {
+    const marca = marcaDe.get(slug);
+    const grup = marca && partits.has(marca) ? marca : marca === "local" ? "local" : "cap";
+    if (!grups.has(grup)) grups.set(grup, []);
+    grups.get(grup)!.push(cami);
   }
-  /*
-   * L'etiqueta de cada camí és la de la força sencera: «ERC · 330 alcaldies».
-   * Amb un camí per força no es pot dir el nom del municipi sense tornar a
-   * les 947 etiquetes que aquest dibuix estalvia, i el que hi ha pintat és
-   * exactament això, la taca d'una força. El recompte és el de la taca —els
-   * municipis que el dibuix pinta d'aquell color— i no el de la clau del
-   * costat, perquè l'etiqueta digui el que es veu. El `<title>` de dins del
-   * camí és el mateix text per a qui no té script.
-   */
-  const perId = new Map(mostra.partits.map((p) => [p.id, p]));
-  const dadaDe = (grup: string, quants: number): DadaEtiqueta => {
-    const alcaldies = `${xifra(quants)} ${plural(quants, "alcaldia", "alcaldies")}`;
-    if (grup === "cap") return { valor: `Sense identificar · ${xifra(quants)} ${plural(quants, "municipi", "municipis")}` };
-    if (grup === "local") return { valor: `Llistes locals o sense marca · ${alcaldies}` };
-    // Sota, les xifres que el bloc dels partits ja diu de la marca sencera:
-    // les alcaldies comptades com les compta la seva pàgina —que poden no ser
-    // les de la taca, si un municipi no té geometria—, les regidories i la
-    // gent que governa. Són les que el lector troba en seguir l'enllaç.
-    const p = perId.get(grup);
-    const extres = p
-      ? [
-          { etq: "alcaldies", valor: xifra(p.alcaldies) },
-          { etq: "regidories", valor: xifra(p.regidories) },
-          { etq: "població governada", valor: `${xifra(p.habitants)} habitants` },
-        ]
-      : null;
-    return { valor: `${sigles.get(grup) ?? grup} · ${alcaldies}`, extres };
-  };
-  const camins = [...grups]
-    .map(([grup, seus]) => {
-      const d = seus.join("");
-      const dada = dadaDe(grup, seus.length);
-      const etiqueta = `${atributsEtiqueta(dada)}><title>${escape(textEtiqueta(dada))}</title></path>`;
-      if (grup === "cap") return `<path class="cap" d="${d}"${etiqueta}`;
-      if (grup === "local") return `<path class="local" d="${d}"${etiqueta}`;
-      return `<path fill="${escape(colors.get(grup)!)}" d="${d}"${etiqueta}`;
+  return [...grups].map(([id, camins]) => {
+    const partit = partits.get(id);
+    const nom = partit?.sigles ?? (id === "local" ? "Llistes locals o sense marca" : "Sense identificar");
+    const n = camins.length;
+    const unitat = id === "cap" ? plural(n, "municipi", "municipis") : plural(n, "alcaldia", "alcaldies");
+    return { id, color: partit?.color, n, nom, valor: `${nom} · ${xifra(n)} ${unitat}`, d: camins.join("") };
+  });
+}
+
+export function mapaQuiMana(mostra: PortadaMostra, grups = grupsMapa(mostra)): string {
+  const geo = geometriaCompacta();
+  const camins = grups
+    .map(({ id, color, valor, d }) => {
+      const fons = color ? `fill="${escape(color)}"` : `class="${escape(id)}"`;
+      return `<path ${fons} d="${d}" data-forca="${escape(id)}"${atributsEtiqueta({ valor })}><title>${escape(valor)}</title></path>`;
     })
     .join("\n  ");
   return `<svg class="minimapa" viewBox="0 0 ${LLENC_MINIMAPA} ${LLENC_MINIMAPA}" role="img"
@@ -271,177 +183,157 @@ export function mapaQuiMana(mostra: PortadaMostra): string {
 // ------------------------------------------------------------------ l'estil
 
 const CSS = `
-/* --- l'entrada: la mascota, una frase i el botó que obre el cercador --- */
-.portada .cerca-poble{display:flex;align-items:center;gap:var(--e2);flex-wrap:wrap;margin:var(--e3) 0 0}
-.portada .obre-cerca{margin:0;background:var(--presec);color:#1E1B2E;box-shadow:var(--ombra);
-  min-height:44px;font-size:.9rem}
-.portada .obre-cerca:hover{background:var(--ink);color:var(--paper)}
-.portada .obre-cerca[hidden]{display:none}
-/* El botó de la capçalera amaga el text en pantalles estretes i es queda amb
-   la lupa; aquest és la crida de la portada i el text és el que la fa. */
-.portada .obre-cerca span{position:static;width:auto;height:auto;overflow:visible;clip:auto}
-.portada .cerca-poble a{font-weight:700;font-size:.92rem}
-
-/* --- l'Observatori en xifres: enllaços en un telèfon, targeta a la dreta ---
-   Sota els 820px és una filera d'enllaços que segueix la crida del cercador.
-   Abans eren pastilles amb vora; ara són «.navega» (estil.ts), el text
-   subratllat de tota la navegació de la casa, perquè una vora arrodonida feia
-   semblar botons cinc enllaços. Aquí només s'hi afegeix la xifra en gros i el
-   nom alineats per la base.
-   A partir dels 820px la capçalera és la reixa de dues columnes d'estil.ts i la
-   targeta se'n va a la dreta, a la columna que quedava buida: una xifra per
-   línia, la xifra gran i el nom al costat, i tota la línia és l'enllaç. La
-   targeta és un índex amb números, no una pastilla, i es queda; el subratllat
-   també, perquè continua sent un enllaç. */
-.xifres{margin:var(--e3) 0 0}
-.xifres ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 var(--e3)}
-.xifres a{align-items:baseline;gap:6px;font-size:.9rem}
-.xifres b{font-family:var(--display);font-weight:900;font-size:1.15rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-@media (min-width:820px){
-  .portada .xifres{grid-column:2;grid-row:1 / span 99;margin:6px 0 0}
-  .xifres ul{flex-direction:column;gap:0;border:2.5px solid var(--ink);border-radius:var(--r-m);
-    background:var(--paper-2);box-shadow:var(--ombra);overflow:hidden}
-  .xifres li+li{border-top:2px solid var(--vora)}
-  .xifres a{display:flex;justify-content:flex-start;min-height:0;padding:11px 16px}
-  .xifres a:hover{background:var(--presec);color:#1E1B2E}
-  .xifres b{font-size:1.5rem;min-width:3.2ch}
+/* El mapa fa de capçalera. Amb la publicació ràpida hi ha la mascota al seu lloc. */
+main#contingut{display:block;max-width:var(--ample)}
+.ob-entrada{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;
+  gap:var(--e4);padding:var(--e2) 0 var(--e4)}
+.ob-entrada h1{font-size:clamp(3rem,7.3vw,5.75rem);font-weight:850;letter-spacing:-.026em;line-height:.98}
+.ob-entrada .entrada{font-size:clamp(1.05rem,2vw,1.3rem);max-width:43ch;margin:var(--e3) 0 0;color:var(--ink)}
+.ob-entrada .catalunya{justify-self:center}
+.cerca-poble{display:flex;align-items:center;gap:8px var(--e3);flex-wrap:wrap;margin:var(--e3) 0 0}
+.cerca-poble .obre-cerca{margin:0;gap:10px;background:var(--presec);color:#1E1B2E;box-shadow:var(--ombra);
+  border-radius:var(--r-s);min-height:54px;font-size:1rem;padding:10px 20px}
+.cerca-poble .obre-cerca:hover{background:var(--ink);color:var(--paper)}
+.cerca-poble .obre-cerca[hidden]{display:none}
+.cerca-poble .obre-cerca span{position:static;width:auto;height:auto;overflow:visible;clip:auto}
+.cerca-poble a{font-weight:800;font-size:.95rem;display:inline-flex;align-items:center;min-height:44px}
+@media (max-width:740px){
+  .ob-entrada{grid-template-columns:minmax(0,1fr);gap:var(--e2);padding:var(--e2) 0 var(--e3)}
+  .ob-entrada h1{font-size:clamp(2.4rem,12.5vw,4.2rem)}
+  .ob-entrada .entrada,.cerca-poble{margin-top:var(--e2)}
+  .ob-entrada>.catalunya{display:none}
+  .cerca-poble .obre-cerca{font-size:.94rem;min-height:48px;padding-inline:14px}
 }
 
-/* --- els blocs: el títol és l'enllaç a la pàgina sencera ---
-   Sense fletxa al final: el subratllat coral, el mateix de «.navega», ja diu
-   que el títol porta a algun lloc. Al damunt, el títol pren el corall. */
-.bloc h2 a{color:inherit;text-decoration:underline;text-decoration-color:var(--coral);
-  text-decoration-thickness:3px;text-underline-offset:6px}
-.bloc h2 a:hover{color:var(--coral-text)}
-.mes{margin:var(--e2) 0 0;font-weight:800;font-size:.92rem}
-
-/* --- les ciutats més grans: quatre capses iguals per fila, dues en un telèfon ---
-   Cada capsa són el nom del poble, la cara de qui hi mana amb el nom i les
-   sigles al costat, i els habitants. La cara fa sempre 40px —retrat o
-   inicials, vegeu cara.ts—, i per això les capses no depenen de qui té foto.
-   Les files es reparteixen iguals (grid-auto-rows:1fr), un nom llarg es talla
-   a dues línies perquè cap capsa no creixi pel seu compte, i els habitants
-   s'enganxen a baix de tot: la línia de sota queda alineada d'una capsa a
-   l'altra. */
-.grans{list-style:none;margin:var(--e2) 0 0;padding:0;display:grid;gap:var(--e2);
-  grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr}
-@media (max-width:760px){.grans{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:600px){.grans{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.grans li{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:110px}
-.grans .poble{font-family:var(--display);font-weight:900;font-size:1.15rem;letter-spacing:-.02em;
-  line-height:1.1;text-decoration:none;overflow-wrap:anywhere;
-  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.grans .poble:hover{text-decoration:underline;text-decoration-thickness:2.5px;text-underline-offset:4px}
-/* La cara i el text, l'una al costat de l'altre. La classe .alcaldia
-   d'estil.ts és la targeta de la fitxa i porta un marge de dalt que aquí
-   no toca. */
-.grans .alcaldia{display:flex;align-items:center;gap:8px;min-width:0;margin:0}
-.grans .qui{font-size:.84rem;line-height:1.3;display:flex;flex-wrap:wrap;gap:3px 6px;align-items:center;min-width:0}
-.grans .qui a{font-weight:700}
-.grans .hab{font-size:.76rem;color:var(--ink-suau);font-weight:700;font-variant-numeric:tabular-nums;margin-top:auto}
-
-/* --- qui mana: el mapa i la clau, l'un al costat de l'altra --- */
-.mana-reixa{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:var(--e3);align-items:center}
-@media (max-width:640px){.mana-reixa{grid-template-columns:1fr}}
-.minimapa-enllac{display:block;border-radius:var(--r-m)}
-.minimapa{width:100%;height:auto;display:block}
-/* La vora és del color del paper: separa dues forces veïnes i tapa les
-   escletlles que deixa arrodonir cada municipi pel seu compte. */
-.minimapa path{stroke:var(--paper);stroke-width:.6;stroke-linejoin:round}
-.minimapa .contorn{fill:none;stroke:var(--ink);stroke-width:2.5}
-.minimapa .local,.clau-mini .mostra.local{fill:${GRIS_LOCAL};background:${GRIS_LOCAL}}
-/* Les ratlles de «sense identificar», les mateixes del mapa dels 947. */
-.minimapa,.clau-mini{--nd-fons:#DDD9E6;--nd-ratlla:#7B7592}
-@media (prefers-color-scheme:dark){.minimapa,.clau-mini{--nd-fons:#2E2A3A;--nd-ratlla:#8A83A3}}
+#mana{margin:0;min-width:0;width:100%;max-width:440px;justify-self:center}
+.minimapa-enllac{display:block;max-width:390px;margin:auto}
+.minimapa{width:100%;height:auto;display:block;--nd-fons:#DDD9E6;--nd-ratlla:#7B7592}
+@media (prefers-color-scheme:dark){.minimapa{--nd-fons:#2E2A3A;--nd-ratlla:#8A83A3}}
+.minimapa path{stroke:var(--paper);stroke-width:.7;stroke-linejoin:round}
+.minimapa .contorn{fill:none;stroke:var(--ink);stroke-width:2.5;pointer-events:none}
+.minimapa .local{fill:${GRIS_LOCAL}}
 .minimapa .cap{fill:url(#pm-ratlles)}
-.clau-mini{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:.9rem;line-height:1.45}
-.clau-mini .forces{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.clau-mini .forces .sigla{font-size:.78rem}
-.clau-mini .mostra{display:inline-block;width:16px;height:16px;border:1.5px solid var(--ink);border-radius:4px;
-  vertical-align:-3px;margin-right:7px}
-.clau-mini .mostra.cap{background:repeating-linear-gradient(45deg,var(--nd-ratlla) 0 3px,var(--nd-fons) 3px 6px)}
-.clau-mini b{font-variant-numeric:tabular-nums}
+.minimapa .atenuat{fill:var(--vora);pointer-events:none}
+#mana figcaption{display:flex;align-items:center;justify-content:center;gap:6px var(--e2);margin-top:8px}
+#mana .navega{flex:none;font-size:.93rem}
+#mana select{min-width:0;max-width:100%;min-height:44px;border:1.5px solid var(--ink);border-radius:8px;
+  padding:0 10px;font:700 .93rem var(--text);color:var(--ink);background:var(--paper-2);cursor:pointer}
+@media (max-width:740px){.minimapa-enllac{max-width:270px}}
+@media (max-width:1179px){#mana figcaption{flex-direction:column;gap:0}}
 
-/* --- les marques: la sigla i les xifres, en una sola peça ---
-   La sigla és l'única pastilla que queda (és una marca de dada, el color del
-   partit); el recompte del costat és l'enllaç, i va subratllat com tota la
-   navegació. Abans tot plegat anava dins d'una segona pastilla amb vora, i
-   una pastilla dins d'una altra feia semblar la fila una botonera. */
-.marques{list-style:none;margin:var(--e2) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px var(--e3)}
-.marques a{display:inline-flex;align-items:center;gap:9px;min-height:44px;text-decoration:none;color:inherit}
-.marques li{max-width:100%;min-width:0}
-.marques .compte{font-size:.84rem;font-weight:700;color:var(--ink-suau);white-space:nowrap;font-variant-numeric:tabular-nums;
-  text-decoration:underline;text-decoration-color:var(--coral);text-decoration-thickness:2px;text-underline-offset:4px}
-.marques a:hover .compte{color:var(--coral-text)}
-@media (prefers-reduced-motion:reduce){.comparacions a,.xip{transition:none}}
-/* En un telèfon, «Independents de la Selva · 2 alcaldies · 50 regidories» no
-   cap en una línia de 360 px i feia sobresortir tota la pàgina per la dreta:
-   la fila es parteix i el recompte baixa de línia. */
-@media (max-width:600px){.marques a{flex-wrap:wrap;max-width:100%}.marques .compte{white-space:normal}}
-.marques .compte b{color:var(--ink)}
+/* La navegació mostra la cobertura de cada secció. */
+.xifres{border-block:2px solid var(--ink)}
+.xifres ul{list-style:none;padding:var(--e2) 0;margin:0;display:flex;gap:var(--e2) var(--e3);
+  flex-wrap:wrap;justify-content:space-between}
+.xifres a{flex-direction:column;align-items:flex-start;font-size:.95rem;text-decoration:none}
+.xifres a:hover{text-decoration:underline}
+.xifres b{font:900 clamp(1.8rem,3vw,2.4rem)/1.08 var(--display);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+@media (max-width:680px){
+  .xifres ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e2) 6px}
+  .xifres li:last-child:nth-child(5){grid-column:span 2}
+  .xifres a{font-size:.86rem}
+}
 
-/* --- les comarques: una taula curta --- */
-.taula-desplacable{overflow-x:auto;margin-top:var(--e2)}
-.comarques-taula{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.95rem}
-.comarques-taula th,.comarques-taula td{padding:9px 10px;text-align:right;vertical-align:middle;
-  border-bottom:2px solid var(--vora);white-space:nowrap}
-.comarques-taula th[scope="row"],.comarques-taula .mana-cela{text-align:left}
-/* La capçalera en minúscula, com totes les taules de la casa (vegeu
-   «.alcaldies thead th» a estil.ts): les etiquetes en majúscules espaiades
-   no són de la marca. */
-.comarques-taula thead th{font-size:.8rem;font-weight:700;color:var(--ink-suau);border-bottom:2.5px solid var(--ink)}
-/* La capçalera s'alinea com la seva columna: noms i sigles a l'esquerra,
-   xifres a la dreta; si no, «Comarca» i «Qui hi mana més» suraven a la dreta
-   de columnes escrites a l'esquerra. */
-.comarques-taula thead th:first-child,.comarques-taula thead th:last-child{text-align:left}
-.comarques-taula th[scope="row"] a{font-family:var(--display);font-weight:900;font-size:1.05rem;
-  letter-spacing:-.01em;text-decoration:none}
-.comarques-taula th[scope="row"] a:hover{text-decoration:underline;text-decoration-thickness:2.5px;text-underline-offset:4px}
-.comarques-taula .sec{font-size:.78rem;color:var(--ink-suau);font-weight:700;margin-left:6px}
+.bloc{padding:var(--e4) 0;border-top:1px solid var(--vora)}
+.xifres + .bloc{border-top:0}
+.bloc h2 a{color:inherit;text-decoration:underline;text-decoration-color:var(--coral);
+  text-decoration-thickness:3px;text-underline-offset:5px}
+.bloc h2 a:hover,.grans a:not(.sigla):hover,.comarques-taula th a:hover,.linia a:hover,.marques a:hover{color:var(--coral-text)}
+.bloc h2{line-height:1.14}
+.mes{margin:8px 0 0;font-weight:800;font-size:.93rem}
+.mes a{display:inline-flex;align-items:center;min-height:44px}
+@media (max-width:740px){.bloc{padding:var(--e3) 0}}
 
-/* --- les preguntes: un enllaç per poble, i els que ja es responen com a botó ---
-   El poble que només té l'esborrany és navegació i va subratllat, com
-   «.navega»; el que ja es pot respondre obre el joc, i per això és l'únic que
-   conserva el dibuix de botó (lavanda, vora i ombra), com «Respon les
-   preguntes» a la resta del web. */
-.xips{list-style:none;margin:var(--e2) 0 0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px var(--e3)}
-.xip{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-weight:800;font-size:.9rem;color:inherit;
-  text-decoration:underline;text-decoration-color:var(--coral);text-decoration-thickness:2px;text-underline-offset:4px}
-.xip:hover{color:var(--coral-text)}
-.xip.jugable{min-height:40px;padding:0 14px;border:2px solid #1E1B2E;border-radius:var(--r-max);text-decoration:none;
-  background:var(--lavanda);color:#1E1B2E;box-shadow:var(--ombra);transition:transform .12s ease,box-shadow .12s ease}
-.xip.jugable:hover{color:#1E1B2E;transform:translate(2px,2px);box-shadow:1px 1px 0 #1E1B2E}
-.xip small{font-size:.78rem;font-weight:700;opacity:.8}
+/* Cada ciutat i cada persona conserven el seu propi enllaç. */
+.grans{list-style:none;margin:var(--e3) 0 0;padding:0;display:grid;gap:0 var(--e4);
+  grid-template-columns:repeat(2,minmax(0,1fr))}
+.grans li{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr);align-items:center;
+  gap:2px var(--e2);padding:14px 0;border-top:1px solid var(--vora)}
+.grans .poble{font:900 1.18rem/1.1 var(--display);align-self:end;letter-spacing:-.02em;
+  text-decoration:none;overflow-wrap:anywhere}
+.grans .poble:hover{text-decoration:underline}
+.grans .hab{align-self:start;font-size:.83rem;color:var(--ink-suau);font-weight:700;font-variant-numeric:tabular-nums}
+.grans .alcaldia{grid-column:2;grid-row:1 / span 2;display:flex;align-items:center;gap:12px;min-width:0;margin:0}
+.grans .qui{font-size:.88rem;line-height:1.25;display:flex;flex-direction:column;gap:5px;align-items:flex-start;
+  min-width:0;overflow-wrap:anywhere}
+.grans .qui a{font-weight:700}
+.grans .sigla{border-width:1px;white-space:normal}
+@media (max-width:850px){.grans{grid-template-columns:1fr}}
+@media (max-width:500px){
+  .grans li{display:flex;flex-direction:column;align-items:flex-start;gap:6px;position:relative;padding-left:54px}
+  .grans .poble,.grans .hab{align-self:auto}
+  .grans .cara-alcaldia{position:absolute;left:0;top:15px}
+  .grans .qui{flex-direction:row;align-items:center;flex-wrap:wrap;gap:6px}
+}
 
-/* --- tres comparacions per començar ---
-   Les targetes fan la mateixa alçada encara que un títol ocupi dues línies i
-   els altres una: la fila és compartida i l'enllaç omple la seva capsa. */
-.comparacions{list-style:none;margin:var(--e2) 0 0;padding:0;display:grid;gap:var(--e2);
-  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));grid-auto-rows:1fr}
-.comparacions li{display:flex;min-width:0}
-.comparacions a{flex:1;display:flex;flex-direction:column;gap:3px;text-decoration:none;color:inherit;
-  border:2.5px solid var(--ink);border-radius:var(--r-m);padding:var(--e2);background:var(--paper-2);
-  box-shadow:var(--ombra);transition:transform .12s ease,box-shadow .12s ease}
-.comparacions a:hover{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
-.comparacions b{font-family:var(--display);font-weight:900;font-size:1.05rem;letter-spacing:-.02em}
-.comparacions span{font-size:.82rem;color:var(--ink-suau);font-weight:700}
+/* Les dues accions són accessibles sense script, incloses les proves locals. */
+.ob-eines{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr));
+  gap:var(--e4);align-items:start;border-top:2px solid var(--ink)}
+.ob-eines .bloc{border-top:0}
+#preguntes{background:var(--menta);color:#1E1B2E;border-radius:var(--r-m);padding:var(--e3);margin:var(--e4) 0}
+#preguntes h2 a{color:inherit;text-decoration-color:currentColor}
+#preguntes .catalunya{float:right;width:80px;height:auto;margin:-10px -8px 0 4px}
+#preguntes summary{font-weight:800;min-height:44px;cursor:pointer;padding:9px 0;clear:both}
+#preguntes details{border-top:1px solid #1E1B2E42}
+#preguntes :focus-visible{outline-color:#1E1B2E}
+.xips{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:0 var(--e2)}
+.xip{display:flex;align-items:center;font-size:.94rem;font-weight:700;min-height:44px}
+.comparacions{list-style:none;margin:var(--e3) 0 0;padding:0}
+.comparacions a{display:flex;flex-direction:column;padding:12px 0;border-top:1px solid var(--vora);text-decoration:none}
+.comparacions b{font:800 1.14rem/1.25 var(--display);text-decoration:underline;text-decoration-thickness:1px}
+.comparacions a:hover b{color:var(--coral-text)}
+.comparacions span{font-size:.88rem;color:var(--ink-suau);font-weight:700;margin-top:3px}
+@media (max-width:780px){
+  .ob-eines{grid-template-columns:1fr;gap:0}
+  #preguntes{margin:0 0 var(--e3)}
+}
 
-/* --- una línia per a cada cosa que no necessita un bloc --- */
-.linies{display:flex;flex-direction:column;gap:8px}
-.linia{margin:0;font-size:1rem}
+/* Taules àgils al mòbil. El recompte de municipis també és el denominador de les alcaldies. */
+.comarques-taula,.marques{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:1rem}
+.comarques-taula th,.comarques-taula td,.marques th,.marques td{
+  padding:10px 8px;text-align:right;vertical-align:middle;border-bottom:1px solid var(--vora)}
+.comarques-taula th:first-child,.marques th:first-child{text-align:left;padding-left:0}
+.comarques-taula :is(th,td):last-child,.marques :is(th,td):last-child{padding-right:0}
+.comarques-taula thead th,.marques thead th{font-size:.84rem;font-weight:800;color:var(--ink-suau);border-bottom:2px solid var(--ink)}
+.comarques-taula th[scope="row"] a,.marques a{font-family:var(--display);font-weight:800;letter-spacing:-.01em;
+  text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--ink-suau)}
+.comarques-taula .sec{font-size:.85rem;font-weight:700;margin-left:8px;white-space:nowrap;display:inline-block}
+.comarques-taula .pendent{white-space:normal}
+.marques .barra-ob{display:block;height:5px;width:100%;background:var(--vora);margin-top:4px}
+.marques .barra-ob i{display:block;height:100%;width:var(--valor);background:var(--color)}
+.marques td{width:22%;text-align:right;font-size:.95rem;font-weight:700}
+.marques th[scope="row"]{line-height:1.2}
+.marques thead [aria-sort]{color:var(--ink)}
+.marques button{white-space:nowrap;font:inherit;color:inherit;padding:8px 0;min-height:44px;background:none;border:0;cursor:pointer;
+  text-decoration:underline;text-underline-offset:4px}
+.marques button::after{content:"";display:inline-block;width:6px;height:6px;border:solid currentColor;
+  border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 2px 3px 6px}
+.marques [aria-sort] button::after{border-width:0 3px 3px 0;width:8px;height:8px}
+.marques [aria-sort="ascending"] button::after{transform:rotate(225deg);margin-bottom:0}
+.ob-nota{color:var(--ink-suau);font-size:.94rem;max-width:68ch}
+@media (max-width:600px){
+  .comarques-taula,.marques{font-size:.9rem;line-height:1.25}
+  .comarques-taula th,.comarques-taula td,.marques th,.marques td{padding:12px 4px;overflow-wrap:anywhere}
+  .comarques-taula .sigla{font-size:.75rem;white-space:normal}
+  .comarques-taula th:nth-child(2),.comarques-taula td:nth-child(2){display:none}
+  .comarques-taula thead th,.marques thead th{font-size:.75rem}
+  .marques td{font-size:.8rem}
+  .comarques-taula td:nth-child(3){white-space:nowrap}
+}
+@media (max-width:425px){
+  .marques thead abbr{text-decoration:none}
+  .marques .llarg{display:none}
+  .marques td{width:auto;white-space:nowrap}
+  .comarques-taula .sec{display:block;margin:4px 0 0}
+}
+@media (min-width:426px){.marques abbr{display:none}}
+
+.linia{display:flex;justify-content:space-between;align-items:baseline;gap:0 var(--e2);flex-wrap:wrap;
+  margin:0;padding:12px 0;border-top:1px solid var(--vora)}
+.bloc>.linia{max-width:none}
 .linia a{font-weight:800}
-.linia span{color:var(--ink-suau);font-weight:700;font-size:.9rem}
-.baixa{font-size:.86rem;color:var(--ink-suau);margin:var(--e2) 0 0}
-
-/* --- el mateix aire entre blocs a totes les mides ---
-   Els 40px de --e4 entre bloc i bloc són aire en un portàtil i un desert en
-   un telèfon de 390px: allà l'espai entre blocs baixa un graó, com el de
-   dins de cada bloc. */
-@media (max-width:600px){.portada{padding:var(--e2) 0 var(--e3)}.bloc{padding:var(--e3) 0}}
-
-/* --- sense la base de dades: els enllaços i prou ---
-   Cada secció és un «.navega» (estil.ts), text subratllat: abans eren
-   pastilles amb vora, i nou pastilles iguals en fila semblaven una botonera. */
+.linia span{color:var(--ink-suau);font-weight:700;font-size:.92rem}
+.baixa{margin:0;font-weight:800;display:flex;gap:var(--e3);flex-wrap:wrap}
 .seccions{list-style:none;margin:var(--e3) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:0 var(--e3)}
 .seccions a{font-size:.95rem}
 `;
@@ -483,54 +375,98 @@ function blocMunicipis(mostra: PortadaMostra): string {
   const resta = mostra.comptes.municipis - mostra.municipis.length;
   const colors = new Map(mostra.partits.map((p) => [p.id, p.color]));
   return `<section class="bloc" id="grans">
-    <h2><a href="els947.html">Els municipis més grans</a></h2>
+    <h2><a href="els947.html">Alcaldies de les ciutats més poblades</a></h2>
     <ol class="grans">${mostra.municipis.map((m) => municipiGran(m, colors)).join("")}</ol>
-    ${resta > 0 ? `<p class="mes"><a href="els947.html">i ${xifra(resta)} més</a></p>` : ""}
+    ${resta > 0 ? `<p class="mes"><a href="els947.html">Consulta els altres ${xifra(resta)} municipis</a></p>` : ""}
   </section>`;
 }
 
 function blocQuiMana(mostra: PortadaMostra): string {
-  if (mostra.quiMana.length === 0) return "";
-  const ambAlcaldies = mostra.partits.filter((p) => p.alcaldies > 0);
-  const { alcaldiesLocals, senseIdentificar } = mostra.comptes;
-  const clau = [
-    ambAlcaldies.length > 0
-      ? `<li class="forces">${ambAlcaldies
-          .map((p) => sigla(p.sigles, { base: "./", brandId: p.id, color: p.color }))
-          .join("")} <span>una alcaldia de cada color</span></li>`
-      : "",
-    alcaldiesLocals > 0
-      ? `<li><i class="mostra local"></i><b>${xifra(alcaldiesLocals)}</b> ${plural(alcaldiesLocals, "alcaldia", "alcaldies")} de llistes locals o sense marca</li>`
-      : "",
-    senseIdentificar > 0
-      ? `<li><i class="mostra cap"></i><b>${xifra(senseIdentificar)}</b> sense identificar</li>`
-      : "",
-  ].join("");
-  return `<section class="bloc" id="mana">
-    <h2><a href="mapa/">Qui mana</a></h2>
-    <div class="mana-reixa">
-      <a class="minimapa-enllac" href="mapa/">${mapaQuiMana(mostra)}</a>
-      <ul class="clau-mini">${clau}</ul>
-    </div>
-  </section>`;
+  const grups = grupsMapa(mostra);
+  const opcions = [...grups].sort((a, b) => b.n - a.n || a.valor.localeCompare(b.valor, "ca"));
+  return `<figure id="mana">
+    <a class="minimapa-enllac" href="mapa/">${mapaQuiMana(mostra, grups)}</a>
+    <figcaption>
+      <select id="filtre-alcaldies" aria-label="Ressalta al mapa les alcaldies d'una força política" hidden>
+        <option value="">Totes les alcaldies</option>
+        ${opcions.map((g) => `<option value="${escape(g.id)}">${escape(g.nom)} (${xifra(g.n)})</option>`).join("")}
+      </select>
+      <a class="navega" href="mapa/">Mapa d’alcaldies</a>
+    </figcaption>
+  </figure>`;
 }
+
+const INDICADORS = [
+  ["alcaldies", "Alcaldies", "Alc."],
+  ["regidories", "Regidories", "Reg."],
+  ["habitants", "Habitants", "Hab."],
+] as const;
 
 function blocPartits(mostra: PortadaMostra): string {
   if (mostra.partits.length === 0) return "";
+  const columnes = INDICADORS.map(([clau, nom, curt]) => ({
+    clau, nom, curt, maxim: Math.max(...mostra.partits.map((p) => p[clau])),
+  }));
+  const files = mostra.partits.map((p) => {
+    const color = /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : GRIS_LOCAL;
+    const dades = columnes.map(({ clau, maxim }) => {
+      const percent = maxim > 0 ? (p[clau] / maxim) * 100 : 0;
+      return `<td data-xifra="${p[clau]}">${xifra(p[clau])}<span aria-hidden="true" class="barra-ob"><i style="--valor:${percent.toFixed(3)}%"></i></span></td>`;
+    });
+    return `<tr style="--color:${color}"><th scope="row"><a href="partit/${escape(p.id)}/" title="${escape(p.nom)} a tot Catalunya">${escape(p.sigles)}</a></th>${dades.join("")}</tr>`;
+  });
   return `<section class="bloc" id="partits">
-    <h2><a href="partit/">Els partits</a></h2>
-    <ul class="marques">${mostra.partits
-      .map(
-        (p) => `<li><a href="partit/${escape(p.id)}/" title="${escape(p.nom)} a tot Catalunya">${sigla(p.sigles, {
-          brandId: p.id,
-          color: p.color,
-        })}<span class="compte"><b>${xifra(p.alcaldies)}</b> ${plural(p.alcaldies, "alcaldia", "alcaldies")} · <b>${xifra(
-          p.regidories,
-        )}</b> ${plural(p.regidories, "regidoria", "regidories")}</span></a></li>`,
-      )
-      .join("")}</ul>
+    <h2><a href="partit/">Els partits als ajuntaments</a></h2>
+    <p class="ob-nota" id="criteri-partits">El mapa agrupa les alcaldies per sigles. Aquí només comptem les que podem vincular a una llista del 2023 i els habitants d’aquests municipis.</p>
+    <table class="marques" aria-describedby="criteri-partits">
+      <caption class="nomes-lectors">Alcaldies, regidories i habitants dels municipis on cada partit té l’alcaldia. Cada columna té una escala pròpia.</caption>
+      <thead><tr><th scope="col">Partit</th>${columnes.map(({ nom, curt }) =>
+        `<th scope="col" data-ordre="${nom}"><span class="llarg">${nom}</span><abbr title="${nom}">${curt}</abbr></th>`).join("")}</tr></thead>
+      <tbody>${files.join("")}</tbody>
+    </table>
   </section>`;
 }
+
+/** La pàgina estàtica mostra totes les dades. El guió hi afegeix el filtre i l'ordre de la taula. */
+const OBSERVATORI_JS = `<script>
+(function(){
+  var filtre = document.getElementById("filtre-alcaldies");
+  if (filtre) {
+    var mapa = document.querySelector("#mana .minimapa");
+    var original = mapa.getAttribute("aria-label");
+    function ressalta(){
+      mapa.querySelectorAll("[data-forca]").forEach(function(cami){
+        cami.classList.toggle("atenuat", !!filtre.value && cami.dataset.forca !== filtre.value);
+      });
+      mapa.setAttribute("aria-label", filtre.value ? "Alcaldies destacades al mapa. " + filtre.selectedOptions[0].textContent : original);
+    }
+    filtre.addEventListener("change", ressalta);
+    filtre.hidden = false;
+    ressalta();
+  }
+  var taula = document.querySelector("#partits .marques");
+  if (!taula) return;
+  var cos = taula.tBodies[0];
+  var files = Array.from(cos.rows);
+  var caps = taula.querySelectorAll("th[data-ordre]");
+  caps.forEach(function(cap, index){
+    var boto = document.createElement("button");
+    boto.type = "button";
+    boto.setAttribute("aria-label", "Ordena per " + cap.dataset.ordre.toLowerCase());
+    while (cap.firstChild) boto.appendChild(cap.firstChild);
+    cap.appendChild(boto);
+    if (index === 0) cap.setAttribute("aria-sort", "descending");
+    boto.addEventListener("click", function(){
+      var creix = cap.getAttribute("aria-sort") === "descending";
+      caps.forEach(function(c){ c.removeAttribute("aria-sort"); });
+      cap.setAttribute("aria-sort", creix ? "ascending" : "descending");
+      files.slice().sort(function(a, b){
+        return (creix ? 1 : -1) * (Number(a.cells[index + 1].dataset.xifra) - Number(b.cells[index + 1].dataset.xifra));
+      }).forEach(function(fila){ cos.appendChild(fila); });
+    });
+  });
+})();
+</script>`;
 
 function blocComarques(mostra: PortadaMostra): string {
   if (mostra.comarques.length === 0) return "";
@@ -541,49 +477,52 @@ function blocComarques(mostra: PortadaMostra): string {
         ? `${sigla(c.forcaMes.sigles, { base: "./", brandId: c.forcaMes.brandId, color: colors.get(c.forcaMes.brandId) })}<span class="sec">${xifra(
             c.forcaMes.alcaldies,
           )} de ${xifra(c.municipis)}</span>`
-        : `<span class="sec">sense identificar</span>`;
+        : `<span class="sec pendent">Sense dades de partit · ${xifra(c.municipis)} municipis</span>`;
       return `<tr><th scope="row"><a href="c/${escape(c.slug)}/">${escape(c.nom)}</a></th>
         <td>${xifra(c.municipis)}</td><td>${xifra(c.habitants)}</td><td class="mana-cela">${mana}</td></tr>`;
     })
     .join("");
   return `<section class="bloc" id="comarques">
-    <h2><a href="c/">Les comarques</a></h2>
-    <div class="taula-desplacable"><table class="comarques-taula">
-      <thead><tr><th scope="col">Comarca</th><th scope="col">Municipis</th><th scope="col">Habitants</th><th scope="col">Qui hi mana més</th></tr></thead>
+    <h2><a href="c/">Les comarques més poblades</a></h2>
+    <table class="comarques-taula">
+      <thead><tr><th scope="col">Comarca</th><th scope="col">Municipis</th><th scope="col">Habitants</th><th scope="col">Més alcaldies</th></tr></thead>
       <tbody>${files}</tbody>
-    </table></div>
-    <p class="mes"><a href="c/">les ${xifra(mostra.comptes.comarques)} comarques</a></p>
+    </table>
+    <p class="mes"><a href="c/">Totes les ${xifra(mostra.comptes.comarques)} comarques</a></p>
   </section>`;
 }
 
 function blocPreguntes(mostra: PortadaMostra): string {
   if (mostra.preguntes.length === 0) return "";
-  const jugables = mostra.preguntes.filter((p) => p.jugable).length;
+  const llista = (jugable: boolean, text: string): string => {
+    const preguntes = mostra.preguntes.filter((p) => p.jugable === jugable);
+    if (preguntes.length === 0) return "";
+    return `<details>
+      <summary>${text} (${xifra(preguntes.length)})</summary>
+      <ul class="xips">${preguntes.map((p) =>
+        `<li><a class="xip" href="preguntes/${escape(p.slug)}/${jugable ? "prova/" : ""}">${escape(p.nom)}</a></li>`
+      ).join("")}</ul>
+    </details>`;
+  };
+  const proves = llista(true, "Tria un municipi per respondre");
   return `<section class="bloc" id="preguntes">
-    <h2><a href="preguntes/">Respon les preguntes</a></h2>
-    <p class="entrada-bloc">Les preguntes de la brúixola, escrites llegint les actes del ple de
-    ${xifra(mostra.preguntes.length)} ${plural(mostra.preguntes.length, "municipi", "municipis")}${
-      jugables > 0 ? `; a ${xifra(jugables)} ja es poden respondre.` : "."
-    }</p>
-    <ul class="xips">${mostra.preguntes
-      .map((p) =>
-        p.jugable
-          ? `<li><a class="xip jugable" href="preguntes/${escape(p.slug)}/prova/">${escape(p.nom)} <small>respon</small></a></li>`
-          : `<li><a class="xip" href="preguntes/${escape(p.slug)}/">${escape(p.nom)}</a></li>`,
-      )
-      .join("")}</ul>
+    ${catalunya(80, "felic", null)}
+    <h2><a href="preguntes/">Què hauries votat al ple?</a></h2>
+    <p>${proves ? "Compara les teves respostes amb el vot dels grups municipals." : "Consulta les preguntes que preparem a partir de les actes dels plens."}</p>
+    ${proves}
+    ${llista(false, "Consulta els esborranys")}
   </section>`;
 }
 
 function blocCompara(mostra: PortadaMostra): string {
   if (mostra.comparacions.length === 0) return "";
   return `<section class="bloc" id="compara">
-    <h2><a href="comparador/">Compara</a></h2>
+    <h2><a href="comparador/">Compara municipis</a></h2>
     <ul class="comparacions">${mostra.comparacions
       .map(
-        (c) => `<li><a href="comparador/?m=${escape(c.slugs.join(","))}"><b>${escape(c.titol)}</b><span>${c.noms
+        (c) => `<li><a href="comparador/?m=${escape(c.slugs.join(","))}"><b>${c.noms
           .map(escape)
-          .join(" · ")}</span></a></li>`,
+          .join(" · ")}</b><span>${escape(c.titol)}</span></a></li>`,
       )
       .join("")}</ul>
   </section>`;
@@ -602,30 +541,28 @@ function liniaEns(ens: readonly DadesEns[] | undefined): string {
     diputacions > 0 ? `${xifra(diputacions)} ${diputacions === 1 ? "diputació" : "diputacions"}` : null,
     consells > 0 ? `${xifra(consells)} ${consells === 1 ? "consell comarcal" : "consells comarcals"}` : null,
   ].filter(Boolean);
-  return `<p class="linia"><a href="ens/">Diputacions i consells comarcals</a> <span>${parts.join(
-    " · ",
-  )}: qui els presideix i quins diners reparteixen</span></p>`;
+  return `<p class="linia"><a href="ens/">Diputacions i consells comarcals</a> <span>${parts.join(" · ")}</span></p>`;
 }
 
 function blocLinies(comptes: ComptesPortada, mostra: PortadaMostra, ens?: readonly DadesEns[]): string {
   const linies = [
     mostra.amb
-      ? `<p class="linia"><a href="amb/">L'Àrea Metropolitana</a> <span>${xifra(mostra.amb.municipis)} municipis · ${milions(
+      ? `<p class="linia"><a href="amb/">Àrea Metropolitana de Barcelona</a> <span>${xifra(mostra.amb.municipis)} municipis · ${milions(
           mostra.amb.habitants,
         )} habitants</span></p>`
       : "",
     liniaEns(ens),
     comptes.trajectoria !== null
-      ? `<p class="linia"><a href="trajectoria/">D'on surten els que manen</a> <span>${xifra(
+      ? `<p class="linia"><a href="trajectoria/">Trajectòries polítiques</a> <span>${xifra(
           comptes.trajectoria,
-        )} persones que han passat de l'ajuntament al Parlament, al Congrés, al Senat, a una diputació o al Govern</span></p>`
+        )} persones amb càrrecs fora de l’ajuntament</span></p>`
       : "",
   ].join("");
-  return linies ? `<section class="bloc linies">${linies}</section>` : "";
+  return linies ? `<section class="bloc linies"><h2>Més enllà de l’ajuntament</h2>${linies}</section>` : "";
 }
 
 /**
- * L'Observatori en xifres, al costat del títol: cada xifra és la porta de la
+ * L'Observatori en xifres, sota el títol: cada xifra és la porta de la
  * pàgina que la desplega. Surt a les dues versions de la portada perquè només
  * necessita els recomptes, que `portada-ara.ts` també té; les de zero no
  * surten, com els blocs que no tenen res a ensenyar.
@@ -636,7 +573,7 @@ function xifres(comptes: ComptesPortada): string {
     ["c/", comptes.comarques, "comarques"],
     ["partit/", comptes.partits, "partits"],
     ["ranquings/", METRIQUES.length, "rànquings"],
-    ["preguntes/", comptes.conjuntsPreguntes, "pobles amb preguntes"],
+    ["preguntes/", comptes.conjuntsPreguntes, "municipis amb preguntes"],
   ];
   const items = linies
     .filter(([, n]) => n > 0)
@@ -655,9 +592,9 @@ function seccions(comptes: ComptesPortada, ens?: readonly DadesEns[]): string {
     ["c/", "Les comarques"],
     ...(comptes.conjuntsPreguntes > 0 ? [["preguntes/", "Les preguntes"] as [string, string]] : []),
     ["comparador/", "El comparador"],
-    ...(comptes.amb ? [["amb/", "L'Àrea Metropolitana"] as [string, string]] : []),
+    ...(comptes.amb ? [["amb/", "Àrea Metropolitana de Barcelona"] as [string, string]] : []),
     ...(ens && ens.length > 0 ? [["ens/", "Diputacions i consells comarcals"] as [string, string]] : []),
-    ...(comptes.trajectoria !== null ? [["trajectoria/", "D'on surten els que manen"] as [string, string]] : []),
+    ...(comptes.trajectoria !== null ? [["trajectoria/", "Trajectòries polítiques"] as [string, string]] : []),
   ];
   return `<nav aria-label="Seccions de l'Observatori"><ul class="seccions">${enllacos
     .map(([on, text]) => `<li><a class="navega" href="${on}">${escape(text)}</a></li>`)
@@ -674,14 +611,13 @@ export function renderPortada(
   mostra?: PortadaMostra,
   ens?: readonly DadesEns[],
 ): string {
+  const eines = mostra ? blocCompara(mostra) + blocPreguntes(mostra) : "";
   const cos = mostra
     ? [
         blocMunicipis(mostra),
-        blocQuiMana(mostra),
+        eines ? `<div class="ob-eines">${eines}</div>` : "",
         blocPartits(mostra),
         blocComarques(mostra),
-        blocPreguntes(mostra),
-        blocCompara(mostra),
         blocLinies(comptes, mostra, ens),
       ].join("\n")
     : seccions(comptes, ens);
@@ -695,7 +631,7 @@ export function renderPortada(
    * llegeix `?q=` de l'adreça i obre el diàleg amb el que hi ha escrit.
    */
   const url = `${SITE}/observatori/`;
-  const descripcio = `Qui mana als ${xifra(comptes.municipis)} municipis de Catalunya, què s'hi ha votat des del 1979 i què en diuen els comptes. ${xifra(comptes.comarques)} comarques, ${xifra(comptes.partits)} partits, ${METRIQUES.length} rànquings i dades obertes.`;
+  const descripcio = `Alcaldies, pressupostos i resultats electorals des del 1979 als ${xifra(comptes.municipis)} municipis de Catalunya. ${xifra(comptes.comarques)} comarques, ${xifra(comptes.partits)} partits, ${METRIQUES.length} rànquings i dades obertes.`;
   const cap = capSeo({
     titol: `Observatori municipal: ${xifra(comptes.municipis)} municipis de Catalunya`,
     descripcio,
@@ -719,29 +655,24 @@ ${capcalera("./", "portada")}
 ${cercador("./")}
 
 <main id="contingut">
-  <section class="portada">
-    <div class="presenta">${catalunya(150, "felic", null)}<div>
-      <p class="micro">Poble a poble</p>
+  <section class="ob-entrada">
+    <div>
       <h1>Observatori municipal</h1>
-    </div></div>
-    <p class="entrada">Qui mana a cada un dels <b>${xifra(comptes.municipis)} municipis</b> de Catalunya, què s'hi
-    ha votat des del 1979 i què en diuen els comptes, amb la font de cada xifra al costat.</p>
-    <p class="cerca-poble"><button type="button" class="obre-cerca" data-obre-cerca hidden>${LUPA}<span>Escriu el nom del teu poble</span></button>
-      <a href="els947.html">o busca'l a la llista dels ${xifra(comptes.municipis)}</a></p>
-    ${xifres(comptes)}
+      <p class="entrada">Qui governa, en què gasta els diners i què s’ha votat des del 1979 als <b>${xifra(comptes.municipis)} municipis</b> de Catalunya.</p>
+      <p class="cerca-poble"><button type="button" class="obre-cerca" data-obre-cerca hidden>${LUPA}<span>Cerca municipis i persones</span></button>
+        <a href="els947.html">Tots els municipis</a></p>
+    </div>
+    ${mostra && mostra.quiMana.length > 0 ? blocQuiMana(mostra) : catalunya(216, "felic", null)}
   </section>
-
+  ${xifres(comptes)}
   ${cos}
-
   <section class="bloc fonts">
-    <h2>Per què això i no un portal de dades</h2>
-    <p>El 23 de maig del 2027 hi ha eleccions municipals. La pregunta que volem que es pugui
-    respondre és <b>«què han fet aquests quatre anys al meu poble i què m'hi jugo»</b>, i una dada
-    que no ajuda a decidir un vot no entra, per bona que sigui.</p>
-    <p class="baixa">Tot el que hi ha aquí es pot <a href="dades/">baixar en CSV i JSON</a>.</p>
+    <h2>Dades obertes</h2>
+    <p class="baixa"><a href="dades/">Descarrega les dades en CSV i JSON</a><a href="dades/#fonts">Consulta les fonts</a></p>
   </section>
 </main>
 ${peu("./", generatedAt)}
+${mostra ? OBSERVATORI_JS : ""}
 ${GRAFICS_JS}
 </body></html>`;
 }

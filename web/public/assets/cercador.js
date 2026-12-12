@@ -4,6 +4,18 @@
   if (!dialeg || typeof dialeg.showModal !== "function") return;
   var camp = dialeg.querySelector("#cerca-camp");
   var caixa = dialeg.querySelector(".cerca-resultats");
+  var tanca = dialeg.querySelector(".cerca-tanca");
+  var estat = dialeg.querySelector("[role=status]");
+  var accio = dialeg.querySelector(".cerca-accio");
+  var es = document.documentElement.lang === "es";
+  if (es) {
+    dialeg.setAttribute("aria-label", "Buscar en el Observatorio");
+    camp.setAttribute("aria-label", "Buscar");
+    camp.setAttribute("placeholder", "Municipio o nombre");
+    caixa.setAttribute("aria-label", "Resultados");
+    tanca.setAttribute("aria-label", "Cerrar la búsqueda");
+    tanca.textContent = "Cerrar";
+  }
   // El camí fins a /observatori/ el porta el diàleg, no el guió: així el mateix
   // fitxer serveix des d'una fitxa («../../») i des de la landing («/observatori/»).
   var BASE = dialeg.getAttribute("data-base") || "/observatori/";
@@ -14,8 +26,10 @@
   var boto = document.createElement("button");
   boto.type = "button";
   boto.className = "obre-cerca";
-  boto.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 L21 21"/></svg><span>Cerca</span>';
-  boto.setAttribute("aria-label", "Cerca un municipi, una persona o un bloc");
+  boto.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 L21 21"/></svg><span>' + (es ? "Buscar" : "Cerca") + '</span>';
+  boto.setAttribute("aria-label", dialeg.getAttribute("aria-label"));
+  boto.setAttribute("aria-haspopup", "dialog");
+  boto.setAttribute("aria-keyshortcuts", "/ Control+k Meta+k");
   var ranura = document.querySelector(".capcalera .ranura-cerca");
   var capcalera = document.querySelector(".capcalera");
   if (ranura) ranura.appendChild(boto);
@@ -35,14 +49,9 @@
   var classifica = function classifica(q,tots,quants){var puntuats=[];for(var i=0;i<tots.length;i++){var qual=qualitat(tots[i].k,q);if(qual>0)puntuats.push({c:tots[i],p:qual*8+TIPUS[tots[i].m]})}puntuats.sort(function(a,b){return b.p-a.p||b.c.w-a.c.w||a.c.t.localeCompare(b.c.t,"ca")});var triats=[];var vistos={};for(var j=0;j<puntuats.length&&triats.length<quants;j++){var seu=puntuats[j].c;var id=seu.m+" "+seu.i;if(vistos[id])continue;vistos[id]=true;triats.push(seu)}return triats};
   var adrecaEns = function adrecaEns(tipus,slug){return tipus==="diputacio"?`diputacio/${slug}/`:`c/${slug}/consell/`};
 
-  // Els blocs d'aquesta pàgina surten de l'índex, quan la pàgina en té.
-  var blocs = [].map.call(document.querySelectorAll(".index a[href^='#']"), function(a){
-    var t = a.textContent.trim();
-    return { text: t, k: clau(t), on: a.getAttribute("href") };
-  });
-
+  var blocs = [];
   var dades = null, electes = null, alcaldies = null;
-  var baixant = false, baixantElectes = false, baixantAlcaldies = false;
+  var baixant = false;
   var comarques = [], tots = [];
 
   /**
@@ -64,7 +73,7 @@
         // La clau del municipi ja ve feta del generador; la de l'alcaldia no,
         // perquè el nom de la persona hi va tal com el publica la font.
         tots.push({ m: "Municipi", k: m[i].k, t: m[i].n, w: m[i].h, i: i });
-        if (m[i].a) tots.push({ m: "Alcaldia", k: clau(m[i].a), t: m[i].a, w: m[i].h, i: i });
+        if (m[i].a) tots.push({ m: "Alcaldia", k: clau(m[i].a), t: m[i].a, w: m[i].h, i: i, lloc: m[i].k });
       }
       comarques = [];
       var perComarca = {};
@@ -100,72 +109,71 @@
         for (i = 0, n = electes.cand.length; i < n; i++) {
           var sigles = electes.sig[electes.cand[i][0]];
           tots.push({ m: "Candidatura", k: clau(sigles), t: sigles,
-                      w: m[electes.cand[i][1]].h, i: i });
+                      w: m[electes.cand[i][1]].h, i: i, lloc: m[electes.cand[i][1]].k });
         }
         for (i = 0, n = electes.reg.length; i < n; i++) {
           tots.push({ m: "Regidor", k: clau(electes.reg[i][0]), t: electes.reg[i][0],
-                      w: m[electes.reg[i][1]].h, i: i });
+                      w: m[electes.reg[i][1]].h, i: i, lloc: m[electes.reg[i][1]].k });
         }
       }
       if (alcaldies) {
         for (i = 0, n = alcaldies.alc.length; i < n; i++) {
           tots.push({ m: "Exalcaldia", k: clau(alcaldies.alc[i][0]), t: alcaldies.alc[i][0],
-                      w: m[alcaldies.alc[i][1]].h, i: i });
+                      w: m[alcaldies.alc[i][1]].h, i: i, lloc: m[alcaldies.alc[i][1]].k });
         }
       }
     }
   }
 
-  function baixa(){
-    if (dades || baixant) return;
+  // Una baixada fallida no equival a un índex buit. En reintentar només
+  // demanem els índexs que falten i mantenim disponibles els que ja tenim.
+  async function llegeix(url, claus){
+    try {
+      var resposta = await fetch(url);
+      if (!resposta.ok) return null;
+      var index = await resposta.json();
+      return Array.isArray(index.sig) && claus.every(function(k){ return Array.isArray(index[k]); }) ? index : null;
+    } catch (e) { return null; }
+  }
+  async function baixa(){
+    if (baixant || (dades && electes && alcaldies)) return;
     baixant = true;
-    fetch(BASE + "cerca.json").then(function(r){ return r.json(); }).then(function(d){
-      dades = d; baixant = false; refes(); pinta(); baixaElectes();
-    }).catch(function(){ baixant = false; dades = { sig: [], mun: [], par: [] }; refes(); pinta(); });
-  }
-
-  function baixaElectes(){
-    if (electes || baixantElectes) return;
-    baixantElectes = true;
-    fetch(BASE + "cerca-electes.json").then(function(r){ return r.json(); }).then(function(d){
-      electes = d;
+    if (!dades) {
+      dades = await llegeix(BASE + "cerca.json", ["mun", "par"]);
+      refes(); pinta();
+    }
+    if (dades && !electes) {
+      electes = await llegeix(BASE + "cerca-electes.json", ["reg", "cand"]);
+      refes(); pinta();
+    }
+    if (dades && !alcaldies) {
+      alcaldies = await llegeix(BASE + "cerca-alcaldies.json", ["alc"]);
       refes();
-      // Només es repinta si qui busca no ha triat res encara: canviar-li la
-      // llista sota els dits mentre baixa amb les fletxes seria pitjor que
-      // esperar-se a la pulsació següent.
-      if (tria <= 0) pinta();
-      baixaAlcaldies();
-    }).catch(function(){ /* sense electes la cerca continua fent la seva feina */ baixaAlcaldies(); });
-  }
-
-  // El tercer fitxer, darrere del segon: qui ha tingut l'alcaldia i avui no
-  // seu al ple. Va últim perquè és la pregunta que menys gent fa.
-  function baixaAlcaldies(){
-    if (alcaldies || baixantAlcaldies) return;
-    baixantAlcaldies = true;
-    fetch(BASE + "cerca-alcaldies.json").then(function(r){ return r.json(); }).then(function(d){
-      alcaldies = d;
-      refes();
-      if (tria <= 0) pinta();
-    }).catch(function(){ /* sense les alcaldies d'abans, la cerca continua */ });
+    }
+    baixant = false;
+    pinta();
   }
 
   // Els noms venen de dades obertes i no d'aquí: escapar-los és el que impedeix
   // que un nom amb un signe rar es converteixi en marques dins de la llista.
   function net(t){
-    return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function municipis(n){
+    return n + (es ? (n === 1 ? " municipio" : " municipios") : (n === 1 ? " municipi" : " municipis"));
   }
 
   /** D'un candidat a la fila que es veu: mena, títol, context i on va. */
   function fila(f){
     var m;
     if (f.m === "Bloc") {
-      return { mena: "Bloc", text: f.t, sub: "en aquesta pàgina", on: blocs[f.i].on };
+      return { mena: es ? "Sección" : "Secció", text: f.t, sub: es ? "En esta página" : "En aquesta pàgina", on: blocs[f.i].on };
     }
     if (f.m === "Municipi") {
       m = dades.mun[f.i];
-      return { mena: "Municipi", text: m.n, on: BASE + "m/" + m.s + "/",
-               sub: m.c + " · " + m.h.toLocaleString("ca-ES") + " habitants" };
+      return { mena: es ? "Municipio" : "Municipi", text: m.n, on: BASE + "m/" + m.s + "/",
+               sub: m.c + " · " + m.h.toLocaleString("ca-ES") + (es ? " habitantes" : " habitants") };
     }
     if (f.m === "Alcaldia") {
       m = dades.mun[f.i];
@@ -175,33 +183,26 @@
       // han arribat, o quan l'alcaldia no té pàgina, es va a l'apartat
       // d'alcaldies del seu municipi, que és on hi ha el que en sabem.
       var propia = (electes && electes.alc[f.i]) || (alcaldies && alcaldies.act[f.i]) || null;
-      return { mena: "Alcaldia", text: m.a,
-               sub: "alcaldia " + de(m.n) + (m.g === null ? "" : " · " + dades.sig[m.g]),
+      return { mena: es ? "Alcaldía" : "Alcaldia", text: m.a,
+               sub: m.n + (m.g === null ? "" : " · " + dades.sig[m.g]),
                on: BASE + "m/" + m.s + "/" + (propia || "#alcaldies") };
     }
     if (f.m === "Comarca") {
       var c = comarques[f.i];
       return { mena: "Comarca", text: c.nom,
-               sub: c.quants + (c.quants === 1 ? " municipi" : " municipis"),
+               sub: municipis(c.quants),
                on: BASE + "c/" + slugify(c.nom) + "/" };
     }
     if (f.m === "Partit") {
       var p = dades.par[f.i];
-      // El dia que hi hagi pàgina per marca, aquest camí ha de ser el seu. Avui
-      // el mapa de forces és l'única pàgina que respon «on mana aquesta gent»,
-      // que és el que busca qui escriu «ERC», i enviar a una adreça que encara
-      // no existeix seria pitjor que enviar a una que en diu una part.
-      // Les fitxes de partit les escriu partit.ts a /observatori/partit/<id>/.
-      // Quan es va escriure aquest guió encara no existien i els resultats de
-      // partit anaven a parar al mapa de forces, que era el més semblant.
-      return { mena: "Partit", text: p[0],
-               sub: p[2] + (p[2] === 1 ? " alcaldia" : " alcaldies"),
+      return { mena: es ? "Partido" : "Partit", text: p[0],
+               sub: p[2] + (es ? (p[2] === 1 ? " alcaldía" : " alcaldías") : (p[2] === 1 ? " alcaldia" : " alcaldies")),
                on: BASE + "partit/" + p[1] + "/" };
     }
     if (f.m === "Ens") {
       var en = dades.ens[f.i];
-      return { mena: en[1] === "diputacio" ? "Diputació" : "Consell", text: en[0],
-               sub: en[4] + (en[4] === 1 ? " municipi" : " municipis"),
+      return { mena: en[1] === "diputacio" ? (es ? "Diputación" : "Diputació") : (es ? "Consejo" : "Consell"), text: en[0],
+               sub: municipis(en[4]),
                on: BASE + adrecaEns(en[1], en[2]) };
     }
     if (f.m === "Candidatura") {
@@ -218,44 +219,92 @@
       // mateixa regla que el títol de la seva fitxa. Els anys i les sigles del
       // mandat més recent vénen escrits de l'índex.
       var carrec = x[4] === 2 ? "alcaldessa " : x[4] === 1 ? "alcalde " : "a l'alcaldia ";
-      return { mena: "Alcaldia", text: x[0],
-               sub: carrec + de(m.n) + " · " + x[2] + (x[3] < 0 ? "" : " · " + alcaldies.sig[x[3]]),
+      return { mena: es ? "Alcaldía" : "Alcaldia", text: x[0],
+               sub: (es ? m.n : carrec + de(m.n)) + " · " + x[2] + (x[3] < 0 ? "" : " · " + alcaldies.sig[x[3]]),
                on: BASE + "m/" + m.s + "/" + (alcaldies.exa[f.i] || "alcaldia/" + slugify(x[0]) + "/") };
     }
     var r = electes.reg[f.i];
     m = dades.mun[r[1]];
-    return { mena: "Regidor", text: r[0],
+    return { mena: es ? "Concejal" : "Regidor", text: r[0],
              sub: m.n + (r[2] < 0 ? "" : " · " + electes.sig[r[2]]),
              on: BASE + "m/" + m.s + "/regidor/" + (electes.exr[f.i] || slugify(r[0])) + "/" };
   }
 
-  var tria = -1, files = [];
+  // «Martí Girona» o «ERC Badalona»: donem prioritat als noms complets i
+  // després busquem les sigles o el nom dins el municipi. El lloc pot tenir
+  // més d'un mot i, com en la cerca normal, admet un prefix i un article.
+  function resultats(q){
+    if (!q) return [];
+    var llista = classifica(q, tots, 24);
+    for (var i = q.indexOf(" "); i > 0 && llista.length < 24; i = q.indexOf(" ", i + 1)) {
+      var lloc = clau(q.slice(i + 1));
+      if (lloc.length < 2) continue;
+      var locals = tots.filter(function(f){ return f.lloc && f.lloc.startsWith(lloc); });
+      var nom = q.slice(0, i);
+      var coincidencies = classifica(nom, locals, 24);
+      // Dins del municipi, «Martí» sencer precedeix «Martínez».
+      function sencer(f){ return (" " + f.k + " ").includes(" " + nom + " "); }
+      coincidencies.sort(function(a,b){ return Number(sencer(b)) - Number(sencer(a)); });
+      llista = llista.concat(coincidencies);
+    }
+    // Qui té l'alcaldia pot sortir també com a regidor. Conservem només
+    // el primer resultat si totes dues files obren exactament la mateixa fitxa.
+    var vistos = new Set(), sortida = [];
+    for (var j = 0; j < llista.length && sortida.length < 13; j++) {
+      var f = fila(llista[j]);
+      if (vistos.has(f.on)) continue;
+      vistos.add(f.on);
+      sortida.push(f);
+    }
+    return sortida;
+  }
+
+  var tria = -1, files = [], triat = false;
   function pinta(){
-    var q = clau(camp.value);
-    files = q.length > 0 ? classifica(q, tots, 12).map(fila) : [];
-    tria = files.length > 0 ? 0 : -1;
-    camp.setAttribute("aria-expanded", files.length > 0 ? "true" : "false");
-    if (q.length === 0) {
-      caixa.innerHTML = "<p class=\"cerca-buit\">Escriu el nom d'un poble, d'una persona del ple, d'un alcalde d'ara o d'abans, o d'un partit; o una paraula per trobar-la en aquesta pàgina.</p>";
-      camp.removeAttribute("aria-activedescendant");
-      return;
+    if (!dialeg.open) return;
+    var q = clau(camp.value.slice(0, 120));
+    var error = !baixant && (!dades || !electes || !alcaldies);
+    var missatge = "";
+    // Si l'usuari ja es mou amb les fletxes, no li canviem la llista sota
+    // els dits en arribar més dades. La següent pulsació de text la refarà.
+    if (!triat) {
+      files = resultats(q);
+      tria = files.length > 0 ? 0 : -1;
+      caixa.hidden = !files.length;
+      camp.setAttribute("aria-expanded", files.length ? "true" : "false");
+      caixa.innerHTML = files.slice(0, 12).map(function(f, i){
+        return '<a class="cerca-fila' + (i === 0 ? " tria" : "") + '" tabindex="-1" role="option" id="cerca-op-' + i +
+          '" aria-selected="' + (i === 0 ? "true" : "false") + '" href="' + net(f.on) + '">' +
+          '<span class="mena">' + net(f.mena) + '</span>' +
+          '<span class="qui"><b>' + net(f.text) + '</b><span>' + net(f.sub) + '</span></span></a>';
+      }).join("");
+      caixa.scrollTop = 0;
+      if (files.length) camp.setAttribute("aria-activedescendant", "cerca-op-0");
+      else camp.removeAttribute("aria-activedescendant");
     }
-    if (files.length === 0) {
-      caixa.innerHTML = '<p class="cerca-buit">' + (dades === null ? "Carregant els 947 municipis…" : "Cap resultat.") + '</p>';
-      camp.removeAttribute("aria-activedescendant");
-      return;
+    if (error) {
+      missatge = dades ? (es ? "Faltan resultados." : "Falten resultats.")
+                       : (es ? "No se ha podido cargar el buscador." : "No s’ha pogut carregar el cercador.");
+    } else if (!q) {
+      missatge = es ? "Prueba con apellido y municipio" : "Prova amb el cognom i el municipi";
+    } else if (baixant) {
+      missatge = es ? "Buscando…" : "Cercant…";
+    } else if (!files.length) {
+      missatge = es ? "Sin resultados. Prueba con menos palabras." : "Cap resultat. Prova amb menys paraules.";
+    } else if (files.length > 12) {
+      missatge = es ? "Primeros 12 resultados. Añade el municipio." : "Primers 12 resultats. Afegeix el municipi.";
+    } else {
+      missatge = files.length + (es ? (files.length === 1 ? " resultado" : " resultados")
+                                    : (files.length === 1 ? " resultat" : " resultats"));
     }
-    caixa.innerHTML = files.map(function(f, i){
-      return '<a class="cerca-fila' + (i === 0 ? " tria" : "") + '" role="option" id="cerca-op-' + i +
-        '" aria-selected="' + (i === 0 ? "true" : "false") + '" href="' + f.on + '">' +
-        '<span class="mena">' + net(f.mena) + '</span>' +
-        '<span class="qui"><b>' + net(f.text) + '</b><span>' + net(f.sub) + '</span></span></a>';
-    }).join("");
-    camp.setAttribute("aria-activedescendant", "cerca-op-0");
+    estat.textContent = missatge;
+    accio.hidden = !error && !!q;
+    accio.textContent = error ? (es ? "Reintentar" : "Torna-ho a provar") : "Martí Girona";
   }
   function mou(d){
     var nodes = caixa.querySelectorAll(".cerca-fila");
     if (!nodes.length) return;
+    triat = true;
     if (nodes[tria]) { nodes[tria].classList.remove("tria"); nodes[tria].setAttribute("aria-selected", "false"); }
     tria = (tria + d + nodes.length) % nodes.length;
     nodes[tria].classList.add("tria");
@@ -272,10 +321,24 @@
   function obre(text){
     if (!dialeg.open) dialeg.showModal();
     camp.value = typeof text === "string" ? text : "";
-    pinta(); baixa(); camp.focus();
+    triat = false;
+    baixa(); pinta(); camp.focus();
     if (camp.value && camp.setSelectionRange) camp.setSelectionRange(camp.value.length, camp.value.length);
   }
   boto.addEventListener("click", obre);
+  tanca.addEventListener("click", function(){ dialeg.close(); });
+  dialeg.addEventListener("click", function(e){
+    if (e.target === dialeg) dialeg.close();
+  });
+  accio.addEventListener("click", function(){
+    if (!baixant && (!dades || !electes || !alcaldies)) obre(camp.value);
+    else obre("Martí Girona");
+  });
+  // Un enllaç a una secció no canvia de document. Cal tancar el diàleg
+  // per deixar a la vista i accessible l'apartat de destinació.
+  caixa.addEventListener("click", function(e){
+    if (e.target.closest('a[href^="#"]') && !e.metaKey && !e.ctrlKey && !e.shiftKey) dialeg.close();
+  });
   // Les caselles que una pàgina posa al seu contingut —la landing en té una de
   // gran al primer bloc— són camps de debò dins d'un formulari: sense guió
   // porten a la portada de l'Observatori amb «?q=» i el que s'hi ha escrit;
@@ -286,6 +349,13 @@
   // pàgina existeixi: les caselles i els botons propis es lliguen quan el
   // document ja és sencer, o tots els de dins del <main> es quedarien amagats.
   function lligaPropis(){
+    // A les fitxes el guió va abans de l'índex. Fins que el document no
+    // està sencer, encara no es poden trobar els enllaços a les seccions.
+    blocs = [].map.call(document.querySelectorAll(".index a[href^='#'], main h3.subtitol[id]"), function(a){
+      var t = a.textContent.trim();
+      return { text: t, k: clau(t), on: a.getAttribute("href") || "#" + a.id };
+    });
+    refes(); pinta();
     var camps = document.querySelectorAll("[data-cerca-camp]");
     for (var c = 0; c < camps.length; c++) {
       (function(extern){
@@ -306,19 +376,21 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", lligaPropis);
   else lligaPropis();
-  camp.addEventListener("input", pinta);
-  dialeg.addEventListener("keydown", function(e){
+  camp.addEventListener("input", function(){ triat = false; pinta(); });
+  camp.addEventListener("keydown", function(e){
+    if (e.isComposing) return;
     if (e.key === "ArrowDown") { e.preventDefault(); mou(1); }
     else if (e.key === "ArrowUp") { e.preventDefault(); mou(-1); }
     else if (e.key === "Enter") {
+      e.preventDefault();
       var n = caixa.querySelectorAll(".cerca-fila")[tria];
-      if (n) { e.preventDefault(); window.location.href = n.getAttribute("href"); }
+      if (n) n.click();
     }
   });
   // La barra inclinada obre la cerca, com a tot arreu; no si s'està escrivint.
   document.addEventListener("keydown", function(e){
     var dins = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || "");
-    if (!dialeg.open && !dins && (e.key === "/" || (e.key === "k" && (e.metaKey || e.ctrlKey)))) {
+    if (!dialeg.open && !dins && !e.defaultPrevented && !e.target.isContentEditable && (e.key === "/" || (e.key === "k" && (e.metaKey || e.ctrlKey)))) {
       e.preventDefault(); obre();
     }
   });

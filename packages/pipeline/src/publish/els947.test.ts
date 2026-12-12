@@ -294,7 +294,7 @@ describe("renderEls947", () => {
    */
   it("cap enllaç de la pàgina acaba amb la fletxa «→»", () => {
     expect(html.slice(html.indexOf("<body"))).not.toMatch(/→\s*<\/a>/);
-    expect(html).toContain('<a class="prova-enllac" href="mapa/">Els mateixos 947, al mapa</a>');
+    expect(html).toContain('<a class="prova-enllac" href="mapa/">Mapa d’alcaldies</a>');
     expect(html).toContain('rel="noopener">Ves a jugar a els947.cat</a>');
   });
 
@@ -339,17 +339,24 @@ describe("renderEls947", () => {
   });
 
   it("diu que la mediana és una posició i no una nota", () => {
-    expect(html).toContain("no si això està bé o malament");
+    expect(html).toContain("El municipi del mig marca la mediana");
     expect(html).toContain("cap veredicte de gestió");
   });
 
   it("la primera menció d'els947.cat ja diu que el joc és d'algú altre", () => {
     const primera = html.indexOf("els947.cat");
     const context = html.slice(primera - 400, primera + 200).replace(/\s+/g, " ");
-    expect(context).toMatch(/d'una altra gent|d'algú altre/);
-    expect(context).toContain("no tenim cap relació");
-    // I el guinyo del final es manté amb el mateix sentit.
-    expect(html).toContain("No hi tenim res a veure");
+    expect(context).toContain("És un projecte independent de quivoto.");
+    expect(primera).toBeGreaterThan(html.indexOf("</form>", html.indexOf('<form class="tauler"')));
+  });
+
+  it("deixa les xifres disponibles sense obligar a passar per vuit targetes abans de filtrar", () => {
+    const inici = html.indexOf('<details class="resum-947">');
+    const fi = html.indexOf('</details>', inici);
+    const resum = html.slice(inici, fi);
+    expect(resum).toContain('<summary>Els municipis en xifres</summary>');
+    expect(resum.match(/<li>/g)).toHaveLength(8);
+    expect(fi).toBeLessThan(html.indexOf('<form class="tauler"'));
   });
 
   it("porta la mascota i les seves animacions", () => {
@@ -513,7 +520,7 @@ describe("la renda per persona, la dada que faltava per comparar pobles", () => 
   it("i diu quants la tenen, perquè l'INE en tapa uns quants", () => {
     const html = renderEls947(ambRenda, "2026-08-30", new Set());
     expect(html).toContain("secret estadístic");
-    expect(html).toContain(`La renda per persona la tenen ${ambRenda.length}`);
+    expect(html).toContain(`L’INE publica la renda per persona de ${ambRenda.length}`);
   });
 });
 
@@ -587,7 +594,7 @@ describe("ordenar la llista", () => {
 
   it("cap ordre no es presenta com un rànquing de gestió", () => {
     expect(html).toContain("rànquing de gestió");
-    expect(html).toContain("un forat no és un zero");
+    expect(html).toContain("Els municipis sense dades van al final i no compten com a zero");
     for (const o of ORDRES) {
       expect(o.avall).not.toMatch(/millor|pitjor|bo|dolent|rànquing/i);
       expect(o.amunt).not.toMatch(/millor|pitjor|bo|dolent|rànquing/i);
@@ -633,7 +640,7 @@ describe("quants municipis queden a cada filtre", () => {
   });
 
   it("la pàgina explica què vol dir la xifra de cada casella", () => {
-    expect(html).toContain("quants dels que ara es veuen hi entrarien");
+    expect(html).toContain("quants municipis quedarien si hi afegissis aquell filtre");
   });
 });
 
@@ -718,7 +725,7 @@ describe("el filtre de la llista no és el cercador del web", () => {
   it("es diu «cerca-llista» i diu el que fa", () => {
     expect(html).toContain('<div class="cerca-llista">');
     expect(html).toContain('<label class="nomes-lectors" for="cerca">Filtra els 947</label>');
-    expect(html).toContain('placeholder="Filtra la llista: esplugues, la seu…"');
+    expect(html).toContain('placeholder="Municipi o comarca"');
     // I el diàleg compartit continua hi sent, amb el seu nom.
     expect(html).toContain('<dialog class="cercador"');
   });
@@ -773,6 +780,7 @@ describe("«?partit=»: on mana cada marca", () => {
 
   it("sense JavaScript la llista és sencera: el xip neix amagat i el filtre no talla res", () => {
     expect(html).toContain('id="nomes-partit" hidden');
+    expect(cssPropi(html)).toContain(".nomes-partit[hidden]{display:none}");
     expect(cssPropi(html)).not.toContain('[data-b');
   });
 });
@@ -945,16 +953,18 @@ describe("el calaix de filtres", () => {
   const html = renderEls947(files, "2026-10-27", new Set(files.map((f) => f.s)));
 
   it("els filtres, l'ordre i la nota van dins d'un <details> plegat de sortida", () => {
-    const calaix = html.slice(html.indexOf('<details class="calaix-947"'), html.indexOf("</details>"));
+    const inici = html.indexOf('<details class="calaix-947"');
+    const fi = html.indexOf("</details>", inici);
+    const calaix = html.slice(inici, fi);
     expect(html).toContain('<details class="calaix-947" id="calaix">');
     expect(calaix).toContain('id="f-majoria"');
     expect(calaix).toContain('id="o-pob"');
-    expect(calaix).toContain("El municipi del mig és el que queda al mig");
+    expect(calaix).toContain("El municipi del mig marca la mediana");
     // Tancat a l'HTML: sense JavaScript, al mòbil, la llista surt a la primera pantalla.
     expect(html).not.toContain('<details class="calaix-947" id="calaix" open');
     // El recompte i «Treu-ho tot» queden a fora, a la vista, encara que el calaix estigui tancat.
     expect(calaix).not.toContain('id="recompte"');
-    expect(html.indexOf('id="recompte"')).toBeGreaterThan(html.indexOf("</details>"));
+    expect(html.indexOf('id="recompte"')).toBeGreaterThan(fi);
   });
 
   it("el resum fa 44 px i té el focus visible", () => {
@@ -1013,12 +1023,12 @@ describe("el calaix de filtres", () => {
   });
 });
 
-describe("la fila d'una línia al mòbil", () => {
+describe("la fila compacta al mòbil", () => {
   const html = renderEls947(ambRenda, "2026-10-27", new Set(ambRenda.map((f) => f.s)));
   const css = cssPropi(html);
   const mobil = css.slice(css.indexOf("@media (max-width:640px){"));
 
-  it("la fila és una línia de 56 px: nom, habitants, cara i sigla", () => {
+  it("la fila fa un mínim de 56 px: nom, habitants, cara i sigla", () => {
     expect(mobil).toContain(".fila{display:flex;align-items:center;gap:0 10px;padding:6px 0;min-height:56px}");
     expect(mobil).toContain(".fila .lloc,.fila .dades{display:none}");
   });
@@ -1028,10 +1038,13 @@ describe("la fila d'una línia al mòbil", () => {
     expect(mobil).not.toMatch(/\.qui-mana\{display:none/);
   });
 
-  it("una sigla llarga es talla en una línia i no desborda la pantalla", () => {
+  it("les sigles es llegeixen senceres i les candidatures llargues guanyen una línia", () => {
     const regla = mobil.slice(mobil.indexOf(".fila .mana .sigla{"), mobil.indexOf("}", mobil.indexOf(".fila .mana .sigla{")));
-    expect(regla).toContain("text-overflow:ellipsis");
-    expect(regla).toContain("max-width:8.5em");
+    expect(regla).not.toContain("ellipsis");
+    expect(regla).not.toContain("overflow:hidden");
+    expect(regla).toContain("white-space:normal");
+    expect(regla).toContain("overflow-wrap:anywhere");
+    expect(mobil).toContain(".fila:has(.sigla.llarga) .mana{flex-basis:100%;max-width:100%");
     expect(regla).toContain("min-height:30px");
   });
 

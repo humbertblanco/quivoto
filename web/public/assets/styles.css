@@ -1,6 +1,4 @@
-/* quivoto — full d'estil únic. Identitat "el veïnat".
-   Estructura: bandes de color a tota amplada, composició asimètrica,
-   adhesius lleugerament girats i una targeta d'afirmació real com a peça central. */
+/* quivoto — Identitat "el veïnat". Portada, cronologia i brúixola. */
 
 :root{
   --paper:#FBF7EE; --paper-2:#FFFFFF; --ink:#1E1B2E; --ink-suau:#6B6680;
@@ -21,7 +19,7 @@ html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{
   margin:0;background:var(--paper);color:var(--ink);
   font-family:var(--text);font-size:17px;line-height:1.55;
-  -webkit-font-smoothing:antialiased;overflow-x:hidden;position:relative;
+  -webkit-font-smoothing:antialiased;position:relative;
 }
 /* gra de paper, molt subtil */
 body::before{
@@ -36,11 +34,11 @@ h2{font-size:clamp(1.9rem,4.6vw,3rem)}
 h3{font-size:1.1rem;font-weight:800;letter-spacing:-.01em}
 p{margin:0 0 var(--e2)}
 a{color:inherit;text-underline-offset:3px;text-decoration-thickness:2px}
-a:hover{color:var(--coral)}
+a:hover{color:var(--coral-text)}
 img,svg{max-width:100%}
 .salta{position:absolute;left:-9999px;background:var(--ink);color:var(--paper);padding:var(--e1) var(--e2);z-index:99}
 .salta:focus{left:0}
-:focus-visible{outline:3px solid var(--coral);outline-offset:3px;border-radius:4px}
+:focus-visible{outline:3px solid var(--coral-text);outline-offset:3px;border-radius:4px}
 .nomes-lectors{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ocult{position:absolute;left:-9999px;height:0;overflow:hidden}
 
@@ -133,56 +131,153 @@ img,svg{max-width:100%}
   .capcalera .obre-menu{padding:0 12px 0 13px;gap:7px}
 }
 
-/* ---------- hero ---------- */
-.hero{max-width:var(--ample);margin:0 auto;padding:var(--e4) var(--e3) var(--e5)}
-/* El rètol de sobre un títol, com «.micro» a estil.ts: en minúscula, sense
-   espaiat, i prou gran per llegir-lo. Abans anava en majúscules espaiades i en
-   coral, que sobre el paper es queda a 2,9:1; al hero porta el coral germà. */
-.micro{font-size:.88rem;font-weight:700;letter-spacing:0;line-height:1.4;color:var(--ink-suau);margin:0 0 var(--e2)}
-.hero .micro{color:var(--coral-text)}
-.hero h1{margin-bottom:var(--e3);max-width:14ch}
-.hero-cos{display:grid;gap:var(--e3);align-items:start}
-@media(min-width:900px){
-  .hero-cos{grid-template-columns:1.15fr .85fr;gap:var(--e5)}
-  .hero h1{max-width:none}
+/* La portada. Una plaça, una cerca i tres camins per entrar a l’Observatori. */
+[hidden]{display:none!important}
+.marca{font-size:2rem}
+.capcalera{padding-block:17px;border-bottom:1px solid var(--vora)}
+.capcalera .obre-cerca{margin-right:0}
+.capcalera .menu{gap:15px}
+.capcalera .menu a{font-size:.875rem}
+.capcalera .menu a:hover,.hero-links a:hover,.data-vot:hover{color:var(--coral-text)}
+@media(max-width:1179px) and (min-width:721px){
+  .capcalera{padding-block:10px 0;gap:2px 16px}
+  .capcalera .menu{order:1;flex:1 1 100%;margin-left:0;gap:0 12px;justify-content:space-between}
+  .capcalera .menu a{font-size:clamp(.76rem,1.52vw,.88rem)}
+  .capcalera .ranura-cerca{margin-left:auto}
 }
-.entrada{font-size:1.2rem;max-width:48ch}
-.hero-mascota{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--e2);padding-top:var(--e2)}
-.segell{
-  transform:rotate(-3deg);background:var(--ink);color:var(--paper);border-radius:var(--r-max);
-  padding:10px 20px;font-size:.84rem;font-weight:800;line-height:1.2;white-space:nowrap;
+@media(max-width:720px){
+  .capcalera{padding:10px 18px}
+  .capcalera.amb-plec .menu{max-height:calc(100dvh - 70px);overflow:auto}
 }
-@media(max-width:520px){.segell{white-space:normal;text-align:center}}
-
-/* La casella gran del hero: obre el cercador compartit (assets/cercador.js,
-   escrit per cercador.ts) amb el que s'hi escriu. Mateix traç que la casella
-   del diàleg —vora de 2,5 px, ombra dura, la lupa a l'esquerra— perquè qui
-   hi escriu i veu obrir-se el diàleg entengui que és la mateixa cosa. El camp
-   de dins no té vora pròpia: el marc és el formulari, i el focus es pinta al
-   marc amb :focus-within perquè no quedin dos anells. L'amplada no passa mai
-   del contenidor: a 360 px la casella és la columna sencera i no sobresurt. */
-/* «max-width» i no «width:min(100%,34rem)»: dins d'una columna de graella, el
-   34rem comptava com a amplada mínima i a 390 px estirava tota la columna del
-   hero més enllà de la pantalla. */
-.cerca-hero{display:flex;align-items:center;gap:12px;max-width:34rem;min-width:0;
-  margin:0 0 var(--e3);padding:0 16px;min-height:60px;background:var(--paper-2);color:var(--ink);
-  border:2.5px solid var(--ink);border-radius:var(--r-m);box-shadow:4px 4px 0 var(--ink);cursor:text}
-.cerca-hero label{display:inline-flex;flex:none;color:var(--ink);line-height:0}
-.cerca-hero input{flex:1 1 auto;min-width:0;border:0;background:none;font:inherit;font-size:1.05rem;
-  font-weight:700;color:var(--ink);outline:none;padding:15px 0;-webkit-appearance:none;appearance:none}
-.cerca-hero input::placeholder{color:var(--ink-suau);font-weight:600;opacity:1}
-.cerca-hero:focus-within{outline:3px solid var(--coral);outline-offset:3px}
-@media(max-width:420px){.cerca-hero input{font-size:1rem}}
-/* A 360 px el text de la casella perdia l'última lletra. */
-@media(max-width:380px){.cerca-hero{gap:10px;padding:0 14px}.cerca-hero input{font-size:.94rem}}
-
-/* formulari ràpid del hero */
-.form-rapid{margin-top:var(--e3);max-width:30rem}
-.form-rapid .fila{display:flex;gap:8px;flex-wrap:wrap}
-.form-rapid input[type=email]{
-  flex:1 1 14rem;font:inherit;font-size:1rem;padding:14px 18px;
-  border:2.5px solid var(--ink);border-radius:var(--r-max);background:var(--paper-2);color:var(--ink);
+@media(max-width:390px){
+  .capcalera{padding-inline:14px}
+  .marca{font-size:1.55rem}
+  .capcalera .idioma{font-size:.75rem}
+  .capcalera .obre-menu{padding:0 8px;gap:6px}
 }
+.hero,.dues,.dreceres{max-width:var(--ample);margin:auto;padding-inline:24px;display:grid;align-items:center}
+.hero{grid-template-columns:1fr 1.09fr;gap:18px;padding-block:clamp(38px,5vw,75px) clamp(30px,4vw,60px)}
+.hero-text{min-width:0}
+.data-vot,.sobre{display:inline-flex;align-items:center;gap:9px;font-size:.95rem;line-height:1.4;font-weight:800}
+.data-vot{text-decoration:none;margin-bottom:21px}
+.data-vot svg{color:var(--coral-text)}
+.hero h1{font-size:clamp(3.2rem,7.1vw,5.55rem);line-height:.96;letter-spacing:-.028em}
+.hero h1 span{white-space:nowrap;position:relative;display:inline-block}
+.hero h1 span::after{content:"";position:absolute;inset:auto -3% -7% -2%;height:13%;z-index:-1;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 13' preserveAspectRatio='none'%3E%3Cpath fill='%23E2735A' d='M1 8Q78 -6 218 5L239 10Q230 13 202 11Q110 5 5 13Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+:lang(es) .hero h1{font-size:clamp(3rem,6.6vw,5rem)}
+.entrada{font-size:clamp(1.05rem,1.55vw,1.23rem);max-width:43ch;line-height:1.46;margin:28px 0 26px;text-wrap:pretty}
+.vila{width:100%;height:auto;overflow:visible}
+.vila .vol{transform-origin:250px 145px;animation:vol .42s cubic-bezier(.34,1.5,.64,1) both}
+.vila .bus{transition:transform .42s cubic-bezier(.4,0,.2,1)}
+.vila .sol{transform-origin:448px 106px;transition:transform .42s cubic-bezier(.4,0,.2,1)}
+.hero:focus-within .bus,.vila:hover .bus{transform:translateX(42px)}
+.hero:focus-within .sol,.vila:hover .sol{transform:rotate(22.5deg)}
+@keyframes vol{from{transform:translate(-23px,20px) rotate(-13deg)}to{transform:none}}
+.cerca-hero{display:flex;align-items:center;gap:14px;max-width:490px;padding:7px 8px 7px 20px;
+  background:white;border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px var(--ink)}
+.cerca-hero label{display:flex;flex:none}
+.cerca-hero input{flex:1;min-width:0;width:100%;padding:0;min-height:44px;font:inherit;font-weight:700;color:inherit;
+  appearance:none;border:none;background:none;outline:none}
+.cerca-hero input::placeholder{font-weight:600;opacity:1;color:#635f74}
+.cerca-hero:focus-within{outline:3px solid var(--coral-text);outline-offset:4px}
+.anar,.temps-urna button{flex:none;display:inline-grid;place-items:center;min-height:44px;min-width:44px;
+  padding:0;background:transparent;color:inherit;border:0;border-radius:10px;cursor:pointer}
+.anar{background:var(--coral);border:2px solid var(--ink)}
+.anar:hover,.temps-urna button:enabled:hover{background:var(--ink);color:var(--paper)}
+.hero-links{display:flex;flex-wrap:wrap;column-gap:22px;margin-top:12px;font-size:.9rem;font-weight:800}
+.hero-links a{display:inline-flex;align-items:center;min-height:44px;text-decoration-thickness:1px;text-underline-offset:4px}
+.dreceres{grid-template-columns:repeat(3,1fr);padding-block:23px 34px;border-top:1.5px solid var(--ink)}
+.dreceres a{display:flex;gap:16px;align-items:center;color:var(--ink);font:800 clamp(1.1rem,1.8vw,1.45rem)/1.1 var(--display);
+  text-decoration:none;letter-spacing:-.025em;padding-inline:clamp(14px,2.4vw,36px);min-height:64px}
+.dreceres a:first-child{padding-left:0}
+.dreceres a:last-child{padding-right:0}
+.dreceres a+a{border-left:1px solid #c8c3bf}
+.dreceres a svg,.dreceres a span[aria-hidden]{flex:none;display:flex}
+.dreceres a>svg:last-child{width:21px;margin-left:auto;transform:rotate(-40deg);transition:transform .12s}
+.dreceres a:hover>svg:last-child{transform:translate(3px,-3px) rotate(-40deg)}
+.dreceres a:hover .icona{transform:rotate(-8deg)}
+.dues a:hover,.dreceres a:hover span{color:var(--ink);text-decoration:underline;text-decoration-color:var(--coral);text-decoration-thickness:3px}
+.dues{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(36px,6vw,100px);padding-block:clamp(46px,6vw,84px)}
+.dues>div{min-width:0}
+.dues h2{font-size:clamp(2.35rem,4.4vw,3.55rem);line-height:1;letter-spacing:-.026em;max-width:16ch;margin-bottom:20px;text-wrap:balance}
+.sobre{margin:0 0 18px}
+.dues h2+p{font-size:1.15rem;max-width:40ch;line-height:1.48;text-wrap:pretty}
+.dues a{font-weight:800}
+.historia{background:var(--menta);border-block:2px solid var(--ink)}
+#temps-tria{display:grid;gap:5px;margin:0 0 12px;max-width:395px}
+#temps-tria label{font-size:.88rem;font-weight:800}
+#temps-muni{display:block;width:100%;min-width:0;max-width:100%;color:var(--ink);background:white;
+  padding:10px 14px;font:700 1.06rem/1.3 var(--text);border:2px solid var(--ink);border-radius:10px;min-height:50px}
+#temps-fitxa{display:inline-block;font-size:.95rem;line-height:1.4;padding-block:10px}
+.historia .dues:has(#temps-grafic:not([hidden])){min-height:610px}
+.temps-urna{background:var(--paper);border:2.5px solid var(--ink);border-radius:20px;box-shadow:5px 5px var(--ink);
+  padding:16px clamp(18px,3vw,34px) 25px}
+.temps-cap,.temps-slider,.escala-text{display:flex;align-items:center;justify-content:space-between}
+.temps-cap h3{font-size:1.45rem;text-wrap:pretty;overflow-wrap:anywhere}
+#temps-copia{margin-right:-10px}
+#temps-play{margin-left:auto}
+#temps-play[aria-pressed=false] .pausa,#temps-play[aria-pressed=true] .play{display:none}
+.temps-cap h3{margin-right:8px}
+.hemicicle{position:relative;max-width:330px;margin:16px auto 0}
+#temps-seients{display:block;width:100%;overflow:visible;fill:white;stroke:var(--ink);stroke-width:2}
+#temps-seients circle{transform-box:fill-box;transform-origin:center}
+#temps-seients .ple{fill:var(--coral)}
+#temps-any{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font:900 clamp(1.55rem,3vw,2.1rem)/1 var(--display);letter-spacing:-.03em}
+.temps-primera{display:grid;grid-template-columns:1fr auto;align-items:end;column-gap:12px;margin:20px 0 10px;
+  padding-block:14px;border-block:1px solid #ccc9c4}
+.temps-primera span{grid-column:1/-1;font-size:.84rem;font-weight:800}
+.temps-primera span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;border-radius:50%;
+  border:1.5px solid var(--ink);background:var(--coral)}
+.temps-primera strong{font:800 1.3rem/1.1 var(--display);overflow-wrap:anywhere}
+.temps-primera b{font-size:.94rem}
+.temps-slider{gap:16px}
+.temps-slider button{border:2px solid;border-radius:50%}
+.temps-slider button:disabled{opacity:.35;cursor:default}
+#temps-menys svg{transform:rotate(180deg)}
+.temps-slider>div{flex:1}
+#temps-cursor{width:100%;height:44px;cursor:pointer;accent-color:var(--ink);margin:0;display:block}
+.temps-anys{display:flex;justify-content:space-between;margin-top:-9px;font:700 .85rem/1 var(--display)}
+.temps-font,#temps-estat{font-size:.875rem;font-weight:600;margin:18px 0 0}
+#temps-estat{margin:0 0 10px;overflow-wrap:anywhere}
+.exemple-text a{display:inline-flex;align-items:center;gap:10px;min-height:44px}
+.exemple-text a svg{flex:none;width:18px}
+.prova-avis{font-size:.95rem;max-width:40ch}
+.prova{background:white;border:2.5px solid var(--ink);border-radius:20px;box-shadow:5px 5px var(--lavanda);padding:clamp(18px,3vw,36px)}
+.prova-barra{height:6px;margin-bottom:22px;border-radius:6px;overflow:hidden;background:#eeeafc}
+.prova-barra i{display:block;height:100%;background:var(--ink);transition:transform .24s cubic-bezier(.4,0,.2,1);transform-origin:left;transform:scaleX(0)}
+.etiqueta-muni{font-size:.9rem;font-weight:800;margin-bottom:10px}
+.afirmacio{font:800 clamp(1.25rem,2.3vw,1.7rem)/1.14 var(--display);letter-spacing:-.02em;text-wrap:pretty;min-height:4.6em}
+.cares{display:flex;justify-content:space-between;gap:5px}
+.cara-boto{flex:1;min-height:44px;min-width:0;border:0;background:none;color:inherit;padding:0;cursor:pointer;border-radius:50%;display:grid;place-items:center}
+.cara-boto svg{width:100%;max-width:66px}
+.escala-text{margin-top:5px;line-height:1.35;font-size:.8rem;font-weight:700}
+.cares[hidden]+.escala-text{display:none}
+.peu-exemple{margin:0;color:#59556e;font-size:.85rem}
+.prova-torna{display:block;padding:0;min-height:44px;border:0;background:transparent;font:700 .88rem var(--text);color:inherit;text-decoration:underline;cursor:pointer}
+.prova-torna:disabled{visibility:hidden}
+.prova-fet .prova-titol{font-size:1.55rem}
+.prova-accions .boto{color:var(--ink)}
+.prova-grups{list-style:none;margin:0 0 var(--e3);padding:0;display:grid;gap:14px}
+.prova-grups li{display:grid;gap:3px}
+.prova-cap{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:10px;
+  font-size:.9rem;font-weight:800;line-height:1.2}
+.prova-sub{font-size:.72rem;font-weight:700;color:var(--ink-suau);margin-bottom:3px}
+.prova-pct{font-family:var(--display);font-weight:900;font-size:1.15rem;letter-spacing:-.03em}
+.prova-bar{display:block;height:14px;border:2.5px solid var(--ink);border-radius:var(--r-max);
+  background:var(--paper);overflow:hidden}
+.prova-bar i{display:block;height:100%;background:var(--lavanda)}
+.prova-grups li.cap .prova-bar i{background:var(--coral)}
+.prova-nota,.prova-mes{font-size:.84rem;line-height:1.5;color:var(--ink-suau);margin:0 0 var(--e2)}
+.prova-detall{border-top:2px dashed var(--vora);border-bottom:2px dashed var(--vora);
+  padding:var(--e2) 0;margin:0 0 var(--e2)}
+.prova-detall summary{cursor:pointer;font-weight:800;font-size:.88rem}
+.prova-detall ol{margin:var(--e2) 0 0;padding-left:1.15rem;display:grid;gap:var(--e2)}
+.prova-detall li{font-size:.82rem;line-height:1.45}
+.prova-detall b{display:block;font-weight:800;margin-bottom:4px}
+.prova-teva,.prova-ple{display:block;color:var(--ink-suau)}
+.prova-accions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--e2);margin:0}
+.prova-altres{font-weight:800;font-size:.88rem}
 .boto{
   display:inline-block;background:var(--coral);color:var(--paper);border:2.5px solid var(--ink);
   border-radius:var(--r-max);padding:13px 26px;font:inherit;font-weight:800;font-size:1rem;cursor:pointer;
@@ -198,103 +293,65 @@ img,svg{max-width:100%}
 .resposta.ok{background:var(--menta);color:var(--ink);display:inline-block;padding:7px 15px;border-radius:var(--r-max)}
 .resposta.error{background:var(--ink);color:var(--paper);display:inline-block;padding:7px 15px;border-radius:var(--r-max)}
 
-/* ---------- banda de xifres ---------- */
-.xifres-banda{background:var(--ink);color:var(--paper);padding:var(--e4) var(--e3)}
-/* L'amplada del hero (l'ample menys els dos marges): a l'escriptori les xifres
-   comencen a la mateixa ratlla que el títol, i no 24 px més a l'esquerra. */
-.cinta{max-width:calc(var(--ample) - 2 * var(--e3));margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr);gap:var(--e3)}
-@media(min-width:760px){.cinta{grid-template-columns:repeat(4,1fr)}}
-.xifra{display:flex;flex-direction:column;gap:2px}
-.xifra b{font-family:var(--display);font-weight:900;font-size:clamp(2.6rem,6vw,4rem);line-height:.9;letter-spacing:-.04em;color:var(--menta)}
-.xifra span{font-size:.9rem;color:rgba(251,247,238,.75);max-width:16ch}
-
-/* ---------- el veïnat, en cinta ---------- */
-.parada{padding:var(--e5) 0 var(--e4)}
-.parada-text{max-width:var(--ample);margin:0 auto var(--e4);padding:0 var(--e3)}
-.parada-text h2{max-width:18ch;margin-bottom:var(--e2)}
-.parada-text p{max-width:52ch;color:var(--ink-suau);font-size:1.05rem}
-.veinat-cinta{
-  list-style:none;margin:0;padding:0 var(--e3) var(--e2);display:flex;gap:var(--e2);
-  overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
+.boto,.boto:hover{color:var(--ink)}
+.boto-clar,.boto-clar:hover{color:white;background:var(--ink);border-color:var(--ink);border-radius:12px;box-shadow:none}
+.final{background:var(--presec);border-top:2px solid var(--ink)}
+.final .dues{padding-block:60px 70px}
+.final h2{font-size:clamp(2.1rem,3.6vw,2.8rem)}
+.final+.peu-complet,body:has(.final) .peu-complet{margin-top:0}
+.camps{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+.camp{min-width:0;font-size:.9rem;font-weight:800}
+.camp input{display:block;width:100%;border:2px solid var(--ink);background:white;color:var(--ink);
+  min-height:48px;padding:8px 12px;margin-top:4px;font:600 1rem var(--text);border-radius:10px}
+.final .boto{margin-top:16px}
+.resposta:empty{display:none}
+.micro{font-size:.9rem;color:var(--ink-suau);font-weight:700}
+@media(max-width:960px){
+  .dreceres a{gap:9px;padding-inline:16px;font-size:1.14rem}
+  .dreceres .icona{width:42px}
+  .hero-links{column-gap:15px;font-size:.85rem}
+  .camps{grid-template-columns:1fr}
+  .temps-primera{grid-template-columns:1fr;row-gap:5px}
+  .data-vot{font-size:.86rem}
+  .cerca-hero{gap:9px;padding-left:13px}.cerca-hero input{font-size:1rem}
 }
-@media(min-width:1100px){.veinat-cinta{flex-wrap:wrap;justify-content:center;overflow:visible;max-width:var(--ample);margin:0 auto}}
-.veinat-cinta li{
-  flex:none;scroll-snap-align:center;width:104px;
-  display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;
-  font-size:.74rem;font-weight:800;
-  background:var(--paper-2);border:2px solid var(--ink);border-radius:var(--r-m);
-  padding:14px 6px;transform:rotate(var(--gir,0deg));
-  box-shadow:3px 3px 0 var(--ink);transition:transform .16s ease;
+@media(max-width:800px){
+  .hero,.dues{grid-template-columns:1fr;max-width:600px;gap:26px}
+  .hero{padding-block:35px 20px;gap:4px}
+  .hero h1{font-size:clamp(3.35rem,15.2vw,5.3rem)}
+  :lang(es) .hero h1{font-size:clamp(2.7rem,12.7vw,4.7rem)}
+  .data-vot{margin-bottom:20px}
+  .entrada{margin:22px 0}
+  .vila{max-width:440px;justify-self:center}
+  .dreceres{grid-template-columns:1fr;padding-block:0;max-width:600px}
+  .dreceres a{min-height:74px;padding:0;font-size:1.25rem;gap:16px}
+  .dreceres a+a{border:0;border-top:1px solid var(--vora)}
+  .dreceres .icona{width:46px}
+  .dues h2+p{font-size:1.05rem}
+  .dues h2{margin-bottom:15px}
+  .sobre{margin-bottom:12px}
+  .historia .dues,.historia .dues:has(#temps-grafic:not([hidden])){gap:10px;min-height:auto}
+  #temps-tria{max-width:none;margin:17px 0 4px}
+  .final .dues{padding-block:40px 68px;gap:5px}
 }
-.veinat-cinta li:hover{transform:rotate(0deg) translateY(-4px)}
-
-/* ---------- exemple d'afirmació ---------- */
-.exemple{
-  max-width:var(--ample);margin:0 auto;padding:var(--e5) var(--e3);
-  display:grid;gap:var(--e4);align-items:center;
+@media(max-width:480px){
+  .hero,.dues,.dreceres{padding-inline:19px}
+  .cerca-hero{padding:5px 5px 5px 12px;gap:8px}
+  .cerca-hero input{font-size:1rem}
+  .hero-links{font-size:.82rem;justify-content:space-between;gap:4px}
+  .temps-urna,.prova{margin-right:4px;border-radius:16px}
+  .temps-urna{padding:12px 16px 21px}
+  .temps-cap h3{font-size:1.25rem}
+  .temps-slider{gap:10px}
+  .escala-text{font-size:.75rem}
 }
-@media(min-width:960px){.exemple{grid-template-columns:.95fr 1.05fr;gap:var(--e5)}}
-.carta-afirmacio{
-  background:var(--paper-2);border:3px solid var(--ink);border-radius:var(--r-l);
-  padding:var(--e3);transform:rotate(-1.6deg);box-shadow:8px 8px 0 var(--lavanda);
+@media(max-width:359px){
+  .hero-links{font-size:.78rem}
+  .data-vot{font-size:.78rem}
+  .hero h1{font-size:3.05rem}
+  .cerca-hero label svg{display:none}
+  .cerca-hero{gap:0}
 }
-.etiqueta-muni{
-  display:inline-block;background:var(--menta);border-radius:var(--r-max);
-  padding:4px 12px;font-size:.8rem;font-weight:700;line-height:1.35;margin:0 0 var(--e2);
-}
-.afirmacio{font-family:var(--display);font-weight:800;font-size:clamp(1.35rem,3.3vw,1.75rem);line-height:1.14;letter-spacing:-.02em;text-wrap:pretty;margin-bottom:var(--e3)}
-.cares{display:flex;justify-content:space-between;gap:6px;margin-bottom:10px}
-.escala-text{margin:0;font-size:.72rem;color:var(--ink-suau);text-align:center}
-.evidencia{
-  margin:var(--e3) 0 0;padding-top:var(--e2);border-top:2px dashed var(--vora);
-  font-size:.88rem;color:var(--ink-suau);
-}
-.peu-exemple{margin:var(--e3) 0 0;font-size:.78rem;color:var(--ink-suau);text-align:center}
-.exemple-text h2{margin-bottom:var(--e2);max-width:16ch}
-.exemple-text>p{font-size:1.08rem;max-width:46ch;color:var(--ink-suau)}
-.passos{list-style:none;margin:var(--e3) 0 0;padding:0;display:grid;gap:var(--e2)}
-.passos li{display:flex;gap:var(--e2);align-items:flex-start}
-.passos b{
-  flex:none;width:34px;height:34px;border-radius:50%;background:var(--presec);
-  display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:1rem;
-}
-.passos h3{margin-bottom:2px}
-.passos p{margin:0;color:var(--ink-suau);font-size:.94rem}
-
-/* ---------- llista editorial ---------- */
-.dif{max-width:var(--ample);margin:0 auto;padding:var(--e4) var(--e3) var(--e5)}
-.dif h2{margin-bottom:var(--e3);max-width:20ch}
-/* Quatre raons, no quatre passos: sense els 01, 02, 03 de davant, que feien
-   creure que s'havien de llegir en ordre. */
-.editorial{list-style:none;margin:0;padding:0;display:grid;gap:0}
-@media(min-width:860px){.editorial{grid-template-columns:1fr 1fr;column-gap:var(--e5)}}
-.editorial li{padding:var(--e3) 0;border-top:2px solid var(--vora)}
-.editorial h3{font-size:1.25rem;margin-bottom:6px}
-.editorial p{margin:0;color:var(--ink-suau)}
-
-/* ---------- banda final ---------- */
-.final{background:var(--coral);color:var(--paper);padding:var(--e5) var(--e3)}
-.final-cos{max-width:38rem;margin:0 auto}
-.final h2{color:var(--paper);margin-bottom:var(--e1);max-width:18ch}
-.final .sub{color:rgba(251,247,238,.95);max-width:44ch}
-.final .consent a{color:var(--paper)}
-.camps{display:grid;gap:var(--e2);margin-bottom:var(--e1)}
-@media(min-width:620px){.camps{grid-template-columns:1.25fr 1fr}}
-.camp{display:flex;flex-direction:column;gap:6px}
-.camp .etiqueta{font-size:.92rem;font-weight:700}
-/* El botó no s'enganxa a la casella del consentiment. */
-.final .boto{margin-top:var(--e2)}
-.camp input{font:inherit;font-size:1rem;padding:14px 18px;border:2.5px solid var(--ink);border-radius:var(--r-max);background:var(--paper-2);color:var(--ink);width:100%}
-.final-mascota{display:flex;justify-content:center;margin-top:var(--e3)}
-.final-mascota .papereta{transform:rotate(4deg)}
-
-/* ---------- qui som i peu ----------
-   Es deia «.qui» i xocava amb el «.qui» de cada fila del cercador compartit
-   (cercador.css): les files sortien amb el farciment d'una secció sencera. */
-.qui-som{max-width:44rem;margin:0 auto;padding:var(--e5) var(--e3) var(--e4)}
-.qui-som h2{margin-bottom:var(--e2)}
-.qui-som p{font-size:1.05rem}
-.correu{font-weight:800;text-decoration:underline}
 .peu{border-top:2px solid var(--vora);padding:var(--e3);text-align:center;font-size:.85rem;color:var(--ink-suau)}
 .peu nav{margin-top:6px}
 /* El peu complet és la còpia del de l'Observatori (packages/pipeline/src/publish/peu.ts,
@@ -351,7 +408,7 @@ img,svg{max-width:100%}
 .papereta .cos{transform-box:fill-box;transform-origin:50% 90%;animation:flotar 5.5s ease-in-out infinite}
 .papereta .creu{stroke-dasharray:44;stroke-dashoffset:44;animation:dibuixar .7s .35s ease-out forwards}
 .icona{transition:transform .18s ease}
-.veinat-cinta li:hover .icona{transform:scale(1.08)}
+
 .cara-escala{transition:transform .18s ease;flex:1 1 0;min-width:0;height:auto}
 .cares .cara-escala:hover{transform:translateY(-4px) scale(1.08)}
 

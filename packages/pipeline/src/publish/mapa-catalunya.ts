@@ -72,8 +72,7 @@ type Capa = {
    * Amb vint-i-vuit capes, una llista plana és una tira on no es troba res; el
    * `<select>` les agrupa amb `<optgroup>` per la pregunta que responen —qui
    * governa, com es vota, qui hi viu, els diners— i les dels partits van al
-   * seu grup de sempre. A l'escriptori no canvia res: els botons continuen en
-   * les dues fileres d'abans i en el mateix ordre.
+   * seu grup de sempre, tant a l'escriptori com al mòbil.
    */
   grup: string;
   /**
@@ -1099,27 +1098,8 @@ ${capes.map((_, i) => `.mapa947[data-capa="${i}"] .clau-mapa[data-clau="${i}"]{d
 .clau-mapa text{fill:var(--ink);font-family:var(--text);font-weight:800}
 .clau-mapa .cap{font-family:var(--display);font-weight:900;font-size:32px}
 .clau-mapa .meta{fill:var(--ink-suau);font-weight:700}
-/* Els botons de les capes, a partir de 721 px. Fan de barra d'eines: el
-   tabulador entra a cada filera una sola vegada i les fletxes es mouen per
-   dins (vegeu el script), perquè vint-i-vuit parades de tabulador abans del
-   mapa eren una paret per a qui no fa servir ratolí. */
-.tries{display:flex;gap:8px;flex-wrap:wrap;margin:var(--e3) 0 0;padding:0}
-.tries button{font:inherit;font-weight:800;font-size:.85rem;cursor:pointer;background:var(--paper-2);
-  color:inherit;border:2.5px solid var(--ink);border-radius:var(--r-max);padding:9px 16px;min-height:44px;
-  box-shadow:var(--ombra)}
-.tries button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-/* La segona filera de botons, la dels partits, va sota la primera amb el seu
-   rètol: quinze sigles barrejades amb «Deute per habitant» serien una paret
-   on no es podria triar res. */
-.tries-cap{margin:var(--e3) 0 0}
-.tries-partits{margin-top:var(--e1)}
-/* El desplegable de les capes, per sota de 721 px. Els vint-i-vuit botons
-   ocupaven dues pantalles de mòbil abans del mapa: el lector havia de lliscar
-   per veure què pintaven. Un «select» natiu ocupa una línia, el sistema
-   l'obre a pantalla sencera amb els grups («optgroup») i és accessible sense fer
-   res. La fletxa es dibuixa amb vores i «currentColor» perquè giri sola en
-   fosc, i la lletra fa 16 px perquè l'iPhone no faci zoom en tocar-lo. */
-.mapa-tria{display:none;margin:0 0 var(--e2)}
+/* El mateix selector agrupat a totes les amplades. */
+.mapa-tria{margin:0 0 var(--e2)}
 .mapa-tria label{display:block;font-weight:800;font-size:.95rem;margin:0 0 6px}
 .mapa-tria-caixa{position:relative;color:var(--ink)}
 .mapa-tria select{appearance:none;-webkit-appearance:none;width:100%;min-height:48px;margin:0;
@@ -1172,14 +1152,33 @@ ${capes.map((_, i) => `.mapa947[data-capa="${i}"] .clau-mapa[data-clau="${i}"]{d
 /* El salt per sobre dels 947 enllaços del mapa: només es veu amb el focus. */
 .mapa-salta{position:absolute;left:-9999px;top:auto}
 .mapa-salta:focus{position:static;display:inline-block;margin:0 0 var(--e1);font-weight:800}
+/* La llegenda i els controls queden al costat del mapa, mai damunt. */
+@media (min-width:721px){
+  main#contingut{max-width:1140px}
+  .mapa-portada{padding-bottom:var(--e2)}
+  .mapa-portada .presenta{gap:var(--e2)}
+  .mapa-portada .papereta{width:72px;height:84px}
+  .mapa-portada h1{font-size:clamp(2.4rem,5vw,3.8rem)}
+  .mapa-portada .micro{margin-bottom:5px}
+  .mapa-portada .entrada{font-size:1.04rem;margin-top:12px}
+  .mapa-marc{display:grid;grid-template-columns:minmax(265px,33%) minmax(0,1fr);
+    gap:0 var(--e3);align-items:start;grid-template-rows:repeat(5,max-content) 1fr;
+    margin:var(--e2) 0 var(--e4);padding-top:var(--e3);border-top:2px solid var(--ink)}
+  .mapa-marc > *{grid-column:1;min-width:0}
+  .mapa-marc .mapa-llenc{grid-column:2;grid-row:1 / span 7}
+  .mapa-marc > h2{font-size:clamp(1.35rem,2.3vw,1.8rem);line-height:1.1;margin:8px 0 12px}
+  .mapa-marc .entrada-bloc{font-size:1rem;margin:0}
+  .mapa-marc .mapa-clau{margin-top:var(--e2)}
+  .mapa-clau-cap b{display:block}
+  .mapa-llegenda{gap:8px 14px}
+}
 /* Al mòbil, el mapa a la primera pantalla. L'ordre de lectura és el de
    l'escriptori i l'ordre de pantalla es capgira: el desplegable i el títol de
    la capa, el mapa, la clau a tocar del mapa i, després, el peu i la
    cobertura, que es llegeixen amb el mapa ja vist. La portada es fa una mica
    més curta, que cada línia que s'hi estalvia és un tros de mapa que puja. */
 @media (max-width:720px){
-  .tries,.tries-cap{display:none}
-  .mapa-tria{display:block;order:0}
+  .mapa-tria{order:0}
   .mapa-marc{display:flex;flex-direction:column;margin-top:var(--e2)}
   .mapa-marc > h2{order:1;font-size:1.3rem;line-height:1.2;margin:0 0 var(--e2)}
   .mapa-salta,.mapa-llenc{order:2}
@@ -1434,29 +1433,10 @@ export function renderMapaCatalunya(
     })
     .join("");
 
-  /*
-   * El botó porta el nom curt a la vista i el títol sencer per a qui llegeix
-   * amb veu: «Participació» sol no diu de quina votació, i el títol sí. El
-   * títol va dins del botó i amagat, i no com a «aria-label», perquè amb
-   * l'atribut el nom accessible deixaria de contenir el text que es veu i qui
-   * navega per veu no podria dir «Participació» per prémer-lo.
-   */
-  const boto = (c: (typeof capes)[number], i: number): string =>
-    `<button type="button" data-capa="${i}" aria-pressed="${i === 0 ? "true" : "false"}">${escape(c.boto)}<span class="nomes-lectors">: ${escape(c.titol)}</span></button>`;
-  // Les capes de partit van en una segona filera i es reconeixen per l'id;
-  // l'índex del botó és el de la llista sencera, que és el que llegeix «pinta».
   const esPartit = (c: Capa): boolean => c.id.startsWith("vots-");
-  const tries = capes.map((c, i) => (esPartit(c) ? "" : boto(c, i))).join("");
-  const triesPartits = capes.map((c, i) => (esPartit(c) ? boto(c, i) : "")).join("");
+  const ambPartits = capes.some(esPartit);
 
-  /*
-   * El desplegable del mòbil: les mateixes capes, agrupades per la pregunta
-   * que responen. Cada opció porta com a valor l'índex de la capa a la llista
-   * sencera —el mateix que els botons—, i els grups surten en l'ordre en què
-   * apareix la primera capa de cadascun, de manera que «Qui mana» continua
-   * sent la primera opció. El text de l'opció és el nom curt del botó; el
-   * títol llarg ja el diu l'encapçalament que hi ha just a sota.
-   */
+  // L'índex de cada opció és el de la capa abans d'agrupar-la per tema.
   const familiesDeCapes = [...new Set(capes.map((c) => c.grup))];
   const opcions = familiesDeCapes
     .map((grup) => {
@@ -1483,7 +1463,7 @@ export function renderMapaCatalunya(
   const llistaBotons =
     primeres.join(", ") +
     (restants > 0 ? ` i ${restants} ${restants === 1 ? "capa" : "capes"} més` : "") +
-    (triesPartits ? ", i on es vota més cada partit" : "");
+    (ambPartits ? ", i on es vota més cada partit" : "");
   const url = `${SITE}/observatori/mapa/`;
   const cap = capSeo({
     titol: `Mapa dels ${slugs.length} municipis`,
@@ -1526,17 +1506,8 @@ ${cercador("../")}
       <p class="micro">Tot Catalunya</p>
       <h1>El mapa dels 947</h1>
     </div></div>
-    <p class="entrada">Tria què vols veure-hi pintat: hi ha coses que en una llista de 947 files no
-    es veuen mai. Cada municipi porta a la seva fitxa.</p>
+    <p class="entrada">Tria un indicador i selecciona un municipi per obrir-ne la fitxa.</p>
   </section>
-
-  <div class="tries" id="tries" role="toolbar" aria-label="Què vols veure al mapa">${tries}</div>
-  ${
-    triesPartits
-      ? `<p class="micro tries-cap" id="tries-partits-cap">On es vota més cada partit</p>
-  <div class="tries tries-partits" id="tries-partits" role="toolbar" aria-labelledby="tries-partits-cap">${triesPartits}</div>`
-      : ""
-  }
 
   <div class="mapa-marc">
     <div class="mapa-tria">
@@ -1632,7 +1603,7 @@ ${cercador("../")}
         : ""
     }
     ${
-      triesPartits
+      ambPartits
         ? `<p class="nota">Les capes de cada partit són els vots a les seves llistes sobre els vots a
       candidatures de cada municipi —sense els nuls, i amb els blancs a part—, a les municipals del
       28 de maig del 2023 (Generalitat de Catalunya, <code>ntc4-rnwr</code>). Les candidatures
@@ -1724,15 +1695,6 @@ function pinta(i) {
   /* L'enllaç a la pàgina del partit, només a les capes que en tenen. */
   if (c.u) { enllac.querySelector('a').href = c.u[0]; enllac.querySelector('a').textContent = c.u[1]; }
   enllac.hidden = !c.u;
-  /* Els botons van en dues fileres i l'índex que mana és el que porten escrit,
-     no el lloc que ocupen: el primer botó de la segona filera és la capa dotze. */
-  var botons = document.querySelectorAll('.tries button');
-  for (var b = 0; b < botons.length; b++) botons[b].setAttribute('aria-pressed', Number(botons[b].getAttribute('data-capa')) === i ? 'true' : 'false');
-  for (var f = 0; f < fileres.length; f++) {
-    var premut = fileres[f].querySelector('button[aria-pressed="true"]');
-    if (premut) tabulable(fileres[f], premut);
-  }
-  /* El desplegable del mòbil diu la mateixa capa que els botons. */
   if (tria) tria.value = String(i);
   /* Si hi ha una fitxa oberta, passa a dir la xifra de la capa nova. */
   if (triat) { omple(triat); situa(triat); }
@@ -1746,34 +1708,6 @@ function esc(t) {
    de tots els gràfics (GRAFICS_JS, just a sota), que llegeix el «data-nom» i
    el «data-valor» de l'enllaç que «pinta» acaba d'escriure. */
 
-/* Les fileres de botons fan de barra d'eines: una sola parada de tabulador per
-   filera —el botó de la capa pintada, o el primer— i les fletxes, Inici i Fi
-   es mouen per dins; Retorn o l'espai pinten la capa. Es fa aquí i no a l'HTML
-   perquè sense script els botons no pinten res. */
-function tabulable(filera, boto) {
-  var bs = filera.querySelectorAll('button');
-  for (var k = 0; k < bs.length; k++) bs[k].tabIndex = bs[k] === boto ? 0 : -1;
-}
-var fileres = document.querySelectorAll('.tries');
-for (var t = 0; t < fileres.length; t++) {
-  tabulable(fileres[t], fileres[t].querySelector('button'));
-  fileres[t].addEventListener('click', function (e) {
-    var b = e.target.closest('button');
-    if (b) pinta(Number(b.dataset.capa));
-  });
-  fileres[t].addEventListener('keydown', function (e) {
-    var bs = Array.prototype.slice.call(this.querySelectorAll('button'));
-    var ara = bs.indexOf(document.activeElement);
-    if (ara === -1) return;
-    var nou = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? (ara + 1) % bs.length
-      : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? (ara - 1 + bs.length) % bs.length
-      : e.key === 'Home' ? 0 : e.key === 'End' ? bs.length - 1 : -1;
-    if (nou === -1) return;
-    e.preventDefault();
-    tabulable(this, bs[nou]);
-    bs[nou].focus();
-  });
-}
 var tria = document.getElementById('tria-capa');
 if (tria) tria.addEventListener('change', function () { pinta(Number(tria.value)); });
 
@@ -1885,7 +1819,7 @@ fitxa.querySelector('.mapa-fitxa-tanca').addEventListener('click', tanca);
 document.addEventListener('click', function (e) {
   var t = e.target;
   if (!triat || fitxa.contains(t) || svg.contains(t)) return;
-  if (t.closest && t.closest('.tries, .mapa-tria')) return;
+  if (t.closest && t.closest('.mapa-tria')) return;
   tanca();
 });
 pinta(0);

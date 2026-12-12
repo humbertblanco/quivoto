@@ -1,0 +1,44 @@
+# quivoto.cat · Auditoria del 12 de desembre de 2026
+
+## Què trobava el lector
+
+Una persona que arriba a través d'un cercador pot aterrar directament en una fitxa d'electe o d'ajuntament. Allà ha de poder reconèixer on és, entendre qui governa i trobar les fonts sense haver de passar per la portada.
+
+| Problema observat | Canvi aplicat | Com comprovar-lo |
+|---|---|---|
+| Portada llarga, amb crides repetides i un recompte antic de proves | Una pregunta d'entrada, cerca i tres accessos directes. Una sola alta. La cobertura de la prova surt de les dades generades. | Cercar un municipi, un nom i un partit amb municipi. Comprovar el recompte a l'Observatori. |
+| La informació detallada ocupava desenes de pantalles | Resum municipal i selector de temes. El menú permet passar a la fitxa sencera. | Obrir [Badalona](https://quivoto.cat/observatori/m/badalona/), canviar a Diners, tornar enrere i imprimir. |
+| Es podia confondre guanyar les eleccions amb tenir l'alcaldia | La [cronologia](https://quivoto.cat/?municipi=badalona&any=1979#historia) representa la llista més votada i les regidories. L'historial d'alcaldies és independent. | El 1979 mostra 12 de 27 regidories per al PSUC. El 2023 en mostra 18 per al PP. |
+| El mapa i les llistes requerien molta lectura abans de poder-los fer servir | El mapa permet triar l'indicador. La llista dels 947 agrupa els filtres i plega els totals. | Comprovar noms llargs, sigles, filtres i enllaços des del mòbil. |
+| Una consulta amb dos conceptes perdia resultats | La cerca admet nom o candidatura amb municipi i distingeix errors de càrrega de l'absència de coincidències. | Cercar «PSC Badalona» i «Martí Girona». Navegar amb fletxes i Retorn. |
+| La portada castellana assenyalava un altre domini | URL canònica de cada idioma al domini propi, variants recíproques i imatges de xarxes diferenciades. | Revisar [la portada castellana](https://quivoto.cat/es/) i [el sitemap principal](https://quivoto.cat/sitemap.xml). |
+| Els mateixos estils es repetien en milers de fitxes | 17.548 documents comparteixen 21 fulls CSS amb nom derivat del contingut. | Verificar l'existència dels fulls abans de publicar els HTML i la resposta HTTP després. |
+
+## Què s'ha mesurat
+
+Comparació de l'anterior web públic amb la versió preparada. Mateix Chromium, tipografies carregades i moviment reduït. Alçada del document inicial en píxels CSS, amb la fitxa en la vista per defecte.
+
+| Pàgina i amplada | Abans | Després |
+|---|---:|---:|
+| Portada, 1.366 px | 5.985 | 2.783 |
+| Badalona, 1.380 px | 37.940 | 3.726 |
+| Badalona, 390 px | 55.957 | 5.663 |
+
+La portada en català passa de 60.899 a 39.955 bytes HTML. La fitxa de Badalona passa de 606.805 a 497.832 bytes HTML i carrega un full compartit a la primera visita. L'extracció estalvia 1.588.779.051 bytes en el conjunt estàtic de l'Observatori abans de la compressió HTTP. La millora de temps de càrrega dels visitants s'ha de mesurar amb dades de camp.
+
+## Controls i límits
+
+- La generació cobreix 947 municipis, 9.094 regidors, 2.626 candidatures i 30 conjunts de preguntes de prova. La brúixola encara és una demostració. Cal conservar l'avís de revisió i els enllaços a les actes.
+- La cronologia ofereix dotze eleccions del 1979 al 2023. Si falta un resultat, indica que no hi ha dades. Cada any compartit apunta a la mateixa canònica, sense multiplicar les pàgines indexables.
+- El contingut es genera en HTML. La vista completa funciona sense JavaScript. Els enllaços a seccions es mantenen, també quan la secció queda amagada al resum.
+- 7 XML de sitemap, 18.812 HTML, 17.545 URL indexables, 1.267 exclusions i 48.295 blocs JSON-LD amb sintaxi vàlida. Quatre títols superen el llindar editorial de 60 caràcters. Conservem el nom de les candidatures per identificar-les bé.
+- La comprovació de formularis simula la resposta de l'API. No prova el lliurament de correus. La revisió de navegació cobreix una mostra de pàgines i amplades en Chromium. Queda pendent contrastar-la amb lectors de pantalla reals i Safari a iOS.
+
+## Fins a les municipals
+
+1. **Mesurar l'entrada des dels cercadors.** Quan hi hagi accés a Search Console, comparar clics, impressions i CTR durant 28 dies amb els 28 anteriors. Separar marca, noms d'electes, «alcalde de + municipi», «resultats municipals + municipi» i «eleccions municipals 2027». Revisar per separat la portada, les fitxes i la guia. Una URL indexable no garanteix que Google l'hagi indexada.
+2. **Revisar el calendari i les dades.** Quan es publiqui el decret, actualitzar la [guia](https://quivoto.cat/observatori/municipals/) a partir de la font oficial. Mantenir separades la data de generació i la data efectiva de cada dada. Incorporar les candidatures i programes de 2027 quan se'n pugui acreditar la procedència.
+3. **Provar la comprensió.** Demanar a persones que no coneguin el projecte que trobin qui governa, quina llista va obtenir més vots i quin és el deute per habitant. Anotar en quins passos s'encallen i si identifiquen l'any de cada xifra.
+4. **Següent funcionalitat proposada.** Comparar dos municipis amb la mateixa línia del temps, amb controls sincronitzats i un enllaç compartible. Fer servir percentatges i escons per no confondre la mida del ple amb el suport electoral.
+
+Les ordres de regeneració, proves, publicació i recuperació són a [DESPLEGAMENT.md](DESPLEGAMENT.md).
