@@ -3,6 +3,7 @@ import { asc, eq, sql } from "drizzle-orm";
 import { dataIssues, electionParticipation, municipalities, municipalityMetrics, type Db } from "@quivoto/db";
 import { buildPeerGroups, percentileOf } from "../derive/peers";
 import type { RadiografiaData } from "./radiografia";
+import { pleHistoric } from "./ple-historic";
 import { capcalera, tipografia } from "./capcalera";
 import { cercador } from "./cercador";
 import { peu } from "./peu";
@@ -1098,6 +1099,17 @@ ${identitat}
 
 ${blocs}
 
+## Colors i composició dels plens
+
+El JSON de cada municipi inclou \`plens\` per any. El color de la primera
+llista acompanya els indicadors \`guanyador\` i \`guanyador_regidories\`.
+La clau \`altres\` recull les regidories restants. Quan la llista i el total
+coincideixen amb les dades de la Generalitat (\`ntc4-rnwr\`), el detall és
+per candidatures. Per a la sèrie de l'AOC (\`3539f7e6\`) és per famílies
+polítiques i les llistes locals s'agrupen. Ho indica la clau \`per\`.
+Els colors són els de la paleta de quivoto o els publicats per la font.
+El gris indica una llista sense un color identificat.
+
 ## Vots i regidories de cada candidatura
 
 Al fitxer per municipi, a més dels indicadors de dalt, hi ha una fila per
@@ -1537,6 +1549,10 @@ export async function writeDownloads(
           esquema: "https://quivoto.cat/observatori/dades/ESQUEMA.md",
           fitxa: `https://quivoto.cat/observatori/m/${m.slug}/`,
           ...obligacions(fitxa),
+          plens: Object.fromEntries((fitxa.history?.series ?? []).flatMap(punt => {
+            const ple = pleHistoric(punt, fitxa.results[`M${punt.year}1`]);
+            return ple ? [[punt.year, ple]] : [];
+          })),
           incidencies: fitxa.issues.map((i) => ({ tipus: i.kind, gravetat: i.severity, entitat: i.entity })),
         },
         "indicadors",

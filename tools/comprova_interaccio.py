@@ -36,22 +36,38 @@ def comprova(browser, ample, idioma):
         {value:{writeText:async text=>{window.enllac=text}}})""")
     pagina.set_default_timeout(12000)
     l = pagina.locator
+    def comprova_color(rgb):
+        expect(l('#temps-seients .ple').first).to_have_css('fill', rgb)
+        assert l('#temps-clau').evaluate("e => getComputedStyle(e, '::before').backgroundColor") == rgb
+
     inici = BASE + idioma
     pagina.goto(inici + '?municipi=badalona&any=1979#historia')
     expect(l('#temps-partit')).to_have_text('PSUC', timeout=12000)
     expect(l('#temps-muni option')).to_have_count(947)
     expect(l('#temps-seients .ple')).to_have_count(12)
+    comprova_color('rgb(102, 36, 131)')
     l('#temps-cursor').press('End')
     expect(l('#temps-seients .ple')).to_have_count(18)
     expect(l('#temps-any')).to_have_text('2023')
+    comprova_color('rgb(35, 75, 144)')
+    l('#temps-detall summary').click()
+    expect(l('#temps-grups li')).to_have_count(5)
+    assert sum(map(int, l('#temps-grups b').all_text_contents())) == 27
+    expect(l('#temps-seients circle[fill="#ffffff"]')).to_have_count(0)
+    l('#temps-copia').click()
+    assert pagina.evaluate('window.enllac') == inici + '?municipi=badalona&any=2023&ple=1#historia'
+    l('#temps-detall summary').click()
+    expect(l('#temps-seients circle[fill="#ffffff"]')).to_have_count(9)
     l('#temps-play').click()
     expect(l('#temps-any')).to_have_text('1979')
     expect(l('#temps-any')).to_have_text('1983')
     l('#temps-copia').click()
     expect(l('#temps-play')).to_have_attribute('aria-pressed', 'false')
     assert pagina.evaluate('window.enllac') == inici + '?municipi=badalona&any=1983#historia'
+    comprova_color('rgb(208, 12, 60)')
     l('#temps-muni').select_option('girona')
     expect(l('#temps-nom')).to_have_text('Girona')
+    expect(l('#temps-dades')).to_have_attribute('href', '/observatori/m/girona/#tema-tot')
     l('#temps-menys').click()
     expect(l('#temps-menys')).to_be_disabled()
     l('#temps-mes').click()
@@ -96,11 +112,27 @@ def comprova(browser, ample, idioma):
     for tema in ('diners', 'govern', 'vot', 'poble', 'fonts', 'tot', 'resum'):
         if ample >= 1180:
             l('#tema-' + tema).click()
+        elif tema == 'tot':
+            l('.temes-drecera').click()
         else:
             l('#temes-tria').select_option(tema)
         expect(l('main')).to_have_attribute('data-tema', tema)
         assert l('main > .bloc:visible').count() > 0
         assert pagina.evaluate('document.documentElement.scrollWidth <= innerWidth'), tema
+        if tema == 'tot':
+            for id in ('joc', 'fonts'):
+                expect(l('nav.index a[href="#' + id + '"]')).to_be_visible()
+            expect(l('.temes-baixades a')).to_have_count(2)
+            for text, id in [('deute', 'comptes'), ('sous', 'sous'), ('poblacio', 'qui-hi-viu'),
+                             ('alcaldessa', 'ple'), ('habitatge', 'urbanisme'), ('brúixola', 'joc')]:
+                l('.temes-eines input').fill(text)
+                expect(l('nav.index a[href="#' + id + '"]')).to_be_visible()
+                expect(l('#historia')).to_be_visible()
+            l('.temes-eines input').fill('')
+            l('.temes-eines button').click()
+            expect(l('main details:not([open])')).to_have_count(0)
+            l('.temes-eines button').click()
+            expect(l('main details[open]')).to_have_count(0)
     pagina.go_back()
     expect(l('main')).to_have_attribute('data-tema','tot')
     pagina.go_forward()

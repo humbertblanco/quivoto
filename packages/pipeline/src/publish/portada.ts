@@ -7,7 +7,7 @@ import { capcalera, tipografia } from "./capcalera";
 import { cara } from "./cara";
 import { cercador } from "./cercador";
 import { geometria } from "./mapa";
-import { atributsEtiqueta, GRAFICS_JS } from "./grafics";
+import { atributsEtiqueta, GRAFICS_JS, textEtiqueta, type DadaEtiqueta } from "./grafics";
 import { peu } from "./peu";
 import { METRIQUES } from "./ranquings";
 import { sigla } from "./sigla";
@@ -158,16 +158,24 @@ function grupsMapa(mostra: PortadaMostra) {
     const nom = partit?.sigles ?? (id === "local" ? "Llistes locals o sense marca" : "Sense identificar");
     const n = camins.length;
     const unitat = id === "cap" ? plural(n, "municipi", "municipis") : plural(n, "alcaldia", "alcaldies");
-    return { id, color: partit?.color, n, nom, valor: `${nom} · ${xifra(n)} ${unitat}`, d: camins.join("") };
+    const dada: DadaEtiqueta = {
+      valor: `${nom} · ${xifra(n)} ${unitat}`,
+      extres: partit ? [
+        { etq: "Alcaldies vinculades a llistes del 2023", valor: xifra(partit.alcaldies) },
+        { etq: "Regidories del 2023", valor: xifra(partit.regidories) },
+        { etq: "Població governada", valor: `${xifra(partit.habitants)} habitants` },
+      ] : null,
+    };
+    return { id, color: partit?.color, n, nom, dada, d: camins.join("") };
   });
 }
 
 export function mapaQuiMana(mostra: PortadaMostra, grups = grupsMapa(mostra)): string {
   const geo = geometriaCompacta();
   const camins = grups
-    .map(({ id, color, valor, d }) => {
+    .map(({ id, color, dada, d }) => {
       const fons = color ? `fill="${escape(color)}"` : `class="${escape(id)}"`;
-      return `<path ${fons} d="${d}" data-forca="${escape(id)}"${atributsEtiqueta({ valor })}><title>${escape(valor)}</title></path>`;
+      return `<path ${fons} d="${d}" data-forca="${escape(id)}"${atributsEtiqueta(dada)}><title>${escape(textEtiqueta(dada))}</title></path>`;
     })
     .join("\n  ");
   return `<svg class="minimapa" viewBox="0 0 ${LLENC_MINIMAPA} ${LLENC_MINIMAPA}" role="img"
@@ -214,12 +222,20 @@ main#contingut{display:block;max-width:var(--ample)}
 .minimapa .local{fill:${GRIS_LOCAL}}
 .minimapa .cap{fill:url(#pm-ratlles)}
 .minimapa .atenuat{fill:var(--vora);pointer-events:none}
-#mana figcaption{display:flex;align-items:center;justify-content:center;gap:6px var(--e2);margin-top:8px}
+#mana .tria-mapa{display:flex;align-items:center;justify-content:center;gap:6px var(--e2);margin-top:8px}
+#mana summary{min-height:44px;padding:10px 0;cursor:pointer;text-align:center;font-size:.94rem;font-weight:800}
+#mana :focus-visible{outline:3px solid var(--coral-text);outline-offset:3px}
+#mana ul{margin:0;padding:0;list-style:none;font-size:.92rem;font-variant-numeric:tabular-nums}
+#mana li{display:flex;align-items:center;gap:9px;border-top:1px solid var(--vora);min-height:40px}
+#mana li b{margin-left:auto}
+#mana li a{display:flex;align-items:center;flex:1;min-height:44px;font-weight:800;overflow-wrap:anywhere}
+#mana li i{flex:none;width:14px;height:14px;background:var(--color);border:1px solid var(--ink)}
+#mana li i.cap{background:repeating-linear-gradient(45deg,var(--paper) 0 3px,var(--ink-suau) 3px 5px)}
 #mana .navega{flex:none;font-size:.93rem}
 #mana select{min-width:0;max-width:100%;min-height:44px;border:1.5px solid var(--ink);border-radius:8px;
   padding:0 10px;font:700 .93rem var(--text);color:var(--ink);background:var(--paper-2);cursor:pointer}
 @media (max-width:740px){.minimapa-enllac{max-width:270px}}
-@media (max-width:1179px){#mana figcaption{flex-direction:column;gap:0}}
+@media (max-width:1179px){#mana .tria-mapa{flex-direction:column;gap:0}}
 
 /* La navegació mostra la cobertura de cada secció. */
 .xifres{border-block:2px solid var(--ink)}
@@ -299,6 +315,7 @@ main#contingut{display:block;max-width:var(--ample)}
   text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--ink-suau)}
 .comarques-taula .sec{font-size:.85rem;font-weight:700;margin-left:8px;white-space:nowrap;display:inline-block}
 .comarques-taula .pendent{white-space:normal}
+.comarques-taula .quants{display:none}
 .marques .barra-ob{display:block;height:5px;width:100%;background:var(--vora);margin-top:4px}
 .marques .barra-ob i{display:block;height:100%;width:var(--valor);background:var(--color)}
 .marques td{width:22%;text-align:right;font-size:.95rem;font-weight:700}
@@ -316,6 +333,7 @@ main#contingut{display:block;max-width:var(--ample)}
   .comarques-taula th,.comarques-taula td,.marques th,.marques td{padding:12px 4px;overflow-wrap:anywhere}
   .comarques-taula .sigla{font-size:.75rem;white-space:normal}
   .comarques-taula th:nth-child(2),.comarques-taula td:nth-child(2){display:none}
+  .comarques-taula .quants{display:block;color:var(--ink-suau);font-weight:700;font-size:.82rem;margin-top:3px}
   .comarques-taula thead th,.marques thead th{font-size:.75rem}
   .marques td{font-size:.8rem}
   .comarques-taula td:nth-child(3){white-space:nowrap}
@@ -383,15 +401,29 @@ function blocMunicipis(mostra: PortadaMostra): string {
 
 function blocQuiMana(mostra: PortadaMostra): string {
   const grups = grupsMapa(mostra);
-  const opcions = [...grups].sort((a, b) => b.n - a.n || a.valor.localeCompare(b.valor, "ca"));
+  const opcions = [...grups].sort((a, b) => b.n - a.n || a.nom.localeCompare(b.nom, "ca"));
+  const conegudes = grups.reduce((suma, g) => suma + (g.id === "cap" ? 0 : g.n), 0);
+  const llegenda = opcions.map(({ id, color, nom, n, dada }) => {
+    const tinta = color && /^#[0-9a-f]{6}$/i.test(color) ? color : GRIS_LOCAL;
+    const retol = color
+      ? `<a href="partit/${escape(id)}/"${atributsEtiqueta(dada)} title="${escape(textEtiqueta(dada))}">${escape(nom)}</a>`
+      : escape(nom);
+    return `<li><i aria-hidden="true" ${id === "cap" ? 'class="cap"' : `style="--color:${tinta}"`}></i>${retol}<b>${xifra(n)}</b></li>`;
+  }).join("");
   return `<figure id="mana">
     <a class="minimapa-enllac" href="mapa/">${mapaQuiMana(mostra, grups)}</a>
     <figcaption>
-      <select id="filtre-alcaldies" aria-label="Ressalta al mapa les alcaldies d'una força política" hidden>
-        <option value="">Totes les alcaldies</option>
-        ${opcions.map((g) => `<option value="${escape(g.id)}">${escape(g.nom)} (${xifra(g.n)})</option>`).join("")}
-      </select>
-      <a class="navega" href="mapa/">Mapa d’alcaldies</a>
+      <div class="tria-mapa">
+        <select id="filtre-alcaldies" aria-label="Ressalta al mapa les alcaldies d'una força política" hidden>
+          <option value="">Totes les alcaldies</option>
+          ${opcions.map((g) => `<option value="${escape(g.id)}">${escape(g.nom)} (${xifra(g.n)})</option>`).join("")}
+        </select>
+        <a class="navega" href="mapa/">Mapa d’alcaldies</a>
+      </div>
+      <details>
+        <summary>Llegenda · ${xifra(conegudes)} ${plural(conegudes, "alcaldia identificada", "alcaldies identificades")}</summary>
+        <ul aria-label="Alcaldies del mapa per força política">${llegenda}</ul>
+      </details>
     </figcaption>
   </figure>`;
 }
@@ -477,8 +509,9 @@ function blocComarques(mostra: PortadaMostra): string {
         ? `${sigla(c.forcaMes.sigles, { base: "./", brandId: c.forcaMes.brandId, color: colors.get(c.forcaMes.brandId) })}<span class="sec">${xifra(
             c.forcaMes.alcaldies,
           )} de ${xifra(c.municipis)}</span>`
-        : `<span class="sec pendent">Sense dades de partit · ${xifra(c.municipis)} municipis</span>`;
-      return `<tr><th scope="row"><a href="c/${escape(c.slug)}/">${escape(c.nom)}</a></th>
+        : `<span class="sec pendent">Sense dades de partit</span>`;
+      return `<tr><th scope="row"><a href="c/${escape(c.slug)}/">${escape(c.nom)}</a>
+        <span class="quants">${xifra(c.municipis)} ${plural(c.municipis, "municipi", "municipis")}</span></th>
         <td>${xifra(c.municipis)}</td><td>${xifra(c.habitants)}</td><td class="mana-cela">${mana}</td></tr>`;
     })
     .join("");

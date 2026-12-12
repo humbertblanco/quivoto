@@ -1,0 +1,78 @@
+"""Comprova la publicació municipal i, opcionalment, compara-la amb l'anterior."""
+import argparse
+import csv
+import json
+import re
+from collections import Counter, defaultdict
+from pathlib import Path
+
+
+def seccions(html):
+    return re.findall(rb'<section class="(?:bloc|joc-banda)[^"]*" id="([^"]+)"', html)
+
+
+def verifica(obs, slug, anterior):
+    pagina = Path('m') / slug / 'index.html'
+    ruta = Path('dades/m') / (slug + '.json')
+    html = (obs / pagina).read_bytes()
+    blocs = seccions(html)
+    index = html.partition(b'<nav class="index"')[2].partition(b'</nav>')[0]
+    enllacos = re.findall(rb'href="#([^"]+)"', index)
+    if not blocs or sorted(blocs) != sorted(enllacos) or len(set(blocs)) != len(blocs):
+        raise ValueError("L'índex i les seccions no es corresponen")
+    for ext in ('.csv', '.json'):
+        if f'href="../../{ruta.with_suffix(ext).as_posix()}"'.encode() not in html:
+            raise ValueError(f'Falta la descàrrega {ext}')
+    dades = json.loads((obs / ruta).read_bytes())
+    indicadors = dades['indicadors']
+    if dades['municipi']['slug'] != slug or not indicadors:
+        raise ValueError('Fitxa buida o d’un altre municipi')
+    with (obs / ruta.with_suffix('.csv')).open(encoding='utf-8-sig', newline='') as f:
+        if sum(1 for _ in csv.reader(f, delimiter=';')) != len(indicadors) + 1:
+            raise ValueError('El CSV i el JSON tenen diferent nombre de files')
+    if anterior:
+        abans = json.loads((anterior / ruta).read_bytes())
+        if Counter(d['clau'] for d in abans['indicadors']) - Counter(d['clau'] for d in indicadors):
+            raise ValueError('Han desaparegut indicadors o sèries de dades')
+        perduts = set(seccions((anterior / pagina).read_bytes())) - set(blocs)
+        if perduts:
+            raise ValueError(f'Falten seccions {perduts}')
+    anys = defaultdict(dict)
+    for d in indicadors:
+        anys[str(d['any'])][d['clau']] = d['valor']
+    plens = dades['plens']
+    esperats = {any_ for any_, d in anys.items() if d.get('guanyador') and d.get('regidories_ple', 0) > 0}
+    if esperats != set(plens):
+        raise ValueError('Els anys de la cronologia i els plens no coincideixen')
+    for any_, ple in plens.items():
+        fila = anys[any_]
+        total = fila['guanyador_regidories'] + sum(g['regidories'] for g in ple['altres'])
+        if total != fila['regidories_ple'] or any(g['regidories'] <= 0 for g in ple['altres']):
+            raise ValueError(f'El repartiment del {any_} no suma')
+        if any(not re.fullmatch('#[a-fA-F0-9]{6}', g['color']) for g in [ple, *ple['altres']]):
+            raise ValueError(f'Color invàlid el {any_}')
+    return Counter(fitxes=1, apartats=len(blocs), indicadors=len(indicadors), plens=len(plens))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('arrel', type=Path)
+    parser.add_argument('--anterior', type=Path, help='Arrel web de la còpia anterior')
+    args = parser.parse_args()
+    obs = args.arrel / 'observatori'
+    anterior = args.anterior / 'observatori' if args.anterior else None
+    municipis = json.loads((obs / 'cerca.json').read_bytes())['mun']
+    slugs = {m['s'] for m in municipis}
+    if len(municipis) != 947 or len(slugs) != 947:
+        raise SystemExit('Calen 947 municipis diferents al cercador')
+    resum = Counter()
+    for slug in sorted(slugs):
+        try:
+            resum.update(verifica(obs, slug, anterior))
+        except (ValueError, KeyError, TypeError, OSError) as exc:
+            raise SystemExit(f'{slug} · {exc}') from exc
+    print(' · '.join(f'{n} {camp}' for camp, n in resum.items()))
+
+
+if __name__ == '__main__':
+    main()

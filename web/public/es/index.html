@@ -28,7 +28,7 @@
 <meta name="theme-color" content="#FBF7EE">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/fonts.css">
-<link rel="stylesheet" href="/assets/styles.css?v=b32a96bf">
+<link rel="stylesheet" href="/assets/styles.css?v=050d0281">
 <link rel="stylesheet" href="/assets/cercador.css?v=3a329363">
 <link rel="preload" href="/assets/fonts/QGYtz_0dZAGKJJ4t3HtoW4XGnfBI.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -241,11 +241,14 @@
       <p class="sobre">Elecciones municipales · 1979–2023</p>
       <h2 id="temps-titol">¿Quién ganó las elecciones?</h2>
       <div id="temps-tria" hidden>
-        <p>Elige un municipio y mueve el año para ver cuántos concejales obtuvo la lista más votada.</p>
+        <p>Elige el municipio y el año. Cada punto representa a un concejal. Abre el reparto para ver los demás grupos del pleno.</p>
         <label for="temps-muni">Municipio</label>
         <select id="temps-muni"></select>
       </div>
-      <a id="temps-fitxa" href="/observatori/m/badalona/#historia" hreflang="ca">Consulta los resultados de Badalona</a>
+      <div class="temps-enllacos">
+        <a id="temps-fitxa" href="/observatori/m/badalona/#historia" hreflang="ca">Consulta los resultados de Badalona</a>
+        <a id="temps-dades" href="/observatori/m/badalona/" hreflang="ca" hidden>Todos los datos</a>
+      </div>
     </div>
     <div class="temps-ple">
       <p role="status" id="temps-estat" hidden></p>
@@ -266,7 +269,7 @@
           </div>
           <div class="temps-primera" aria-live="polite" aria-atomic="true">
             <span class="nomes-lectors" id="temps-context"></span>
-            <span>Lista más votada</span><strong id="temps-partit"></strong>
+            <span id="temps-clau">Lista más votada</span><strong id="temps-partit"></strong>
             <b id="temps-regidors"></b>
           </div>
           <div class="temps-slider">
@@ -278,6 +281,12 @@
             </div>
             <button type="button" id="temps-mes" aria-label="Elecciones siguientes"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7"/></svg></button>
           </div>
+          <details id="temps-detall" hidden>
+            <summary>Reparto del pleno</summary>
+            <ul id="temps-grups"></ul>
+            <p id="temps-families">Los demás grupos se muestran por familia política. Las listas locales se cuentan juntas.</p>
+            <p id="temps-llistes"><a href="/observatori/dades/#resultats" hreflang="ca">Resultados por candidatura · Generalitat de Catalunya</a></p>
+          </details>
         </div>
         <p class="temps-font">La lista más votada no siempre obtiene la alcaldía. <a href="/observatori/dades/#historic" hreflang="ca">Datos del Consorci AOC</a></p>
       </div>
@@ -469,7 +478,7 @@
       </div>
     </div></footer>
 <script src="/assets/app.js?v=88da9fb6" defer></script>
-<script src="/assets/historia.js?v=ffb63b8d" defer></script>
+<script src="/assets/historia.js?v=f4bc9f15" defer></script>
 <script src="/assets/cercador.js?v=fe50f2dd" defer></script>
 </body>
 </html>

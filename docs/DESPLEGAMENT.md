@@ -48,6 +48,7 @@ corepack pnpm test
 corepack pnpm typecheck
 corepack pnpm --filter @quivoto/pipeline start publica tots
 python3 tools/build_landing.py
+python3 tools/verifica_fitxes.py web/public
 python3 tools/verifica_seo.py web/public
 ```
 
@@ -85,6 +86,13 @@ s’han extret. Els sitemaps, els JSON, els CSV, les imatges i els altres
 recursos es publiquen des de `web/public/`.
 
 ## 5. Validar la publicació local
+
+Amb `python3 tools/verifica_fitxes.py web/public` es revisen els 947 municipis,
+els apartats de l’índex, les descàrregues, els colors i la suma de regidories
+de cada ple. Afegint `--anterior /ruta/a/la/copia/web` també es detecten apartats
+absents i reduccions del nombre de files per indicador. Aquest darrer control
+permet actualitzar valors i anys. Per a canvis de disseny amb les mateixes
+fonts, compara també el contingut dels indicadors amb la còpia prèvia.
 
 `python3 tools/verifica_seo.py web/public` utilitza Python estàndard i
 treballa sense xarxa. Necessita l’arrel completa, amb `robots.txt`, les dues

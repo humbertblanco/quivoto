@@ -236,17 +236,28 @@ describe("renderPortada amb la mostra", () => {
   it("cada taca del mapa petit diu la força i quantes alcaldies pinta, amb l'etiqueta comuna i el títol per a qui no té script", () => {
     const svg = main.slice(main.indexOf('<svg class="minimapa"'), main.indexOf("</svg>", main.indexOf('<svg class="minimapa"')) + 6);
     // Cinc del PSC: les sis ciutats de la mostra menys l'Hospitalet, que la geometria no té; el recompte és el de la taca.
-    expect(svg).toContain('data-forca="psc" data-valor="PSC · 5 alcaldies"><title>PSC · 5 alcaldies</title>');
-    expect(svg).toContain('data-forca="erc" data-valor="ERC · 1 alcaldia"><title>ERC · 1 alcaldia</title>');
-    // L'alcaldia no sempre es pot lligar a una candidatura. El recompte de la
-    // taula no ha de substituir ni duplicar el de la taca al mateix tooltip.
-    expect(svg).not.toContain('data-extres="alcaldies');
+    expect(svg).toContain('data-forca="psc" data-valor="PSC · 5 alcaldies" data-extres="Alcaldies vinculades a llistes del 2023¦125‖Regidories del 2023¦1.512‖Població governada¦12.500.000 habitants"');
+    expect(svg).toContain('data-forca="erc" data-valor="ERC · 1 alcaldia"');
+    expect(svg).toContain('<title>ERC · 1 alcaldia · Alcaldies vinculades a llistes del 2023: 330 · Regidories del 2023: 2.909 · Població governada: 33.000.000 habitants</title>');
     expect(svg).toContain('data-forca="local" data-valor="Llistes locals o sense marca · 2 alcaldies">');
     expect(svg).toMatch(/data-forca="cap" data-valor="Sense identificar · \d+ municipis">/);
     // El contorn no és cap força i no diu res.
     expect(svg).toMatch(/<path class="contorn" d="M[^"]+"\/>/);
     // L'enllaç no porta cap rètol nadiu: seria el segon.
     expect(main).toContain('<a class="minimapa-enllac" href="mapa/"><svg class="minimapa"');
+  });
+
+  it("la llegenda accessible per teclat compta les alcaldies del mapa i manté les dades dels partits al focus", () => {
+    const bloc = main.slice(main.indexOf('<figure id="mana">'), main.indexOf("</figure>"));
+    expect(bloc).toMatch(/<details>\s*<summary>Llegenda · 10 alcaldies identificades<\/summary>/);
+    const llegenda = bloc.split('<ul aria-label="Alcaldies del mapa per força política">')[1]!;
+    expect(llegenda).toContain('style="--color:#d00c3c"');
+    expect(llegenda).toMatch(/<a href="partit\/psc\/" data-valor="PSC · 5 alcaldies" data-extres="[^"]+" title="[^"]+">PSC<\/a><b>5<\/b>/);
+    expect(llegenda).toContain('Llistes locals o sense marca<b>2</b>');
+    expect(llegenda).toContain('Sense identificar<b>937</b>');
+    expect(llegenda).not.toContain('href="partit/local/"');
+    expect(llegenda).not.toContain('href="partit/cap/"');
+    expect(llegenda).not.toContain('href="partit/vox/"');
   });
 
   it("porta el script de l'etiqueta una sola vegada, abans de tancar el cos", () => {
@@ -302,6 +313,8 @@ describe("renderPortada amb la mostra", () => {
     const taula = main.slice(inici, main.indexOf("</table>", inici));
     expect(taula.match(/<tr><th scope="row">/g)).toHaveLength(6);
     expect(taula).toContain('<a href="c/barcelones/">Barcelonès</a>');
+    expect(taula).toContain('<span class="quants">5 municipis</span>');
+    expect(taula.match(/class="quants"/g)).toHaveLength(6);
     expect(taula).toContain("<td>2.390.000</td>");
     expect(taula).toContain('href="./partit/psc/"');
     expect(taula).toContain('<span class="sec">4 de 5</span>');

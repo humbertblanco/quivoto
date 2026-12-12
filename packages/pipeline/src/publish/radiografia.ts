@@ -6,6 +6,8 @@ import {
 import { BRANDS_BY_ID, PARTY_BRANDS, sameForce, siglesFamily } from "@quivoto/shared-schemas/brands";
 import { absoluteMajority, councilSeats } from "@quivoto/shared-schemas/seats";
 import { sobreColor } from "./contrast";
+import { colorDe } from "./vots-partit";
+import { nomHistoric } from "./ple-historic";
 import { CRIMINALITAT_CSS, renderCriminalitat, type GrupCriminalitat } from "./criminalitat";
 import type { CriminalitatMetric } from "../jobs/j29-criminalitat";
 import type { MedianaGrup, MedianesMunicipi } from "./medianes";
@@ -1539,24 +1541,6 @@ function renderDeuteAnyAAny(finances: FinancesMetric, seriesGrup?: SeriesMunicip
 }
 
 /**
- * Quaranta-cinc anys d'eleccions en una tira. No hi posem totes les
- * candidatures —serien il·legibles— sinó qui va guanyar cada cop, que és el que
- * deixa veure d'una ullada si un poble ha canviat de mans o no ho ha fet mai.
- */
-/** Colors de força per al gràfic històric. Marca de dades, mai d'interfície. */
-const FAMILY_COLORS: Record<string, string> = {
-  psc: "#d00c3c", ciu: "#18307b", junts: "#00c3b2", erc: "#ffb232", comuns: "#662483",
-  cup: "#d8d000", pp: "#234b90", cs: "#ff5824", vox: "#00c118", pdecat: "#7f9ac9",
-  aliancacat: "#1d3f6e", local: "#8b8b8b",
-};
-const colorFamilia = (family: string): string => FAMILY_COLORS[family] ?? "#8b8b8b";
-const FAMILY_NAMES: Record<string, string> = {
-  psc: "PSC", ciu: "CiU", junts: "Junts", erc: "ERC", comuns: "Comuns / ICV",
-  cup: "CUP", pp: "PP", cs: "Ciutadans", vox: "Vox", pdecat: "PDeCAT",
-  aliancacat: "Aliança Catalana", local: "Llistes locals",
-};
-
-/**
  * Dotze eleccions en una sola imatge: cada columna és un ple i cada tros, una
  * força. Amb les sigles no es podria fer —canvien cada poques convocatòries—,
  * així que s'agrupa per força i les llistes locals van totes juntes, que és
@@ -1566,7 +1550,9 @@ function renderFamilyHistory(history: ElectoralHistory): string {
   const present = new Set<string>();
   for (const point of history.series) for (const family of Object.keys(point.families)) present.add(family);
   const order = ["cup", "comuns", "erc", "psc", "ciu", "junts", "pdecat", "local", "cs", "pp", "vox", "aliancacat"];
-  const families = order.filter((f) => present.has(f));
+  // Inclou també les marques comarcals presents al ple, encara que no
+  // tinguin una posició reservada a la llegenda.
+  const families = [...order.filter(f => present.has(f)), ...[...present].filter(f => !order.includes(f)).sort()];
 
   const columns = history.series
     .map((point) => {
@@ -1577,10 +1563,10 @@ function renderFamilyHistory(history: ElectoralHistory): string {
         .map((family) => {
           const seats = point.families[family]!;
           const share = (100 * seats) / total;
-          const { fons, tinta } = sobreColor(colorFamilia(family));
+          const { fons, tinta } = sobreColor(colorDe(family));
           return `<span class="tros${family === winner ? " guanya" : ""}"
             style="--c:${fons};--t:${tinta};--h:${share}%"
-            title="${escape(FAMILY_NAMES[family] ?? family)}: ${seats} de ${point.seats} regidories">${
+            title="${escape(nomHistoric(family))}: ${seats} de ${point.seats} regidories">${
               share >= 12 ? seats : ""
             }</span>`;
         })
@@ -1596,8 +1582,8 @@ function renderFamilyHistory(history: ElectoralHistory): string {
     .map(
       // La mostra porta el mateix color que el tros: si `sobreColor()` n'ha
       // hagut de moure cap, es mouen tots dos i la clau continua sent la clau.
-      (family) => `<li><span class="mostra" style="--c:${sobreColor(colorFamilia(family)).fons}"></span>${escape(
-        FAMILY_NAMES[family] ?? family,
+      (family) => `<li><span class="mostra" style="--c:${sobreColor(colorDe(family)).fons}"></span>${escape(
+        nomHistoric(family),
       )}</li>`,
     )
     .join("");
@@ -1606,7 +1592,7 @@ function renderFamilyHistory(history: ElectoralHistory): string {
   <div class="eleccions-marc">
     <span class="majoria" aria-hidden="true"></span>
     <ul class="eleccions" role="img" aria-label="${history.series
-      .map((p) => `${p.year}: ${Object.entries(p.families).map(([f, n]) => `${FAMILY_NAMES[f] ?? f} ${n}`).join(", ")}`)
+      .map((p) => `${p.year}: ${Object.entries(p.families).map(([f, n]) => `${nomHistoric(f)} ${n}`).join(", ")}`)
       .join("; ")}">${columns}</ul>
   </div>
   <ul class="clau">${legend}</ul>
@@ -6847,8 +6833,6 @@ type Seccio = {
   icona?: string;
   /** Classes de més per al `<section>`. */
   classe?: string;
-  /** Fals per a les seccions que no van a l'índex (les fonts). */
-  alIndex?: boolean;
   html: string;
 };
 
@@ -7645,8 +7629,7 @@ export function renderRadiografia(
         classe: `cobertura cobertura-${coverageLevel}`,
         html: dades,
       },
-      // Fora de l'índex, com sempre; la franja del capítol sí que hi porta.
-      { id: "fonts", capitol: "fonts", titol: "D'on surt tot això", curt: "Les fonts", classe: "fonts", alIndex: false, html: fonts },
+      { id: "fonts", capitol: "fonts", titol: "D'on surt tot això", curt: "Les fonts", classe: "fonts", html: fonts },
     ] satisfies Seccio[]
   ).filter((seccio) => seccio.html.trim() !== "");
 
@@ -7671,8 +7654,9 @@ export function renderRadiografia(
   // resum que hi ha abans de l'índex, com l'ullada i «En 30 segons».
   const index = [
     ...(comparat === veins ? [] : ['<a href="#comparat">Municipis de mida similar</a>']),
+    ...(joc ? ['<a href="#joc">Municipals 2027</a>'] : []),
     ...capitols.flatMap(({ capitol, blocs }) => {
-      const enllacos = blocs.filter((seccio) => seccio.alIndex !== false).map(enllacIndex);
+      const enllacos = blocs.map(enllacIndex);
       return enllacos.length === 0 ? [] : [grupIndex(capitol, enllacos)];
     }),
   ].join("\n  ");
@@ -7739,8 +7723,8 @@ ${capSeo({
   ],
 })}
 ${tipografia(BASE)}
-<link rel="stylesheet" href="/assets/temes.css?v=1">
-<script src="/assets/temes.js?v=1" defer></script>
+<link rel="stylesheet" href="/assets/temes.css?v=2">
+<script src="/assets/temes.js?v=2" defer></script>
 <style>${RADIOGRAFIA_CSS}${senseComentaris(MASCOTA_CSS)}${FOTOS_WIKIMEDIA_CSS}${WIKIDATA_FITXA_CSS}${CENS_FITXA_CSS}${ALTRES_ELECCIONS_CSS}${data.votSeccions ? senseComentaris(VOT_SECCIONS_CSS) : ""}${data.marges ? MARGES_CSS : ""}${data.socioeconomia ? senseComentaris(SOCIOECONOMIA_CSS) : ""}${data.gaip ? senseComentaris(GAIP_FITXA_CSS) : ""}${LLISTES_OBERTES_CSS}${perSobre ? PER_SOBRE_CSS : ""}${senseComentaris(CRIMINALITAT_CSS)}${senseComentaris(TIRA_POBLE_CSS)}${senseComentaris(PAPERETA_POSTURES_CSS)}${veins ? senseComentaris(VEINS_CSS) : ""}${senseComentaris(URBANISME_FITXA_CSS)}${senseComentaris(COOPERACIO_CSS)}${serveisSocials ? senseComentaris(SERVEIS_ENS_CSS) : ""}${rapides.cos ? senseComentaris(GEO_CSS) : ""}${FITXA_CSS}</style>
 </head>
 <body>

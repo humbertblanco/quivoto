@@ -209,10 +209,11 @@ img,svg{max-width:100%}
 #temps-tria label{font-size:.88rem;font-weight:800}
 #temps-muni{display:block;width:100%;min-width:0;max-width:100%;color:var(--ink);background:white;
   padding:10px 14px;font:700 1.06rem/1.3 var(--text);border:2px solid var(--ink);border-radius:10px;min-height:50px}
-#temps-fitxa{display:inline-block;font-size:.95rem;line-height:1.4;padding-block:10px}
+.temps-enllacos{display:flex;flex-wrap:wrap;column-gap:22px}
+.temps-enllacos a{font-size:.95rem;line-height:1.4;padding-block:11px}
 .historia .dues:has(#temps-grafic:not([hidden])){min-height:610px}
 .temps-urna{background:var(--paper);border:2.5px solid var(--ink);border-radius:20px;box-shadow:5px 5px var(--ink);
-  padding:16px clamp(18px,3vw,34px) 25px}
+  padding:16px clamp(18px,3vw,34px) 12px}
 .temps-cap,.temps-slider,.escala-text{display:flex;align-items:center;justify-content:space-between}
 .temps-cap h3{font-size:1.45rem;text-wrap:pretty;overflow-wrap:anywhere}
 #temps-copia{margin-right:-10px}
@@ -222,13 +223,24 @@ img,svg{max-width:100%}
 .hemicicle{position:relative;max-width:330px;margin:16px auto 0}
 #temps-seients{display:block;width:100%;overflow:visible;fill:white;stroke:var(--ink);stroke-width:2}
 #temps-seients circle{transform-box:fill-box;transform-origin:center}
-#temps-seients .ple{fill:var(--coral)}
 #temps-any{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font:900 clamp(1.55rem,3vw,2.1rem)/1 var(--display);letter-spacing:-.03em}
 .temps-primera{display:grid;grid-template-columns:1fr auto;align-items:end;column-gap:12px;margin:20px 0 10px;
   padding-block:14px;border-block:1px solid #ccc9c4}
 .temps-primera span{grid-column:1/-1;font-size:.84rem;font-weight:800}
-.temps-primera span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;border-radius:50%;
-  border:1.5px solid var(--ink);background:var(--coral)}
+#temps-clau::before,#temps-grups li::before{content:"";display:inline-block;width:14px;height:14px;margin-right:7px;
+  vertical-align:-2px;border-radius:50%;border:1.5px solid var(--ink);background:var(--color-grup,#8b8b8b)}
+#temps-detall{margin-top:14px;border-top:1px solid #ccc9c4}
+#temps-detall summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;min-height:44px;
+  font-size:.95rem;font-weight:800;list-style:none}
+#temps-detall summary::-webkit-details-marker{display:none}
+#temps-detall summary::after{content:"+";font:700 1.4rem var(--display)}
+#temps-detall[open] summary::after{content:"−"}
+#temps-grups{margin:0;padding:0;list-style:none;font-size:.95rem}
+#temps-grups li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
+  gap:4px;padding-block:6px;border-top:1px solid var(--vora);overflow-wrap:anywhere}
+#temps-grups li:first-child{font-weight:800}
+#temps-grups b{font-variant-numeric:tabular-nums}
+#temps-detall p{margin:10px 0 6px;font-size:.82rem}
 .temps-primera strong{font:800 1.3rem/1.1 var(--display);overflow-wrap:anywhere}
 .temps-primera b{font-size:.94rem}
 .temps-slider{gap:16px}
@@ -340,7 +352,7 @@ img,svg{max-width:100%}
   .cerca-hero input{font-size:1rem}
   .hero-links{font-size:.82rem;justify-content:space-between;gap:4px}
   .temps-urna,.prova{margin-right:4px;border-radius:16px}
-  .temps-urna{padding:12px 16px 21px}
+  .temps-urna{padding:12px 16px 9px}
   .temps-cap h3{font-size:1.25rem}
   .temps-slider{gap:10px}
   .escala-text{font-size:.75rem}

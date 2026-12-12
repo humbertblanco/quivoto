@@ -50,9 +50,65 @@
   if (tria.size < 3) return;
   const enllacos = Array.from(index.querySelectorAll('a[href^="#"]'));
   const grups = Array.from(index.querySelectorAll('.fx-idx-grup'));
+  const normalitza = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  // L'índex diu «Qui hi viu», però algú pot buscar «habitants» o «població».
+  const paraulesClau = {
+    comparat:'comparació veïns', joc:'brúixola preguntes calendari eleccions municipals 2027',
+    ple:'alcalde alcaldessa alcaldies regidors regidores govern partits candidatures escons qui mana',
+    historia:'històric eleccions municipals resultats vots guanyadors escons',
+    participacio:'abstenció votants', 'vot-seccions':'barris seccions censals',
+    'dones-i-homes':'paritat gènere', gaip:'transparència reclamacions',
+    comptes:'pressupost deute estalvi pagaments', diners:'pressupost despesa despeses',
+    'que-paga':'impostos tributs taxes', sous:'sou salaris retribucions regidors regidores alcalde alcaldessa',
+    contractacio:'contractes públics', escombraries:'residus reciclatge',
+    'qui-hi-viu':'població habitants demografia padró edats', 'feina-i-renda':'atur treball ocupació',
+    urbanisme:'habitatge pisos', nascuts:'origen població', seguretat:'delictes criminalitat',
+    dades:'transparència descàrrega CSV JSON indicadors', fonts:'origen de les dades metodologia'
+  };
+  const entrades = enllacos.map(a => {
+    const id = a.hash.slice(1);
+    const bloc = document.getElementById(id);
+    const titols = bloc ? Array.from(bloc.querySelectorAll('h2,h3,h4,summary'), e => e.textContent.trim()) : [];
+    return {a, bloc, text:normalitza([a.textContent, id, paraulesClau[id], ...titols].join(' '))};
+  });
+  const drecera = document.createElement('button');
+  drecera.type = 'button';
+  drecera.className = 'temes-drecera';
+  drecera.addEventListener('click', () => tria.get(main.dataset.tema === 'tot' ? 'resum' : 'tot').click());
+  const eines = document.createElement('div');
+  eines.className = 'temes-eines';
+  const filtre = document.createElement('input');
+  filtre.type = 'search';
+  filtre.placeholder = 'Cerca un apartat';
+  filtre.setAttribute('aria-label', 'Filtra els apartats de la fitxa');
+  filtre.setAttribute('autocomplete','off');
+  filtre.addEventListener('input', filtra);
+  const estat = document.createElement('span');
+  estat.setAttribute('role','status');
+  const desplega = document.createElement('button');
+  desplega.type = 'button';
+  const detalls = [...main.querySelectorAll('details')];
+  function etiquetaDetalls() {
+    desplega.textContent = detalls.every(d => d.open) ? 'Plega els detalls' : 'Desplega els detalls';
+  }
+  desplega.addEventListener('click', () => {
+    const obre = !detalls.every(d => d.open);
+    detalls.forEach(d => { d.open = obre; });
+  });
+  detalls.forEach(d => d.addEventListener('toggle', etiquetaDetalls));
+  etiquetaDetalls();
+  eines.append(filtre, estat, desplega);
+  const baixades = main.querySelectorAll('#dades .baixa a[href$=".csv"], #dades .baixa a[href$=".json"]');
+  if (baixades.length) {
+    const grup = document.createElement('div');
+    grup.className = 'temes-baixades';
+    grup.append('Dades');
+    baixades.forEach(a => grup.appendChild(a.cloneNode(true)));
+    eines.append(grup);
+  }
   const primer = temes.keys().next().value;
   main.insertBefore(index, main.querySelector(':scope > .ullada') || primer);
-  index.prepend(etiqueta, selector, opcions);
+  index.prepend(drecera, etiqueta, selector, opcions, eines);
   main.classList.add('per-temes');
   const tornar = document.createElement('button');
   tornar.type = 'button';
@@ -80,14 +136,25 @@
     selector.value = tema;
     tria.forEach((b, clau) => b.setAttribute('aria-pressed', String(clau === tema)));
     temes.forEach((clau, bloc) => bloc.classList.toggle('tema-ocult', tema !== 'tot' && tema !== clau));
-    for (const a of enllacos) {
-      const desti = document.getElementById(a.hash.slice(1));
-      a.classList.toggle('tema-ocult', tema !== 'tot' && temes.get(desti) !== tema);
+    drecera.textContent = tema === 'tot' ? 'Torna al resum' : 'Fitxa completa';
+    filtre.value = '';
+    filtra();
+    index.scrollTop = 0;
+  }
+
+  function filtra() {
+    const tot = main.dataset.tema === 'tot';
+    const paraules = normalitza(filtre.value).split(' ');
+    let n = 0;
+    for (const {a, bloc, text} of entrades) {
+      const visible = tot ? paraules.every(p => text.includes(p)) : temes.get(bloc) === main.dataset.tema;
+      a.classList.toggle('tema-ocult', !visible);
+      if (visible) n++;
     }
+    estat.textContent = n === 0 ? 'Cap apartat coincideix' : n === 1 ? '1 apartat' : n + ' apartats';
     for (const grup of grups) {
       grup.classList.toggle('tema-ocult', !grup.querySelector('a:not(.tema-ocult)'));
     }
-    index.scrollTop = 0;
   }
 
   function segueix() {

@@ -5,8 +5,12 @@
   if (!arrel || !window.fetch) return;
   const camp = id => document.getElementById('temps-' + id);
   const tria = camp('muni'), cursor = camp('cursor'), seients = camp('seients');
+  const detall = camp('detall') || document.createElement('details');
+  const clau = camp('clau'), dades = camp('dades');
+  const color = valor => /^#[0-9a-f]{6}$/i.test(valor) ? valor : '#8b8b8b';
   const es = document.documentElement.lang === 'es';
   const params = new URLSearchParams(location.search);
+  detall.open = detall.isConnected && params.get('ple') === '1';
   const anys = Array.from({length: 12}, (_, i) => 1979 + i * 4);
   const anyUrl = Number(params.get('any'));
   if (anys.includes(anyUrl)) cursor.value = anyUrl;
@@ -33,7 +37,7 @@
   }
 
   // Les posicions es reparteixen per angle. Cap agrupació per ideologia.
-  function dibuixa(total, guanyats) {
+  function dibuixa(total, guanyats, colors) {
     if (total !== seients.childElementCount) {
       const punts = [];
       const arcs = total <= 7 ? [142] : total <= 19 ? [88, 146] : [59, 101, 143];
@@ -54,7 +58,9 @@
       seients.replaceChildren(...punts.sort((a, b) => a.angle - b.angle).map(p => p.node));
     }
     Array.from(seients.children).forEach((punt, i) => {
-      const canvi = punt.classList.contains('ple') !== (i < guanyats);
+      const tinta = colors[i] || '#ffffff';
+      const canvi = punt.getAttribute('fill') !== tinta;
+      punt.setAttribute('fill', tinta);
       punt.classList.toggle('ple', i < guanyats);
       if (canvi && punt.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         punt.animate([{transform:'scale(.72)'}, {transform:'scale(1)'}], {duration:240, easing:'cubic-bezier(.2,0,.2,1)'});
@@ -62,12 +68,41 @@
     });
   }
 
+  function repartiment(ple, llista, n, total) {
+    const altres = ple?.altres;
+    const complet = Array.isArray(altres) && altres.every(g => Number.isInteger(g.regidories) && g.regidories > 0) &&
+      altres.reduce((s, g) => s + g.regidories, n) === total;
+    detall.hidden = !complet;
+    const tinta = color(ple?.color);
+    if (clau) clau.style.setProperty('--color-grup', tinta);
+    const colors = Array(n).fill(tinta);
+    if (complet && detall.open) {
+      const llegenda = document.createDocumentFragment();
+      const grups = [{nom:llista, color:tinta, regidories:n}, ...altres];
+      for (const [i, g] of grups.entries()) {
+        const fila = document.createElement('li');
+        const nom = document.createElement('span'), escons = document.createElement('b');
+        nom.textContent = es && g.nom === 'Llistes locals' ? 'Listas locales' : g.nom;
+        escons.textContent = g.regidories;
+        fila.style.setProperty('--color-grup', color(g.color));
+        fila.append(nom, escons);
+        llegenda.append(fila);
+        if (i > 0) colors.push(...Array(g.regidories).fill(color(g.color)));
+      }
+      camp('grups').replaceChildren(llegenda);
+      camp('families').hidden = ple.per !== 'families';
+      camp('llistes').hidden = ple.per !== 'candidatures';
+    }
+    dibuixa(total, n, colors);
+  }
+
   function mostra() {
     const any = Number(cursor.value);
     const fila = historia.get(any) || {};
     const llista = fila.guanyador, n = fila.guanyador_regidories, total = fila.regidories_ple;
     const valid = llista && Number.isInteger(n) && Number.isInteger(total) && total > 0 && total <= 100 && n >= 0 && n <= total;
-    dibuixa(valid ? total : 0, valid ? n : 0);
+    if (clau) clau.hidden = !valid;
+    repartiment(valid ? fila.ple : null, llista, valid ? n : 0, valid ? total : 0);
     camp('nom').textContent = municipi.nom;
     camp('any').textContent = any;
     camp('context').textContent = municipi.nom + ', ' + any + '. ';
@@ -87,15 +122,19 @@
     camp('grafic').hidden = true;
     camp('fitxa').href = '/observatori/m/' + slug + '/#historia';
     camp('fitxa').textContent = es ? 'Historial completo' : 'Historial complet';
+    if (dades) {
+      dades.href = '/observatori/m/' + slug + '/#tema-tot';
+      dades.hidden = false;
+    }
     avisa(es ? 'Cargando resultados…' : 'Carregant resultats…');
     try {
       if (!cache.has(slug)) {
-        const d = await json('dades/m/' + slug + '.json');
+        const d = await json('dades/m/' + slug + '.json?v=ple');
         if (d.municipi.slug !== slug || !Array.isArray(d.indicadors)) throw new Error('Fitxa');
         const files = new Map();
         for (const dada of d.indicadors) {
           if (!['guanyador','guanyador_regidories','regidories_ple'].includes(dada.clau)) continue;
-          if (!files.has(dada.any)) files.set(dada.any, {});
+          if (!files.has(dada.any)) files.set(dada.any, {ple:d.plens?.[dada.any]});
           files.get(dada.any)[dada.clau] = dada.valor;
         }
         cache.set(slug, {municipi:d.municipi, historia:files});
@@ -122,6 +161,7 @@
       tria.appendChild(grup);
       camp('tria').hidden = false;
       tria.addEventListener('change', carrega);
+      detall.addEventListener('toggle', () => { if (historia) { atura(); mostra(); } });
       cursor.addEventListener('input', () => { atura(); mostra(); });
       camp('menys').onclick = () => { atura(); cursor.stepDown(); mostra(); };
       camp('mes').onclick = () => { atura(); cursor.stepUp(); mostra(); };
@@ -146,6 +186,7 @@
         const url = new URL(location.pathname, location.origin);
         url.searchParams.set('municipi', municipi.slug);
         url.searchParams.set('any', cursor.value);
+        if (detall.open && !detall.hidden) url.searchParams.set('ple', '1');
         url.hash = 'historia';
         try {
           await navigator.clipboard.writeText(url.href);

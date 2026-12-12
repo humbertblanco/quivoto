@@ -2073,7 +2073,7 @@ describe("de quin color va cada candidatura", () => {
  * l'ordre era un altre, i el cercador —que llegeix l'índex— no els trobava.
  */
 describe("el registre de seccions", () => {
-  const seccions = (html: string): string[] => [...html.matchAll(/<section class="bloc[^"]*" id="([^"]+)"/g)].map((m) => m[1]!);
+  const seccions = (html: string): string[] => [...html.matchAll(/<section class="(?:bloc|joc-banda)[^"]*" id="([^"]+)"/g)].map((m) => m[1]!);
   const index = (html: string): string[] => {
     const on = html.indexOf('<nav class="index"');
     const nav = html.slice(on, html.indexOf("</nav>", on));
@@ -2087,13 +2087,12 @@ describe("el registre de seccions", () => {
     for (const ancora of index(html)) expect(ids, ancora).toContain(ancora);
   });
 
-  it("tot el que és al cos és a l'índex, menys les fonts", () => {
+  it("tot el que és al cos és a l'índex, inclosos el joc i les fonts", () => {
     const html = renderRadiografia(fitxa({ finances: finances(), parity: { candidates: 297, womenCandidates: 144, womenCandidatesPct: 48, elected: 27, womenElected: 14, womenElectedPct: 52, heads: 11, womenHeads: 5, expectedElected: 27, complet: true } }));
     const alIndex = new Set(index(html));
-    for (const id of seccions(html)) {
-      if (id === "fonts") expect(alIndex.has(id)).toBe(false);
-      else expect(alIndex.has(id), id).toBe(true);
-    }
+    for (const id of seccions(html)) expect(alIndex.has(id), id).toBe(true);
+    expect(alIndex.has("joc")).toBe(true);
+    expect(alIndex.has("fonts")).toBe(true);
     // Les seccions que abans no tenien id ara en tenen, i surten a l'índex.
     expect(html).toContain('<a href="#dones-i-homes">Dones i homes</a>');
     expect(html).toContain('<a href="#dades">Què en sabem</a>');
@@ -2132,11 +2131,9 @@ describe("el registre de seccions", () => {
       }),
     );
     const ids = seccions(html);
-    for (const id of ["regidors", "alcaldies", "trajectoria", "moviments", "impostos", "joc"]) expect(ids, id).not.toContain(id);
-    // «Municipis de mida similar» va abans de l'índex i és el primer bloc amb id;
-    // el primer de després de l'índex continua sent «Qui mana», que a l'índex
-    // es diu «El ple» perquè «Qui mana» és el nom del seu capítol.
-    expect(ids.slice(0, 2)).toEqual(["comparat", "ple"]);
+    for (const id of ["regidors", "alcaldies", "trajectoria", "moviments", "impostos"]) expect(ids, id).not.toContain(id);
+    // Els dos blocs del resum precedeixen «El ple» al capítol «Qui mana».
+    expect(ids.slice(0, 3)).toEqual(["comparat", "joc", "ple"]);
     expect(html).toContain('<a href="#ple">El ple</a>');
     const on = html.indexOf('id="ple"');
     const bloc = html.slice(on, html.indexOf("<section", on));
@@ -2795,9 +2792,9 @@ describe("la banda «Què t'hi jugues»", () => {
     expect(b).toContain('href="/#avisam"');
     expect(b).toContain("el quart diumenge de maig");
     expect(b).toContain('class="pastilles-context"');
-    // Ja no és una secció del registre ni de l'índex, però l'àncora vella hi arriba.
+    // La banda té accés directe a l'índex i manté l'àncora antiga.
     expect(html).not.toMatch(/<section class="bloc[^"]*" id="joc"/);
-    expect(html).not.toContain('href="#joc"');
+    expect(html).toContain('<a href="#joc">Municipals 2027</a>');
     expect(html.match(/id="joc"/g)?.length).toBe(1);
     // I la mascota porta el seu CSS, sense comentaris.
     expect(html).toContain(".papereta .parpelles circle");
@@ -4208,8 +4205,7 @@ describe("els capítols: qui mana, els diners, com és el poble i d'on surt", ()
     expect(g.map((x) => x.nom)).toEqual(CAPITOLS_FITXA.map((c) => c.nom));
     for (const [i, grup] of g.entries()) {
       const delCapitol = [...dels].filter(([, c]) => c === CAPITOLS_FITXA[i]!.id).map(([id]) => id);
-      // Les fonts són al cos però no a l'índex, com sempre.
-      expect(grup.ids, grup.nom).toEqual(delCapitol.filter((id) => id !== "fonts"));
+      expect(grup.ids, grup.nom).toEqual(delCapitol);
     }
     // El nom del capítol és text, no un enllaç: res de l'índex porta a una franja.
     expect(nav).not.toContain('href="#cap-');

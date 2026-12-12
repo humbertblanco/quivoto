@@ -29,9 +29,12 @@ T = {
   'dreceres':[('mapa/','Mapa d’alcaldies'),('comparador/','Compara municipis'),('preguntes/','Brúixola electoral')],
   'temps':'Eleccions municipals · 1979–2023',
   'temps_titol':'Qui va guanyar les eleccions?',
-  'temps_text':'Tria un municipi i mou l’any per veure quants regidors va obtenir la llista més votada.',
+  'temps_text':'Tria el municipi i l’any. Cada punt és una regidoria. Obre el repartiment per veure els altres grups del ple.',
   'tria':'Municipi','any':'Any de les eleccions','anterior':'Eleccions anteriors','seguent':'Eleccions següents',
-  'resultats':'Resultats electorals','mes_votada':'Llista més votada','altres_llistes':'Altres llistes',
+  'mes_votada':'Llista més votada','repartiment':'Repartiment del ple',
+  'families':'Els altres grups es mostren per família política. Les llistes locals es compten juntes.',
+  'llistes':'Resultats per candidatura · Generalitat de Catalunya',
+  'temps_dades':'Totes les dades',
   'font':'Dades del Consorci AOC','origen':'La llista més votada no sempre obté l’alcaldia.',
   'reprodueix':'Reprodueix les eleccions','compartir':'Copia l’enllaç','fitxa':'Historial complet','exemple':'Consulta els resultats de Badalona',
   'exemple_titol':'Què votaries tu al ple?',
@@ -65,9 +68,12 @@ T = {
   'dreceres':[('mapa/','Mapa de alcaldías'),('comparador/','Compara municipios'),('preguntes/','Brújula electoral')],
   'temps':'Elecciones municipales · 1979–2023',
   'temps_titol':'¿Quién ganó las elecciones?',
-  'temps_text':'Elige un municipio y mueve el año para ver cuántos concejales obtuvo la lista más votada.',
+  'temps_text':'Elige el municipio y el año. Cada punto representa a un concejal. Abre el reparto para ver los demás grupos del pleno.',
   'tria':'Municipio','any':'Año de las elecciones','anterior':'Elecciones anteriores','seguent':'Elecciones siguientes',
-  'resultats':'Resultados electorales','mes_votada':'Lista más votada','altres_llistes':'Otras listas',
+  'mes_votada':'Lista más votada','repartiment':'Reparto del pleno',
+  'families':'Los demás grupos se muestran por familia política. Las listas locales se cuentan juntas.',
+  'llistes':'Resultados por candidatura · Generalitat de Catalunya',
+  'temps_dades':'Todos los datos',
   'font':'Datos del Consorci AOC','origen':'La lista más votada no siempre obtiene la alcaldía.',
   'reprodueix':'Reproducir las elecciones','compartir':'Copia el enlace','fitxa':'Historial completo','exemple':'Consulta los resultados de Badalona',
   'exemple_titol':'¿Qué votarías tú en el pleno?',
@@ -762,7 +768,10 @@ PAGE = '''<!doctype html>
         <label for="temps-muni">{tria}</label>
         <select id="temps-muni"></select>
       </div>
-      <a id="temps-fitxa" href="{obs_url}m/badalona/#historia"{obs_hl}>{exemple}</a>
+      <div class="temps-enllacos">
+        <a id="temps-fitxa" href="{obs_url}m/badalona/#historia"{obs_hl}>{exemple}</a>
+        <a id="temps-dades" href="{obs_url}m/badalona/"{obs_hl} hidden>{temps_dades}</a>
+      </div>
     </div>
     <div class="temps-ple">
       <p role="status" id="temps-estat" hidden></p>
@@ -783,7 +792,7 @@ PAGE = '''<!doctype html>
           </div>
           <div class="temps-primera" aria-live="polite" aria-atomic="true">
             <span class="nomes-lectors" id="temps-context"></span>
-            <span>{mes_votada}</span><strong id="temps-partit"></strong>
+            <span id="temps-clau">{mes_votada}</span><strong id="temps-partit"></strong>
             <b id="temps-regidors"></b>
           </div>
           <div class="temps-slider">
@@ -795,6 +804,12 @@ PAGE = '''<!doctype html>
             </div>
             <button type="button" id="temps-mes" aria-label="{seguent}">{fletxa}</button>
           </div>
+          <details id="temps-detall" hidden>
+            <summary>{repartiment}</summary>
+            <ul id="temps-grups"></ul>
+            <p id="temps-families">{families}</p>
+            <p id="temps-llistes"><a href="{obs_url}dades/#resultats"{obs_hl}>{llistes}</a></p>
+          </details>
         </div>
         <p class="temps-font">{origen} <a href="{obs_url}dades/#historic"{obs_hl}>{font}</a></p>
       </div>
