@@ -1,6 +1,7 @@
 """Comprova la publicació municipal i, opcionalment, compara-la amb l'anterior."""
 import argparse
 import csv
+import hashlib
 import json
 import re
 from collections import Counter, defaultdict
@@ -9,6 +10,19 @@ from pathlib import Path
 
 def seccions(html):
     return re.findall(rb'<section class="(?:bloc|joc-banda)[^"]*" id="([^"]+)"', html)
+
+
+def verifica_manifest(dades, slugs):
+    manifest = json.loads((dades / 'manifest.json').read_bytes())
+    fitxers = [dades / 'm' / (slug + ext) for slug in slugs for ext in ('.csv', '.json')]
+    if len(fitxers) != manifest['counts']['municipality_files']:
+        raise SystemExit('El recompte de fitxers municipals del manifest és incorrecte')
+    if sum(f.stat().st_size for f in fitxers) != manifest['aggregates']['municipality_bytes']:
+        raise SystemExit('La mida total de les descàrregues municipals no coincideix amb el manifest')
+    for entrada in manifest['files']:
+        contingut = (dades / entrada['path']).read_bytes()
+        if len(contingut) != entrada['bytes'] or hashlib.sha256(contingut).hexdigest() != entrada['sha256']:
+            raise SystemExit(f"El manifest no correspon a {entrada['path']}")
 
 
 def verifica(obs, slug, anterior):
@@ -65,6 +79,7 @@ def main():
     slugs = {m['s'] for m in municipis}
     if len(municipis) != 947 or len(slugs) != 947:
         raise SystemExit('Calen 947 municipis diferents al cercador')
+    verifica_manifest(obs / 'dades', slugs)
     resum = Counter()
     for slug in sorted(slugs):
         try:
