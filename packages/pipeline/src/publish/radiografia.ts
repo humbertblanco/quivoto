@@ -20,7 +20,7 @@ import type { Continuitat, PuntVolatilitat, VotPerdutElecció } from "../derive/
 import { mateixaPersona } from "../derive/trajectoria";
 import { hemicycle, seientsHemicicle } from "./hemicycle";
 import { TIRA_POBLE_CSS, tiraDelPoble, tiraDesDeHistorial } from "./tira-poble";
-import { INDICADORS_VEINS, VEINS_CSS, adjacenciaMunicipal, renderVeins, veinsAmbXifra, type IndicadorVeins } from "./veins";
+import { INDICADORS_VEINS, adjacenciaMunicipal, type IndicadorVeins } from "./veins";
 import type { Els947Row } from "./els947";
 import { renderTerritori } from "./territori-fitxa";
 import { WIKIDATA_FITXA_CSS, renderAgermanaments, renderNascuts } from "./wikidata-fitxa";
@@ -5503,58 +5503,49 @@ function grupComparat(data: RadiografiaData, medianes?: MedianesMunicipi): { eti
  * amb els de la seva mida. És la comparació que la gent fa de debò («a Sant
  * Just paguen menys d'IBI?») i la idea de marca, el veïnat, feta literal.
  *
- * Tres xifres —el deute, l'IBI i la participació— i una tria entre elles feta
- * amb tres botons de ràdio i CSS: sense JavaScript funciona igual, i amb el
- * teclat es canvia amb les fletxes com qualsevol grup de ràdio. Els panells
- * són germans dels botons (i no fills d'un `:has()`), de manera que també va
- * als navegadors que encara no el tenen. Els veïns són els mateixos per a les
- * tres: o hi són tots tres panells o no n'hi ha cap (Llívia no en té cap).
- *
- * La xifra de cada veí surt de la seva fila d'`els947`, que és la mateixa que
- * publica el web per als 947: la fitxa no torna a la base de dades.
+ * Una fila per municipi, sense tallar la llista als sis més poblats. Cada
+ * indicador es llegeix de la mateixa fila, encara que en falti algun altre.
  */
 export function renderVeinsTria(slug: string, nom: string, files947: readonly Els947Row[] | undefined): string {
-  if (!files947 || files947.length === 0) return "";
-  const propi = files947.find((r) => r.s === slug) ?? null;
-  const tria: { id: string; etq: string; indicador: IndicadorVeins }[] = [
-    { id: "deute", etq: "deute", indicador: INDICADORS_VEINS.deute },
-    { id: "ibi", etq: "IBI", indicador: INDICADORS_VEINS.ibi },
-    { id: "participacio", etq: "participació", indicador: INDICADORS_VEINS.participacio },
-  ];
-  const adjacencia = adjacenciaMunicipal();
-  const panells = tria.map((t) => {
-    const sel = veinsAmbXifra(slug, adjacencia, files947, t.indicador);
-    return {
-      ...t,
-      html: renderVeins(
-        { slug, nom, valor: propi ? t.indicador.valor(propi) : undefined },
-        sel.veins,
-        t.indicador,
-        { total: sel.total },
-      ),
-    };
-  });
-  if (panells.every((p) => p.html === "")) return "";
-  return `<div class="fx-veins">
-  ${panells
-    .map((p, i) => `<input class="fx-veins-ra" type="radio" name="fx-veins" id="fx-veins-${p.id}" value="${p.id}"${i === 0 ? " checked" : ""}>`)
-    .join("\n  ")}
-  <p class="fx-veins-tria"><span>Compara els veïns per</span>${panells
-    .map((p) => `<label for="fx-veins-${p.id}">${escape(p.etq)}</label>`)
-    .join("")}</p>
-  ${panells.map((p) => `<div class="fx-veins-panell fx-veins-${p.id}">${p.html}</div>`).join("\n  ")}
-</div>`;
+  if (!files947?.length) return "";
+  const limits = new Set(adjacenciaMunicipal().get(slug));
+  const veins = files947.filter((r) => limits.has(r.s)).sort((a, b) => a.n.localeCompare(b.n, "ca"));
+  if (!veins.length) return "";
+  const propi = files947.find((r) => r.s === slug);
+  const indicadors: IndicadorVeins[] = [INDICADORS_VEINS.deute, INDICADORS_VEINS.ibi, INDICADORS_VEINS.participacio];
+  const fila = (r: Els947Row): string => {
+    const municipi = r === propi ? escape(nom) : `<a href="../${encodeURIComponent(r.s)}/">${escape(r.n)}</a>`;
+    const dades = indicadors.map((ind) => {
+      const valor = ind.valor(r);
+      if (valor == null) return '<td role="cell"><span class="fx-veins-buit">No consta</span></td>';
+      const any = ind.anyDe?.(r);
+      return `<td role="cell">${escape(ind.format(valor))}${any ? ` <small>(${any})</small>` : ""}</td>`;
+    });
+    return `<tr role="row"${r === propi ? ' class="fx-veins-propi"' : ""}><th role="rowheader" scope="row">${municipi}</th>${dades.join("")}</tr>`;
+  };
+  return `<section class="bloc fx-veins" id="veins">
+  <h2 id="fx-veins-titol">Municipis veïns ${de(escape(nom))}</h2>
+  <p>${veins.length === limits.size ? (limits.size === 1 ? "Un municipi veí" : `${limits.size} municipis veïns`) : `${veins.length} dels ${limits.size} municipis veïns`} segons els límits de l’ICGC.</p>
+  <table role="table" aria-labelledby="fx-veins-titol">
+    <thead role="rowgroup"><tr role="row">
+      <th role="columnheader" scope="col">Municipi</th>
+      <th role="columnheader" scope="col" id="fx-veins-deute"><span id="vn-deute">Deute per habitant</span></th>
+      <th role="columnheader" scope="col" id="fx-veins-ibi"><span id="vn-ibi">IBI mitjà</span></th>
+      <th role="columnheader" scope="col" id="fx-veins-participacio"><span id="vn-participacio">Participació<br>${INDICADORS_VEINS.participacio.any}</span></th>
+    </tr></thead>
+    <tbody role="rowgroup">${propi ? fila(propi) : ""}${veins.map(fila).join("")}</tbody>
+  </table>
+  <p class="fx-veins-font">${indicadors.map((i) => escape(i.font)).join(". ")}.</p>
+</section>`;
 }
 
-export function renderComparat(data: RadiografiaData, medianes?: MedianesMunicipi, veins = ""): string {
+export function renderComparat(data: RadiografiaData, medianes?: MedianesMunicipi): string {
   const files = filesComparat(data, medianes);
   const ambPosicio = files.filter((f) => f.valor !== null && f.percentil !== null && f.mediana !== null);
   const grup = grupComparat(data, medianes);
   // Amb menys de tres posicions no hi ha resum: hi ha dues xifres, i ja les
   // diuen els seus blocs. I sense grup no se sap amb qui es compara.
-  // Sense prou posicions no hi ha bloc, però els veïns, si n'hi ha, hi van
-  // igualment: no depenen del grup de mida.
-  if (ambPosicio.length < 3 || !grup) return veins;
+  if (ambPosicio.length < 3 || !grup) return "";
 
   const fila = (f: FilaComparat): string => {
     const anyIFont = [
@@ -5607,34 +5598,17 @@ export function renderComparat(data: RadiografiaData, medianes?: MedianesMunicip
       <span class="frase">${escape(fraseComparat(f.percentil, f.quants, mediana))}</span></li>`;
   };
 
-  /*
-   * Quatre files a la vista i la resta plegades. Les de dalt són les primeres
-   * que tenen posició, en l'ordre fix de la llista: una fila «sense dada» a la
-   * vista ocupava lloc per dir que no hi ha res. Les plegades mantenen el
-   * mateix ordre, i el compte del botó és el de la llista sencera, de manera
-   * que dues fitxes es continuen llegint de costat.
-   */
-  const ambPunt = (f: FilaComparat): boolean => f.valor !== null && f.percentil !== null && f.mediana !== null;
-  const visibles = files.filter(ambPunt).slice(0, 4);
-  const plegades = files.filter((f) => !visibles.includes(f));
+  // Conservem l’ordre de les quatre xifres destacades i mostrem la resta a continuació.
+  const destacades = ambPosicio.slice(0, 4);
+  const ordenades = [...destacades, ...files.filter(f => !destacades.includes(f))];
   return `<section class="bloc comparat" id="comparat">
   <h2>Municipis de mida similar</h2>
   <p class="entrada-bloc">Comparem <b>${number(grup.mida)} municipis</b> ${escape(grup.etiqueta)}.
     El punt indica la posició ${de(escape(data.municipality.name))} i la ratlla marca la mediana del grup.</p>
   <p class="comparat-llegenda" aria-hidden="true"><span>el més baix del grup</span><span>el del mig</span><span>el més alt</span></p>
   <ol class="comparat-files">
-    ${visibles.map(fila).join("\n    ")}
+    ${ordenades.map(fila).join("\n    ")}
   </ol>
-  ${
-    plegades.length === 0
-      ? ""
-      : `<details class="fx-mes comparat-mes"><summary>Veure'n les ${number(files.length)}</summary>
-  <ol class="comparat-files" start="${visibles.length + 1}">
-    ${plegades.map(fila).join("\n    ")}
-  </ol>
-  </details>`
-  }
-  ${veins}
   <p class="nota oberta">Consulta el detall de cada indicador o obre el
   <a href="${BASE}comparador/?m=${escape(data.municipality.slug)}">comparador</a> per triar altres municipis.
   També pots veure els <a href="${BASE}ranquings/">rànquings de Catalunya</a>.</p>
@@ -5775,11 +5749,18 @@ const SEGUIDOR_INDEX = `<script>
     barra.addEventListener("keydown", function(e){ if (e.key === "Escape") tanca(true); });
     // La barra només baixa quan l'índex de pastilles ja ha quedat enrere: mentre
     // es veu, ja fa la mateixa feina i dues llistes a la vegada sobren.
-    if (indexNav) new IntersectionObserver(function(es){
-      var e = es[0], passat = !e.isIntersecting && e.boundingClientRect.top < 0;
-      barra.classList.toggle("fx-avall", passat);
-      if (!passat) tanca(false);
-    }).observe(indexNav);
+    if (indexNav) {
+      // Un salt directe pot travessar tot l’índex sense que arribi mai
+      // a intersectar la pantalla. Revisa també l’arribada a cada àncora.
+      var situaBarra = function(){
+        var passat = indexNav.getBoundingClientRect().bottom <= 0;
+        barra.classList.toggle("fx-avall", passat);
+        if (!passat) tanca(false);
+      };
+      new IntersectionObserver(situaBarra).observe(indexNav);
+      window.addEventListener("hashchange", function(){ requestAnimationFrame(situaBarra); });
+      window.addEventListener("pageshow", function(){ requestAnimationFrame(situaBarra); });
+    }
     barra.classList.add("fx-viu");
   }
   var mira = new IntersectionObserver(function(entrades){
@@ -5853,7 +5834,29 @@ const OBRE_DETALL_JS = `<script>
 </script>`;
 
 /**
- * Plega la part secundària d'un bloc dins d'un «Més detall».
+ * El marcatge el generen els blocs de la fitxa. Deixem oberts els grups de
+ * dades i tots els desplegables que contenen una taula, també els imbricats.
+ * Les notes explicatives conserven el seu estat. S'aplica abans de servir
+ * l'HTML per evitar salts quan el navegador arriba a una àncora.
+ */
+function dadesALaVista(html: string): string {
+  if (!html.includes("<details")) return html;
+  const pila: number[] = [];
+  const oberts = new Set<number>();
+  for (const { 0: tag, index } of html.matchAll(/<details\b[^>]*>|<\/details>|<table\b/g)) {
+    if (tag === "</details>") pila.pop();
+    else if (tag === "<table") pila.forEach(i => oberts.add(i));
+    else {
+      pila.push(index);
+      if (/class="(?:fx-mes|marges-anteriors)"/.test(tag)) oberts.add(index);
+    }
+  }
+  return html.replace(/<details\b[^>]*>/g, (tag, pos) =>
+    oberts.has(pos) && !/\sopen\b/.test(tag) ? tag.slice(0, -1) + " open>" : tag);
+}
+
+/**
+ * Agrupa la part secundària d'un bloc dins d'un «Més detall».
  *
  * Cada bloc llarg es queda amb el títol, la frase que respon la pregunta i el
  * gràfic principal a la vista; les taules de suport, les notes i la lletra
@@ -6070,25 +6073,31 @@ const FITXA_CSS = senseComentaris(`
   font:900 .74rem/1 var(--display);color:var(--ink-suau)}
 .fx-cara .retrat{position:relative;background:transparent}
 
-/* Els teus veïns: la tria entre tres xifres, amb ràdios i CSS. */
-.fx-veins{margin:var(--e4) 0 0;padding-top:var(--e3);border-top:1.5px solid var(--vora)}
-.fx-veins-ra{position:absolute;opacity:0;width:1px;height:1px;margin:0}
-.fx-veins-tria{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 var(--e1);font-size:.84rem;font-weight:700}
-.fx-veins-tria span{color:var(--ink-suau);margin-right:4px}
-.fx-veins-tria label{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;cursor:pointer;font-weight:800;
-  text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-color:var(--vora)}
-.fx-veins-panell{display:none}
-.fx-veins-panell .vn{margin-top:0}
-#fx-veins-deute:checked ~ .fx-veins-deute,#fx-veins-ibi:checked ~ .fx-veins-ibi,
-#fx-veins-participacio:checked ~ .fx-veins-participacio{display:block}
-#fx-veins-deute:checked ~ .fx-veins-tria label[for="fx-veins-deute"],
-#fx-veins-ibi:checked ~ .fx-veins-tria label[for="fx-veins-ibi"],
-#fx-veins-participacio:checked ~ .fx-veins-tria label[for="fx-veins-participacio"]{
-  color:var(--coral-text);text-decoration-color:currentColor;text-decoration-thickness:2.5px}
-#fx-veins-deute:focus-visible ~ .fx-veins-tria label[for="fx-veins-deute"],
-#fx-veins-ibi:focus-visible ~ .fx-veins-tria label[for="fx-veins-ibi"],
-#fx-veins-participacio:focus-visible ~ .fx-veins-tria label[for="fx-veins-participacio"]{
-  outline:3px solid var(--coral);outline-offset:2px;border-radius:4px}
+/* A les pantalles petites, el nom encapçala la fila dels tres indicadors. */
+.fx-veins thead{position:sticky;top:0;background:var(--paper);z-index:1}
+@media (max-width:1179px){.per-temes .fx-veins thead{top:54px}}
+.fx-veins p{margin:6px 0 12px;color:var(--ink-suau);font-size:.92rem}
+.fx-veins table{border-collapse:collapse;width:100%;font-size:.96rem;line-height:1.3;font-variant-numeric:tabular-nums}
+.fx-veins tr{border-bottom:1px solid var(--vora)}
+.fx-veins th,.fx-veins td{text-align:right;padding:8px;overflow-wrap:anywhere}
+.fx-veins th:first-child{text-align:left;width:36%}
+.fx-veins thead th{vertical-align:bottom;font-size:.88rem}
+.fx-veins tbody th{font-weight:800}
+.fx-veins a{display:inline-block;text-underline-offset:3px}
+.fx-veins-propi{font-weight:900;background:var(--menta);color:#1e1b2e}
+.fx-veins small,.fx-veins-buit{font-size:.83rem;font-weight:600}
+.fx-veins p.fx-veins-font{font-size:.84rem;margin-top:12px}
+@media(max-width:600px){
+  .fx-veins table,.fx-veins thead,.fx-veins tbody{display:block}
+  .fx-veins tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 4px;align-items:end}
+  .fx-veins thead th:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .fx-veins tbody th:first-child{grid-column:1/-1;width:auto;padding-bottom:5px}
+  .fx-veins th,.fx-veins td{padding:0 2px;text-align:center}
+  .fx-veins thead th{font-size:.82rem}
+  .fx-veins tr>:nth-child(2){text-align:left}
+  .fx-veins tr>:last-child{text-align:right}
+  .fx-veins a{padding:5px 0}
+}
 
 /* La tira del poble a la portada. */
 .fx-tira{margin:var(--e2) 0 0;min-width:0}
@@ -7187,10 +7196,7 @@ export function renderRadiografia(
   //
   // És el bloc més llarg de la fitxa (més de quatre mil píxels al mòbil), i per
   // això a la vista només hi queda la resposta: l'hemicicle i qui seu al ple.
-  // La història —les alcaldies des del 1979, quant fa que mana el mateix, qui
-  // ha entrat a mig mandat— i la lletra petita van plegades a «Més detall».
-  // Les àncores dels subtítols plegats continuen funcionant: `OBRE_DETALL_JS`
-  // obre el plegat quan un enllaç hi porta.
+  // L'historial queda obert sota el ple. Les notes metodològiques es poden consultar a part.
   const regidorsPeces = treuLletraPetita(regidors);
   const quiManaVisible = [
     ple,
@@ -7296,15 +7302,9 @@ export function renderRadiografia(
   const contractacio = renderContractacio(data.contractacio);
   const escombraries = renderEscombraries(data.despesaProgrames, data.residus);
 
-  // Les tres últimes eleccions, candidatura a candidatura, viuen dins de la
-  // lletra petita d'«Elecció a elecció»: repetien el 2015, el 2019 i el 2023
-  // de la gràfica de sobre, i el que hi afegeixen —el nom exacte de cada
-  // llista— és el que es busca un cop s'ha vist la sèrie, no abans.
+  // La sèrie per candidatura es llegeix sota el gràfic per famílies polítiques.
   const serieTres = Object.keys(data.results).length === 0 ? "" : renderSeries(data.results);
-  const notaNoms = `<b>Els noms van tal com estan inscrits</b>, amb les majúscules i els guions
-  de la font: «BARCELONA EN COMÚ-ECG» i «ERC-MESBcnCO-ACatSí» estan escrits així de debò.
-  No els endrecem perquè dins d'aquests noms hi ha sigles de partits i de coalicions, i
-  posar-les en minúscula convertiria una marca registrada en una altra cosa.`;
+  const notaNoms = "Les sigles de les candidatures es mantenen tal com consten als resultats oficials.";
   const historia =
     data.history && data.history.series.length > 3
       ? `<p class="entrada-bloc">${
@@ -7314,18 +7314,12 @@ export function renderRadiografia(
         }</p>
   ${renderFamilyHistory(data.history)}
   <p><a href="/?municipi=${encodeURIComponent(m.slug)}#historia">Ves als resultats de ${escape(m.name)} any a any</a></p>
-  <details class="nota"><summary>La lletra petita</summary>Cada columna és el ple sortit d'una elecció, i cada tros, una força.
-  Comparem per força i no per sigles perquè les coalicions locals es rebategen sovint:
-  el mateix partit hi surt com a PSC-PSOE, PSC-PM i PSC-CP segons l'any.
-  Les llistes sense marca supramunicipal van totes juntes com a «llistes locals».
-  ${
-    serieTres === ""
-      ? ""
-      : `<b>Les tres últimes, candidatura a candidatura.</b> Regidories obtingudes el 2015, el 2019 i
-  el 2023, ara sí amb el nom exacte de cada llista.
-  ${serieTres}
-  ${notaNoms}`
-  }</details>`
+  ${serieTres ? `<h3 class="subtitol">Regidories per candidatura</h3>
+  ${serieTres}` : ""}
+  <details class="nota"><summary>Com agrupem les candidatures</summary>
+  Cada columna representa el ple que va sortir de les eleccions. El gràfic agrupa les candidatures per família política
+  per poder-les comparar quan canvien de nom. Les llistes locals sense marca supramunicipal es compten juntes.
+  ${serieTres ? notaNoms : ""}</details>`
       : serieTres === ""
         ? ""
         : // Sense la sèrie des del 1979, les tres últimes són tot el que hi ha.
@@ -7687,7 +7681,7 @@ export function renderRadiografia(
   // del 23-M, però és un bloc amb id com els altres i l'índex hi ha de portar:
   // va el primer, que és on és a la pàgina.
   const veins = renderVeinsTria(m.slug, m.name, files947);
-  const comparat = renderComparat(data, medianes, veins);
+  const comparat = renderComparat(data, medianes);
 
   // Els capítols que tenen algun bloc, cadascun amb els seus. Es reparteixen
   // pel camp `capitol` i no per la posició al registre: un bloc nou posat on
@@ -7701,7 +7695,8 @@ export function renderRadiografia(
   // «On cau entre els seus» va el primer i fora de tot capítol: és part del
   // resum que hi ha abans de l'índex, com l'ullada i «En 30 segons».
   const index = [
-    ...(comparat === veins ? [] : ['<a href="#comparat">Municipis de mida similar</a>']),
+    ...(comparat ? ['<a href="#comparat">Municipis de mida similar</a>'] : []),
+    ...(veins ? ['<a href="#veins">Municipis veïns</a>'] : []),
     ...(joc ? ['<a href="#joc">Municipals 2027</a>'] : []),
     ...capitols.flatMap(({ capitol, blocs }) => {
       const enllacos = blocs.map(enllacIndex);
@@ -7715,7 +7710,7 @@ export function renderRadiografia(
       ? `<h2 class="amb-icona">${icona(seccio.icona, true)}<span>${escape(seccio.titol)}</span></h2>`
       : `<h2>${escape(seccio.titol)}</h2>`
   }
-  ${seccio.html}
+  ${dadesALaVista(seccio.html)}
 </section>`;
   const cos = capitols
     .map(({ capitol, blocs }, i) => [franjaCapitol(capitol, blocs, i === 0), ...blocs.map(seccioHtml)].join("\n\n"))
@@ -7771,9 +7766,9 @@ ${capSeo({
   ],
 })}
 ${tipografia(BASE)}
-<link rel="stylesheet" href="/assets/temes.css?v=3">
-<script src="/assets/temes.js?v=3" defer></script>
-<style>${RADIOGRAFIA_CSS}${senseComentaris(MASCOTA_CSS)}${FOTOS_WIKIMEDIA_CSS}${WIKIDATA_FITXA_CSS}${CENS_FITXA_CSS}${ALTRES_ELECCIONS_CSS}${data.votSeccions ? senseComentaris(VOT_SECCIONS_CSS) : ""}${data.marges ? MARGES_CSS : ""}${data.socioeconomia ? senseComentaris(SOCIOECONOMIA_CSS) : ""}${data.gaip ? senseComentaris(GAIP_FITXA_CSS) : ""}${LLISTES_OBERTES_CSS}${perSobre ? PER_SOBRE_CSS : ""}${senseComentaris(CRIMINALITAT_CSS)}${senseComentaris(TIRA_POBLE_CSS)}${senseComentaris(PAPERETA_POSTURES_CSS)}${veins ? senseComentaris(VEINS_CSS) : ""}${senseComentaris(URBANISME_FITXA_CSS)}${senseComentaris(COOPERACIO_CSS)}${serveisSocials ? senseComentaris(SERVEIS_ENS_CSS) : ""}${rapides.cos ? senseComentaris(GEO_CSS) : ""}${FITXA_CSS}</style>
+<link rel="stylesheet" href="/assets/temes.css?v=4">
+<script src="/assets/temes.js?v=4" defer></script>
+<style>${RADIOGRAFIA_CSS}${senseComentaris(MASCOTA_CSS)}${FOTOS_WIKIMEDIA_CSS}${WIKIDATA_FITXA_CSS}${CENS_FITXA_CSS}${ALTRES_ELECCIONS_CSS}${data.votSeccions ? senseComentaris(VOT_SECCIONS_CSS) : ""}${data.marges ? MARGES_CSS : ""}${data.socioeconomia ? senseComentaris(SOCIOECONOMIA_CSS) : ""}${data.gaip ? senseComentaris(GAIP_FITXA_CSS) : ""}${LLISTES_OBERTES_CSS}${perSobre ? PER_SOBRE_CSS : ""}${senseComentaris(CRIMINALITAT_CSS)}${senseComentaris(TIRA_POBLE_CSS)}${senseComentaris(PAPERETA_POSTURES_CSS)}${senseComentaris(URBANISME_FITXA_CSS)}${senseComentaris(COOPERACIO_CSS)}${serveisSocials ? senseComentaris(SERVEIS_ENS_CSS) : ""}${rapides.cos ? senseComentaris(GEO_CSS) : ""}${FITXA_CSS}</style>
 </head>
 <body>
 <a class="salta" href="#contingut">Ves al contingut</a>
@@ -7892,6 +7887,8 @@ ${
 ${renderUllada(data, medianes, colorPerGrup)}
 
 ${comparat}
+
+${veins}
 
 ${joc}
 

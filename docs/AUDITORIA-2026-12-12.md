@@ -7,7 +7,7 @@ Una persona que arriba a través d'un cercador pot aterrar directament en una fi
 | Problema observat | Canvi aplicat | Com comprovar-lo |
 |---|---|---|
 | Portada llarga, amb crides repetides i un recompte antic de proves | Una pregunta d'entrada, cerca i tres accessos directes. Una sola alta. La cobertura de la prova surt de les dades generades. | Cercar un municipi, un nom i un partit amb municipi. Comprovar el recompte a l'Observatori. |
-| La informació detallada ocupava desenes de pantalles | Resum municipal i selector de temes. El menú permet passar a la fitxa sencera. | Obrir [Badalona](https://quivoto.cat/observatori/m/badalona/), canviar a Diners, tornar enrere i imprimir. |
+| Costava trobar les dades de cada municipi | Resum, fitxa sencera a continuació i índex amb cercador i dreceres. | Obrir [Badalona](https://quivoto.cat/observatori/m/badalona/), saltar a Diners, tornar enrere i imprimir. |
 | Es podia confondre guanyar les eleccions amb tenir l'alcaldia | La [cronologia](https://quivoto.cat/?municipi=badalona&any=1979#historia) representa la llista més votada i les regidories. L'historial d'alcaldies és independent. | El 1979 mostra 12 de 27 regidories per al PSUC. El 2023 en mostra 18 per al PP. |
 | El mapa i les llistes requerien molta lectura abans de poder-los fer servir | El mapa permet triar l'indicador. La llista dels 947 agrupa els filtres i plega els totals. | Comprovar noms llargs, sigles, filtres i enllaços des del mòbil. |
 | Una consulta amb dos conceptes perdia resultats | La cerca admet nom o candidatura amb municipi i distingeix errors de càrrega de l'absència de coincidències. | Cercar «PSC Badalona» i «Martí Girona». Navegar amb fletxes i Retorn. |
@@ -30,7 +30,7 @@ La portada en català passa de 60.899 a 39.955 bytes HTML. La fitxa de Badalona 
 
 - La generació cobreix 947 municipis, 9.094 regidors, 2.626 candidatures i 30 conjunts de preguntes de prova. La brúixola encara és una demostració. Cal conservar l'avís de revisió i els enllaços a les actes.
 - La cronologia ofereix dotze eleccions del 1979 al 2023. Si falta un resultat, indica que no hi ha dades. Cada any compartit apunta a la mateixa canònica, sense multiplicar les pàgines indexables.
-- El contingut es genera en HTML. La vista completa funciona sense JavaScript. Els enllaços a seccions es mantenen, també quan la secció queda amagada al resum.
+- El contingut es genera en HTML. La fitxa completa i els enllaços a les seccions funcionen sense JavaScript.
 - 7 XML de sitemap, 18.812 HTML, 17.545 URL indexables, 1.267 exclusions i 48.295 blocs JSON-LD amb sintaxi vàlida. Quatre títols superen el llindar editorial de 60 caràcters. Conservem el nom de les candidatures per identificar-les bé.
 - La comprovació de formularis simula la resposta de l'API. No prova el lliurament de correus. La revisió de navegació cobreix una mostra de pàgines i amplades en Chromium. Queda pendent contrastar-la amb lectors de pantalla reals i Safari a iOS.
 
@@ -41,6 +41,14 @@ Les mides de la taula corresponen a la primera publicació. La segona incorpora 
 La capçalera municipal reuneix l’alcaldia i les dades del seu grup. Quan es coneix la composició del ple, el recompte enllaça amb les candidatures. Al mòbil es pot canviar de tema des de la barra superior. La [fitxa completa](https://quivoto.cat/observatori/m/badalona/#tema-tot) inclou cerca per apartats, descàrregues i una opció per desplegar tots els detalls.
 
 La comparació amb la còpia anterior al redisseny manté els 232.655 indicadors dels 947 municipis, amb els mateixos valors, anys i fonts. Hi ha 26.940 apartats a l’índex i 11.307 plens amb repartiment. La font permet identificar totes les candidatures en 2.517 casos. En els altres 8.790, les regidories de la resta del ple s’agrupen per família política. La paleta és compartida amb l’Observatori. Les llistes locals sense color conegut es representen en gris.
+
+### Lectura contínua als 947 municipis
+
+En la primera revisió calia triar un tema per veure la majoria d’apartats. Ara, sota el resum, es poden llegir seguits. La cerca redueix la llista de l’índex i manté intacta la pàgina. Les dreceres per a mòbil i els enllaços antics com `#tema-diners` porten a la secció corresponent. Les notes metodològiques es poden desplegar quan calgui.
+
+La [comparació amb els veïns de Barcelona](https://quivoto.cat/observatori/m/barcelona/#veins) reuneix el deute per habitant, l’IBI mitjà i la participació a les municipals del 2023. El deute correspon a l’últim exercici liquidat. L’IBI mostra l’any quan la font el facilita. Hi ha 946 comparacions de veïns. Llívia no comparteix límit amb cap altre municipi dels 947. La comparació amb municipis de mida similar té un apartat propi.
+
+`tools/verifica_fitxes.py` comprova els 27.886 apartats, els 232.655 indicadors i els 11.307 plens. També comprova que cap de les 26.006 taules quedi dins un desplegable tancat. Abans d’aquest canvi n’hi havia 13.077 de plegades.
 
 ## Fins a les municipals
 

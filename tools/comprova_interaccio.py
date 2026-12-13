@@ -119,53 +119,63 @@ def comprova(browser, ample, idioma):
     expect(l('.cerca-fila').first).to_have_attribute('href','/observatori/m/badalona/')
     l('#cerca-camp').press('Enter')
     pagina.wait_for_url(BASE + '/observatori/m/badalona/')
-    expect(l('main')).to_have_attribute('data-tema', 'resum')
+    def comprova_lectura():
+        blocs = l('main > .bloc, main > .fx-cap, main > #joc')
+        assert blocs.count() > 20
+        assert blocs.evaluate_all('(bs) => bs.every(b => b.getClientRects().length)')
+        assert pagina.evaluate('document.documentElement.scrollWidth <= innerWidth')
+
+    expect(l('main')).to_have_class('per-temes')
     expect(l('.fx-govern .nom-alcaldia')).to_be_visible()
     l('.fx-lloc summary').click()
     expect(l('.fx-lloc .entrada')).to_be_visible()
     l('.fx-lloc summary').click()
-    assert pagina.evaluate('document.documentElement.scrollWidth <= innerWidth')
-    for tema in ('diners', 'govern', 'vot', 'poble', 'fonts', 'tot', 'resum'):
-        if ample >= 1180:
-            l('#tema-' + tema).click()
-        elif tema == 'tot':
-            l('.temes-drecera').click()
-        else:
-            l('#temes-tria').select_option(tema)
-        expect(l('main')).to_have_attribute('data-tema', tema)
-        assert l('main > .bloc:visible').count() > 0
-        assert pagina.evaluate('document.documentElement.scrollWidth <= innerWidth'), tema
-        if tema == 'tot':
-            for id in ('joc', 'fonts'):
-                expect(l('nav.index a[href="#' + id + '"]')).to_be_visible()
-            expect(l('.temes-baixades a')).to_have_count(2)
-            for text, id in [('deute', 'comptes'), ('sous', 'sous'), ('poblacio', 'qui-hi-viu'),
-                             ('alcaldessa', 'ple'), ('habitatge', 'urbanisme'), ('brúixola', 'joc')]:
-                l('.temes-eines input').fill(text)
-                expect(l('nav.index a[href="#' + id + '"]')).to_be_visible()
-                expect(l('#historia')).to_be_visible()
-            l('.temes-eines input').fill('')
-            l('.temes-eines button').click()
-            expect(l('main details:not([open])')).to_have_count(0)
-            l('.temes-eines button').click()
-            expect(l('main details[open]')).to_have_count(0)
-    pagina.go_back()
-    expect(l('main')).to_have_attribute('data-tema','tot')
-    pagina.go_forward()
-    expect(l('main')).to_have_attribute('data-tema','resum')
+    comprova_lectura()
+    expect(l('main details:not([open]) table')).to_have_count(0)
+    expect(l('.fx-veins tbody tr').first.locator('td')).to_have_count(3)
+    expect(l('#alcaldies')).to_be_visible()
+    if ample < 1180:
+        l('.temes-salts a[href$="#ple"]').click()
+        expect(l('#ple')).to_be_in_viewport()
+        comprova_lectura()
+        pagina.go_back()
+        l('.temes-index').click()
+
+    for id in ('joc', 'fonts'):
+        expect(l('nav.index a[href="#' + id + '"]')).to_be_visible()
+    expect(l('.temes-baixades a')).to_have_count(2)
+    for text, id in [('deute', 'comptes'), ('sous', 'sous'), ('poblacio', 'qui-hi-viu'),
+                     ('alcaldessa', 'ple'), ('habitatge', 'urbanisme'), ('brúixola', 'joc')]:
+        l('.temes-eines input').fill(text)
+        expect(l('nav.index a[href="#' + id + '"]')).to_be_visible()
+        comprova_lectura()
+    l('.temes-eines input').fill('')
+    l('.temes-eines button').click()
+    expect(l('main details:not([open])')).to_have_count(0)
+    l('.temes-eines button').click()
+    expect(l('main details[open]')).to_have_count(0)
+    l('.temes-eines input').fill('sous')
+    l('.temes-eines input').press('Enter')
+    expect(l('#sous')).to_be_in_viewport()
+    comprova_lectura()
     pagina.goto(BASE + '/observatori/m/esplugues-de-llobregat/#tema-poble')
     pagina.reload()
     expect(l('#qui-hi-viu')).to_be_in_viewport()
+    comprova_lectura()
     pagina.goto(BASE + '/observatori/m/badalona/#historia')
-    expect(l('main')).to_have_attribute('data-tema','vot')
     expect(l('#historia')).to_be_in_viewport()
     if ample < 1180:
-        # La barra apareix quan l'índex ja ha sortit de la pantalla.
-        pagina.evaluate("window.scrollBy(0, 480)")
         expect(l('#temes-rapid')).to_be_visible()
-        l('#temes-rapid').select_option('diners')
-        expect(l('main')).to_have_attribute('data-tema', 'diners')
-        expect(l('#temes-tria')).to_be_in_viewport()
+        l('#temes-rapid').select_option('comptes')
+    else:
+        l('nav.index a[href="#comptes"]').click()
+    expect(l('#comptes')).to_be_in_viewport()
+    comprova_lectura()
+    pagina.go_back()
+    expect(l('#historia')).to_be_in_viewport()
+    pagina.go_forward()
+    expect(l('#comptes')).to_be_in_viewport()
+    comprova_lectura()
     assert not errors, errors[:5]
     print(ample, idioma, 'Cronologia, brúixola, alta simulada, cerca, temes, historial i enllaços correctes.')
     pagina.close()
@@ -179,7 +189,7 @@ if __name__ == '__main__':
         simple = browser.new_page(java_script_enabled=False)
         simple.route('**/*', lambda r: r.continue_() if r.request.url.startswith(BASE + '/') else r.abort())
         simple.goto(BASE + '/observatori/m/badalona/')
-        for seccio in ('#historia', '#qui-hi-viu', '#fonts'):
+        for seccio in ('#historia', '#qui-hi-viu', '#fonts', '#alcaldies', '#comptes'):
             expect(simple.locator(seccio)).to_be_visible()
         print('Fitxa completa sense JavaScript.')
         browser.close()

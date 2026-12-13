@@ -1,59 +1,41 @@
-/* La fitxa sencera continua al document. L'índex, la cerca i els enllaços
-   externs mantenen els mateixos ids amb la vista per temes i sense. */
+/* Una sola fitxa. Les dreceres desplacen la pàgina i la cerca filtra
+   els enllaços de l'índex, sense canviar mai els blocs que es poden llegir. */
 (function () {
   'use strict';
   const main = document.querySelector('main');
-  const index = main && main.querySelector(':scope > nav.index');
+  const index = main?.querySelector(':scope > nav.index');
   if (!index || !main.querySelector('.fx-cap')) return;
 
-  const noms = {resum:'Resum', govern:'Govern i ple', vot:'Eleccions', diners:'Diners', poble:'Població i serveis', fonts:'Fonts', tot:'Fitxa completa'};
-  const vots = new Set(['historia','llistes-obertes','ultim-regidor','dones-i-homes','participacio','cens','altres-eleccions','vot-seccions']);
-  const temes = new Map();
-  let capitol = 'resum';
-  for (const bloc of main.children) {
-    if (bloc.classList.contains('fx-cap')) {
-      capitol = bloc.id.slice(4);
-      temes.set(bloc, 'tot');
-    } else if (bloc.matches('.bloc, #joc, .joc-banda')) {
-      const tema = bloc.id === 'preguntes-rapides' ? 'resum' :
-        vots.has(bloc.id) ? 'vot' : capitol === 'qui-mana' ? 'govern' : capitol;
-      temes.set(bloc, tema);
-    }
+  const temes = [
+    ['govern', 'ple', 'Ple'], ['vot', 'historia', 'Eleccions'],
+    ['diners', 'comptes', 'Diners'], ['poble', 'qui-hi-viu', 'Població'],
+    ['fonts', 'dades', 'Fonts']
+  ].filter(([, id]) => document.getElementById(id));
+  const mobil = matchMedia('(max-width:1179px)');
+  const salts = document.createElement('div');
+  salts.className = 'temes-salts';
+  const rapid = document.createElement('select');
+  rapid.id = 'temes-rapid';
+  rapid.setAttribute('aria-label', 'Salta a un apartat');
+  rapid.append(new Option('Ves a…', ''), new Option('Inici', main.id));
+  if (document.getElementById('veins')) rapid.append(new Option('Veïns', 'veins'));
+  for (const [tema, id, nom] of temes) {
+    rapid.append(new Option(nom, id));
+    if (tema === 'fonts') continue;
+    const a = document.createElement('a');
+    // El cercador global ja llegeix els enllaços amb href="#..." de l'índex.
+    a.href = location.pathname + location.search + '#' + id;
+    a.textContent = nom;
+    salts.append(a);
   }
 
-  const opcions = document.createElement('div');
-  opcions.className = 'temes';
-  opcions.setAttribute('role', 'group');
-  opcions.setAttribute('aria-label', 'Què vols consultar?');
-  const tria = new Map();
-  const selector = document.createElement('select');
-  selector.id = 'temes-tria';
-  const etiqueta = document.createElement('label');
-  etiqueta.htmlFor = selector.id;
-  etiqueta.textContent = 'Què vols consultar?';
-  selector.addEventListener('change', () => tria.get(selector.value).click());
-  for (const [clau, nom] of Object.entries(noms)) {
-    if (![...temes.values()].includes(clau)) continue;
-    const boto = document.createElement('button');
-    boto.type = 'button';
-    boto.textContent = nom;
-    boto.id = 'tema-' + clau;
-    boto.addEventListener('click', () => {
-      if (location.hash !== '#' + boto.id) history.pushState(null, '', '#' + boto.id);
-      aplica(clau);
-      centra();
-    });
-    selector.appendChild(new Option(nom, clau));
-    tria.set(clau, boto);
-    opcions.appendChild(boto);
-  }
-  if (tria.size < 3) return;
   const enllacos = Array.from(index.querySelectorAll('a[href^="#"]'));
   const grups = Array.from(index.querySelectorAll('.fx-idx-grup'));
   const normalitza = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   // L'índex diu «Qui hi viu», però algú pot buscar «habitants» o «població».
   const paraulesClau = {
-    comparat:'comparació veïns', joc:'brúixola preguntes calendari eleccions municipals 2027',
+    comparat:'comparació mida', veins:'comparació deute IBI participació limítrofs',
+    joc:'brúixola preguntes calendari eleccions municipals 2027',
     ple:'alcalde alcaldessa alcaldies regidors regidores govern partits candidatures escons qui mana',
     historia:'històric eleccions municipals resultats vots guanyadors escons',
     participacio:'abstenció votants', 'vot-seccions':'barris seccions censals',
@@ -69,12 +51,8 @@
     const id = a.hash.slice(1);
     const bloc = document.getElementById(id);
     const titols = bloc ? Array.from(bloc.querySelectorAll('h2,h3,h4,summary'), e => e.textContent.trim()) : [];
-    return {a, bloc, text:normalitza([a.textContent, id, paraulesClau[id], ...titols].join(' '))};
+    return {a, text:normalitza([a.textContent, id, paraulesClau[id], ...titols].join(' '))};
   });
-  const drecera = document.createElement('button');
-  drecera.type = 'button';
-  drecera.className = 'temes-drecera';
-  drecera.addEventListener('click', () => tria.get(main.dataset.tema === 'tot' ? 'resum' : 'tot').click());
   const eines = document.createElement('div');
   eines.className = 'temes-eines';
   const filtre = document.createElement('input');
@@ -97,7 +75,10 @@
   });
   detalls.forEach(d => d.addEventListener('toggle', etiquetaDetalls));
   etiquetaDetalls();
-  eines.append(filtre, estat, desplega);
+  const cap = document.createElement('div');
+  cap.className = 'temes-cap';
+  cap.append(estat, desplega);
+  eines.append(filtre, cap);
   const baixades = main.querySelectorAll('#dades .baixa a[href$=".csv"], #dades .baixa a[href$=".json"]');
   if (baixades.length) {
     const grup = document.createElement('div');
@@ -106,30 +87,50 @@
     baixades.forEach(a => grup.appendChild(a.cloneNode(true)));
     eines.append(grup);
   }
-  const primer = temes.keys().next().value;
-  main.insertBefore(index, main.querySelector(':scope > .ullada') || primer);
-  index.prepend(drecera, etiqueta, selector, opcions, eines);
+  const titol = document.createElement('button');
+  titol.type = 'button';
+  titol.className = 'temes-index';
+  titol.textContent = 'Índex';
+  titol.setAttribute('aria-expanded', 'false');
+  titol.setAttribute('aria-controls', 'temes-llista');
+  const llistaIndex = document.createElement('div');
+  llistaIndex.id = 'temes-llista';
+  llistaIndex.append(eines, ...index.children);
+  salts.append(titol);
+  index.append(salts, llistaIndex);
+  main.insertBefore(index, main.querySelector(':scope > .ullada, :scope > .bloc'));
   main.classList.add('per-temes');
-  const tornar = document.createElement('button');
-  tornar.type = 'button';
-  tornar.className = 'torna-temes';
-  tornar.textContent = 'Tria un altre tema';
-  tornar.addEventListener('click', tornaIndex);
-  main.appendChild(tornar);
+  filtra();
 
-  function tornaIndex() {
-    selector.focus({preventScroll:true});
-    centra();
+  function obreIndexMobil(obert) {
+    titol.setAttribute('aria-expanded', String(obert));
+    index.classList.toggle('index-obert', obert);
   }
+  titol.addEventListener('click', () => obreIndexMobil(!index.classList.contains('index-obert')));
+  index.addEventListener('click', e => {
+    if (!e.target.closest('a')?.hash || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (mobil.matches) obreIndexMobil(false);
+    filtre.value = '';
+    filtra();
+  });
+  index.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && mobil.matches && !filtre.value) {
+      obreIndexMobil(false);
+      titol.focus();
+    }
+  });
+  filtre.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const primer = entrades.find(({a}) => !a.hidden);
+      if (primer) primer.a.click();
+    }
+  });
 
   // La barra de lectura ja segueix l'apartat visible i desapareix quan
-  // l'índex entra a la pantalla. Compartim la barra i el seu observador.
+  // l’índex entra a la pantalla. Les dreceres hi són disponibles en tot moment.
   const barra = main.querySelector('[data-fx-ets].fx-viu');
   const obreIndex = barra?.querySelector('.fx-ets-boto');
   const llista = barra?.querySelector('.fx-ets-llista');
-  const rapid = selector.cloneNode(true);
-  rapid.id = 'temes-rapid';
-  rapid.setAttribute('aria-label', 'Canvia de tema');
   if (obreIndex && llista) {
     const fila = document.createElement('div');
     fila.className = 'temes-barra';
@@ -152,8 +153,11 @@
     }
     rapid.addEventListener('focus', tancaIndex);
     rapid.addEventListener('change', () => {
-      tria.get(rapid.value).click();
-      selector.focus({preventScroll:true});
+      const id = rapid.value;
+      rapid.value = '';
+      if (!id) return;
+      if (location.hash === '#' + id) document.getElementById(id).scrollIntoView();
+      else location.hash = id;
     });
     barra.addEventListener('focusout', e => {
       if (e.relatedTarget && !barra.contains(e.relatedTarget)) tancaIndex();
@@ -167,81 +171,36 @@
     inici.textContent = 'Torna a l’índex';
     inici.addEventListener('click', () => {
       tancaIndex();
-      tornaIndex();
+      obreIndexMobil(true);
+      index.scrollIntoView({block:'start'});
+      titol.focus({preventScroll:true});
     });
     llista.prepend(inici);
   }
 
-  function centra() {
-    const desti = matchMedia('(min-width:1180px)').matches ?
-      (main.dataset.tema === 'resum' ? main : primerVisible()) : index;
-    if (desti) desti.scrollIntoView({block:'start', behavior:'instant'});
-  }
-
-  function primerVisible() {
-    return [...temes.keys()].find(b => !b.classList.contains('tema-ocult'));
-  }
-
-  function aplica(tema) {
-    if (!tria.has(tema)) tema = 'tot';
-    main.dataset.tema = tema;
-    selector.value = tema;
-    rapid.value = tema;
-    tria.forEach((b, clau) => b.setAttribute('aria-pressed', String(clau === tema)));
-    temes.forEach((clau, bloc) => bloc.classList.toggle('tema-ocult', tema !== 'tot' && tema !== clau));
-    drecera.textContent = tema === 'tot' ? 'Torna al resum' : 'Fitxa completa';
-    filtre.value = '';
-    filtra();
-    index.scrollTop = 0;
-  }
-
   function filtra() {
-    const tot = main.dataset.tema === 'tot';
     const paraules = normalitza(filtre.value).split(' ');
     let n = 0;
-    for (const {a, bloc, text} of entrades) {
-      const visible = tot ? paraules.every(p => text.includes(p)) : temes.get(bloc) === main.dataset.tema;
-      a.classList.toggle('tema-ocult', !visible);
+    for (const {a, text} of entrades) {
+      const visible = paraules.every(p => text.includes(p));
+      a.hidden = !visible;
       if (visible) n++;
     }
     estat.textContent = n === 0 ? 'Cap apartat coincideix' : n === 1 ? '1 apartat' : n + ' apartats';
     for (const grup of grups) {
-      grup.classList.toggle('tema-ocult', !grup.querySelector('a:not(.tema-ocult)'));
+      grup.hidden = !grup.querySelector('a:not([hidden])');
     }
   }
 
+  // Adreces que ja s’havien compartit quan els temes eren filtres.
+  const antics = new Map(temes.map(([tema, id]) => ['#tema-' + tema, id]));
+  antics.set('#tema-resum', main.id);
+  antics.set('#tema-tot', main.id);
   function segueix() {
-    let id;
-    try { id = decodeURIComponent(location.hash.slice(1)); } catch (_) { id = ''; }
-    if (!id) { aplica('resum'); return; }
-    if (id.startsWith('tema-') && tria.has(id.slice(5))) {
-      aplica(id.slice(5));
-      centra();
-      return;
-    }
-    const desti = document.getElementById(id);
-    if (!desti) return;
-    const bloc = desti.closest('main > .bloc, main > .fx-cap, main > #joc');
-    if (!bloc) return;
-    if (main.dataset.tema !== 'tot') aplica(temes.get(bloc));
-    for (let d = desti.parentElement; d; d = d.parentElement) {
-      if (d.tagName === 'DETAILS') d.open = true;
-    }
-    desti.scrollIntoView({block:'start', behavior:'instant'});
+    const id = antics.get(location.hash);
+    if (id) document.getElementById(id).scrollIntoView({block:'start'});
   }
-  // Les cerques dins el document i la impressió sempre abasten tota la fitxa.
-  document.addEventListener('keydown', e => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') aplica('tot');
-  });
   window.addEventListener('hashchange', segueix);
-  aplica('resum');
+  window.addEventListener('pageshow', event => { if (!event.persisted) segueix(); });
   segueix();
-  // El navegador pot desplaçar-se fins al botó o restaurar la posició antiga
-  // després d'haver recalculat l'alçada de la fitxa. Respectem la memòria cau.
-  const inicial = location.hash;
-  if (inicial) window.addEventListener('pageshow', event => {
-    if (!event.persisted) requestAnimationFrame(() => {
-      if (location.hash === inicial) segueix();
-    });
-  }, {once:true});
 })();

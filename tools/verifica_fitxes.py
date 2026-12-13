@@ -12,6 +12,26 @@ def seccions(html):
     return re.findall(rb'<section class="(?:bloc|joc-banda)[^"]*" id="([^"]+)"', html)
 
 
+def taules_visibles(html):
+    """Comprova el marcatge inicial, també quan un detall en conté un altre."""
+    desplegables = []
+    total = 0
+    for tag in re.findall(rb'<details\b[^>]*>|</details>|<table\b', html):
+        if tag == b'</details>':
+            if not desplegables:
+                raise ValueError('Tancament de desplegable inesperat')
+            desplegables.pop()
+        elif tag == b'<table':
+            if not all(desplegables):
+                raise ValueError('Una taula queda amagada dins d’un desplegable')
+            total += 1
+        else:
+            desplegables.append(bool(re.search(rb'\sopen\b', tag)))
+    if desplegables:
+        raise ValueError('Desplegable sense tancar')
+    return total
+
+
 def verifica_manifest(dades, slugs):
     manifest = json.loads((dades / 'manifest.json').read_bytes())
     fitxers = [dades / 'm' / (slug + ext) for slug in slugs for ext in ('.csv', '.json')]
@@ -65,7 +85,11 @@ def verifica(obs, slug, anterior):
             raise ValueError(f'El repartiment del {any_} no suma')
         if any(not re.fullmatch('#[a-fA-F0-9]{6}', g['color']) for g in [ple, *ple['altres']]):
             raise ValueError(f'Color invàlid el {any_}')
-    return Counter(fitxes=1, apartats=len(blocs), indicadors=len(indicadors), plens=len(plens))
+    cos = html.partition(b'<main id="contingut">')[2].partition(b'</main>')[0]
+    if not cos:
+        raise ValueError('Falta el contingut principal')
+    return Counter(fitxes=1, apartats=len(blocs), taules=taules_visibles(cos),
+                   indicadors=len(indicadors), plens=len(plens))
 
 
 def main():

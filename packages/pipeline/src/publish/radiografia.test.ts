@@ -1129,9 +1129,9 @@ describe("com ha anat aquests quatre anys", () => {
     expect(primer).toContain('style="--w:50%"');
     expect(primer).toContain("−20,0 €/hab");
     expect(primer).toContain("seus +8,1 €/hab");
-    // La resta, plegada, amb la mateixa escala: cap barra de dins no arriba al 50 %.
+    // La resta també es veu d’entrada, amb la mateixa escala: cap barra de dins no arriba al 50 %.
     expect(bloc).toContain("<summary>Els altres 2 programes, amb la mateixa escala</summary>");
-    const segon = bloc.slice(bloc.indexOf("<details class=\"nota mes-programes\">"), bloc.indexOf("</details>", bloc.indexOf("<details class=\"nota mes-programes\">")));
+    const segon = bloc.slice(bloc.indexOf("<details class=\"nota mes-programes\" open>"), bloc.indexOf("</details>", bloc.indexOf("<details class=\"nota mes-programes\" open>")));
     expect(segon).toContain("Enllumenat");
     expect(segon).toContain('style="--w:1%"'); // 0,4 sobre 20 → 1 %
     expect(bloc).not.toContain("Aigua potable");
@@ -2232,7 +2232,7 @@ describe("el registre de seccions", () => {
     expect(renderRadiografia(fitxa({ spending: gasta() }))).not.toContain('class="quadres"');
   });
 
-  it("les tres últimes eleccions viuen dins de la lletra petita d'«Elecció a elecció»", () => {
+  it("la taula de candidatures es veu abans de les notes d'«Elecció a elecció»", () => {
     const history: NonNullable<RadiografiaData["history"]> = {
       series: [1979, 1983, 2019, 2023].map((year) => ({
         year, seats: 27, totalVotes: 90_000, winner: { sigles: "PSC", seats: 14, votes: 40_000 },
@@ -2247,9 +2247,9 @@ describe("el registre de seccions", () => {
     expect(html).not.toMatch(/<h2>Les tres últimes/);
     const on = html.indexOf('id="historia"');
     const bloc = html.slice(on, html.indexOf("<section", on));
-    expect(bloc).toContain("<b>Les tres últimes, candidatura a candidatura.</b>");
+    expect(bloc).toContain('<h3 class="subtitol">Regidories per candidatura</h3>');
     expect(bloc).toContain('<table class="serie">');
-    expect(bloc.indexOf("<details")).toBeLessThan(bloc.indexOf('<table class="serie">'));
+    expect(bloc.indexOf("<details")).toBeGreaterThan(bloc.indexOf('<table class="serie">'));
   });
 });
 
@@ -3873,7 +3873,7 @@ describe("la fitxa en curt: «En 30 segons», la barra «Ets a» i els «Més de
     expect(html).toContain('e.key === "Escape"');
   });
 
-  it("els blocs llargs pleguen el detall a «Més detall», i un guió l'obre quan un enllaç hi porta", () => {
+  it("les alcaldies es veuen d’entrada i els enllaços obren el detall si el lector l’ha plegat", () => {
     const mayors: NonNullable<RadiografiaData["mayors"]> = {
       history: [{ term: "2023-2027", name: "MARTA FARRÉS FALGUERAS", partyRaw: "PSC-CP", tookOfficeOn: "2023-06-17" }],
       changes: [], currentTermChange: null, distinctPeople: 1,
@@ -3886,9 +3886,9 @@ describe("la fitxa en curt: «En 30 segons», la barra «Ets a» i els «Més de
     );
     const on = html.indexOf('id="ple"');
     const bloc = html.slice(on, html.indexOf("<section", on));
-    const plegat = bloc.indexOf('<details class="fx-mes">');
+    const plegat = bloc.indexOf('<details class="fx-mes" open>');
     expect(plegat).toBeGreaterThan(0);
-    // L'hemicicle, a la vista; les alcaldies i la lletra petita, plegades.
+    // L’hemicicle i les alcaldies es veuen d’entrada. La nota de mètode queda al final.
     expect(bloc.indexOf('class="hemicicle"')).toBeLessThan(plegat);
     expect(bloc.indexOf('id="alcaldies"')).toBeGreaterThan(plegat);
     expect(bloc.slice(0, plegat)).not.toContain("La lletra petita");
@@ -3902,7 +3902,7 @@ describe("la fitxa en curt: «En 30 segons», la barra «Ets a» i els «Més de
     const html = renderRadiografia(fitxa({ spending: gasta() }));
     const on = html.indexOf('id="diners"');
     const bloc = html.slice(on, html.indexOf("<section", on));
-    const plegat = bloc.indexOf('<details class="fx-mes">');
+    const plegat = bloc.indexOf('<details class="fx-mes" open>');
     expect(plegat).toBeGreaterThan(bloc.indexOf("Quant gasta en total"));
     expect(plegat).toBeGreaterThan(bloc.indexOf("On van"));
     expect(bloc.slice(0, plegat)).not.toContain("La lletra petita");
@@ -3910,20 +3910,16 @@ describe("la fitxa en curt: «En 30 segons», la barra «Ets a» i els «Més de
   });
 });
 
-describe("on cau entre els seus: quatre files a la vista i la resta plegades", () => {
-  it("quatre files amb posició a la vista, i «Veure'n les 10» amb les altres, sense perdre cap fila", () => {
+describe("comparació entre municipis de mida similar", () => {
+  it("mostra els deu indicadors seguits, amb les files comparables primer", () => {
     const participacio = [{ electionId: "M20231", censusSize: 1000, voters: 600, blankVotes: 5 }] as unknown as RadiografiaData["participation"];
     const b = renderComparat(fitxa({ finances: finances(), participation: participacio }), {
       participacio: { M20231: { mediana: 51.5, quants: 24, etiqueta: "de més de 50.000 habitants", percentil: 88, valors: [] } },
       donesAlPle: null,
     });
-    const plegat = b.indexOf('<details class="fx-mes comparat-mes"><summary>Veure\'n les 10</summary>');
-    expect(plegat).toBeGreaterThan(0);
-    const visibles = b.slice(0, plegat).match(/<li[ >]/g) ?? [];
-    expect(visibles).toHaveLength(4);
-    // Les de dalt tenen totes punt; les plegades continuen numerades on toca.
-    expect(b.slice(0, plegat).match(/<b class="punt"/g)).toHaveLength(4);
-    expect(b).toContain('<ol class="comparat-files" start="5">');
+    expect(b).not.toContain("<details");
+    const primeres = b.split("<li").slice(1, 5);
+    expect(primeres.every(f => f.includes('<b class="punt"'))).toBe(true);
     expect(b.match(/<li[ >]/g)).toHaveLength(10);
     // El denominador, un sol cop, a l'entrada.
     expect(b).toContain("Comparem <b>23 municipis</b>");
@@ -4056,29 +4052,44 @@ describe("els teus veïns", () => {
     ...veinsSabadell.map((s, i) => fila(s, `Veí ${i + 1}`, i === 0 ? 99_999 : 10_000 + i, i === 0 ? null : 300 + i, 300 + i, 50 + i)),
   ];
 
-  it("són tres panells —deute, IBI i participació— amb una tria de ràdios que va sense guió", () => {
-    expect(veinsSabadell.length).toBeGreaterThan(2);
+  it("mostra els tres indicadors i tots els veïns en una sola taula", () => {
     const html = renderVeinsTria("sabadell", "Sabadell", files947);
-    expect(html).toContain('<input class="fx-veins-ra" type="radio" name="fx-veins" id="fx-veins-deute" value="deute" checked>');
-    expect(html).toContain('<label for="fx-veins-ibi">IBI</label>');
-    expect(html).toContain('<div class="fx-veins-panell fx-veins-participacio">');
-    expect(html.match(/<section class="vn"/g)).toHaveLength(3);
-    // La xifra del poble mateix, perquè hi hagi contra què comparar.
-    expect(html).toContain("A Sabadell, 450 €.");
-    // Un veí sense dada diu «no consta», mai zero.
-    expect(html).toContain('<span class="vn-xifra vn-buit">no consta</span>');
+    expect(html.match(/<table /g)).toHaveLength(1);
+    expect(html).not.toContain('type="radio"');
+    for (const id of ["deute", "ibi", "participacio"]) {
+      expect(html).toContain(`id="fx-veins-${id}"`);
+      expect(html).toContain(`id="vn-${id}"`);
+    }
+    for (const vei of veinsSabadell) expect(html).toContain(`href="../${vei}/"`);
+    expect(html).toContain('scope="row">Sabadell</th><td role="cell">450 €</td>');
+    expect(html).toContain("362 € <small>(2025)</small>");
+    expect(html).toContain("55,3 %");
+    expect(html).toContain("Participació<br>2023");
+    expect(html).toContain("No consta");
   });
 
-  it("sense files o sense veïns no hi ha res, i a la fitxa va dins d'«Municipis de mida similar»", () => {
+  it("manté cada any d'IBI i distingeix zero de dada absent", () => {
+    const html = renderVeinsTria("sabadell", "Sabadell", [
+      files947[0]!,
+      { ...fila(veinsSabadell[0]!, "Veí A", 5, null, 288, 0), ibia: 2022 },
+      fila(veinsSabadell[1]!, "Veí B", 10, 0, null, 59.2),
+    ]);
+    expect(html).toContain("288 € <small>(2022)</small>");
+    expect(html).toContain("362 € <small>(2025)</small>");
+    expect(html).toContain("0,0 %");
+    expect(html).toContain(">0 €</td>");
+    expect(html.match(/No consta/g)).toHaveLength(2);
+  });
+
+  it("els veïns tenen enllaç propi a l’índex si hi ha dades", () => {
     expect(renderVeinsTria("sabadell", "Sabadell", undefined)).toBe("");
     expect(renderVeinsTria("sabadell", "Sabadell", [])).toBe("");
     expect(renderVeinsTria("no-existeix", "Enlloc", files947)).toBe("");
     const html = renderRadiografia(fitxa(), [], new Map(), undefined, undefined, undefined, undefined, files947);
-    const on = html.indexOf('id="comparat"');
-    const bloc = html.slice(on, html.indexOf('<p class="nota oberta">Les barres', on));
-    expect(bloc).toContain('<div class="fx-veins">');
-    expect(html).toContain(".vn-fila{");
-    expect(renderRadiografia(fitxa())).not.toContain('class="fx-veins-ra"');
+    expect(html).toContain('<a href="#veins">Municipis veïns</a>');
+    expect(html).toContain('<section class="bloc fx-veins" id="veins">');
+    expect(html).toContain(".fx-veins table{");
+    expect(renderRadiografia(fitxa())).not.toContain('href="#veins"');
   });
 });
 
