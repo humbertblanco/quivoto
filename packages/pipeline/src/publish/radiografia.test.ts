@@ -815,7 +815,7 @@ describe("quant gasta l'ajuntament, en total i per habitant", () => {
   it("avisa que això és una liquidació i no un pressupost", () => {
     // No són la mateixa cosa: el pressupost és el que el ple aprova, la
     // liquidació és el que s'ha acabat gastant. Barrejar-los seria un error.
-    expect(html).toContain("Això és una liquidació, no un pressupost");
+    expect(html).toContain("El pressupost és la previsió inicial");
     expect(html).toContain("modificacions de l'exercici incloses");
   });
 
@@ -830,7 +830,7 @@ describe("quant gasta l'ajuntament, en total i per habitant", () => {
   it("sense mediana del grup no s'inventa cap comparació", () => {
     const sol = renderQuantGasta(despesa(), null);
     expect(sol).toContain("268.910.400 €");
-    expect(sol).toContain("Sense comparació no diu si és molta o poca");
+    expect(sol).toContain("Falten dades del 2025 per comparar la despesa amb municipis de mida similar");
     expect(sol).not.toContain("Gastant com ells");
   });
 
@@ -839,11 +839,13 @@ describe("quant gasta l'ajuntament, en total i per habitant", () => {
     // decisió del ple el que només és un any de diferència.
     const desquadrat = renderQuantGasta(despesa(), gasta({ year: 2024 }));
     expect(desquadrat).not.toContain("1.050 € per habitant");
-    expect(desquadrat).toContain("Sense comparació no diu si és molta o poca");
+    expect(desquadrat).toContain("Falten dades del 2025 per comparar la despesa amb municipis de mida similar");
   });
 
   it("un exercici sense liquidar surt com un forat i no com un zero", () => {
     expect(html).toContain("L'exercici 2023 no consta liquidat");
+    // Sobre sis anys, el 2024 comença un tram nou a 5/6 de l'amplada (118).
+    expect(html).toContain(" M98.3 ");
     expect(html).toContain("un forat no és un zero");
     // El text alternatiu de la sèrie també ho diu: qui no veu el cercle buit ha
     // de saber igualment que d'aquell any no en consta cap xifra.
@@ -865,7 +867,7 @@ describe("quant gasta l'ajuntament, en total i per habitant", () => {
     const nomesJ8 = renderQuantGasta(null, gasta());
     expect(nomesJ8).toContain("1.200 €");
     expect(nomesJ8).toContain("268.910.400 €");
-    expect(nomesJ8).toContain("Això és una liquidació, no un pressupost");
+    expect(nomesJ8).toContain("El pressupost és la previsió inicial");
   });
 
   it("sense cap de les dues mètriques no hi ha bloc", () => {

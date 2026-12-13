@@ -18,9 +18,16 @@
   rapid.id = 'temes-rapid';
   rapid.setAttribute('aria-label', 'Salta a un apartat');
   rapid.append(new Option('Ves a…', ''), new Option('Inici', main.id));
-  if (document.getElementById('veins')) rapid.append(new Option('Veïns', 'veins'));
+  for (const [id, label] of [['veins','Veïns'], ['comparat','Mida similar']]) {
+    if (document.getElementById(id)) rapid.append(new Option(label, id));
+  }
   for (const [tema, id, nom] of temes) {
-    rapid.append(new Option(nom, id));
+    rapid.append(new Option(id === 'comptes' ? 'Balanç del mandat' : nom, id));
+    if (id === 'comptes') {
+      for (const [seccio, label] of [['diners','Ingressos i despeses'], ['que-paga','Impostos'], ['sous','Sous']]) {
+        if (document.getElementById(seccio)) rapid.append(new Option(label, seccio));
+      }
+    }
     if (tema === 'fonts') continue;
     const a = document.createElement('a');
     // El cercador global ja llegeix els enllaços amb href="#..." de l'índex.
@@ -41,7 +48,7 @@
     participacio:'abstenció votants', 'vot-seccions':'barris seccions censals',
     'dones-i-homes':'paritat gènere', gaip:'transparència reclamacions',
     comptes:'pressupost deute estalvi pagaments', diners:'pressupost despesa despeses',
-    'que-paga':'impostos tributs taxes', sous:'sou salaris retribucions regidors regidores alcalde alcaldessa',
+    'que-paga':'impostos tributs taxes IBI aigua', sous:'sou salaris retribucions regidors regidores alcalde alcaldessa',
     contractacio:'contractes públics', escombraries:'residus reciclatge',
     'qui-hi-viu':'població habitants demografia padró edats', 'feina-i-renda':'atur treball ocupació',
     urbanisme:'habitatge pisos', nascuts:'origen població', seguretat:'delictes criminalitat',
@@ -175,10 +182,45 @@
       index.scrollIntoView({block:'start'});
       titol.focus({preventScroll:true});
     });
-    llista.prepend(inici);
+    // El sumari mòbil es pot cercar on som, sense perdre el punt de lectura.
+    const cercador = document.createElement('div');
+    cercador.className = 'temes-cerca-mobil';
+    const campMobil = filtre.cloneNode();
+    const estatMobil = estat.cloneNode();
+    const seccions = new Map(entrades.map(({a, text}) => [a.hash, text]));
+    const entradesMobil = Array.from(llista.querySelectorAll('a[href^="#"]'),
+      a => ({a, text:seccions.get(a.hash) || normalitza(a.textContent)}));
+    const grupsMobil = llista.querySelectorAll('.fx-idx-grup');
+    function cercaMobil() {
+      filtraLlista(campMobil, entradesMobil, grupsMobil, estatMobil);
+      llista.scrollTop = 0;
+    }
+    campMobil.addEventListener('input', cercaMobil);
+    campMobil.addEventListener('keydown', e => {
+      if (e.key === 'Enter') entradesMobil.find(({a}) => !a.hidden)?.a.click();
+      if (e.key === 'Escape' && campMobil.value) {
+        e.preventDefault();
+        e.stopPropagation();
+        campMobil.value = '';
+        cercaMobil();
+      }
+    });
+    cercador.append(campMobil, estatMobil);
+    llista.prepend(cercador, inici);
+    new MutationObserver(() => {
+      if (llista.hidden && campMobil.value) {
+        campMobil.value = '';
+        cercaMobil();
+      }
+    }).observe(llista, {attributes:true, attributeFilter:['hidden']});
+    cercaMobil();
   }
 
   function filtra() {
+    filtraLlista(filtre, entrades, grups, estat);
+  }
+
+  function filtraLlista(filtre, entrades, grups, estat) {
     const paraules = normalitza(filtre.value).split(' ');
     let n = 0;
     for (const {a, text} of entrades) {
@@ -203,4 +245,68 @@
   window.addEventListener('hashchange', segueix);
   window.addEventListener('pageshow', event => { if (!event.persisted) segueix(); });
   segueix();
+})();
+
+// La primera fila és la referència. Només s'ordenen els municipis veïns.
+(function () {
+  'use strict';
+  const taula = document.querySelector('#veins table');
+  if (!taula?.tHead || !taula.tBodies.length) return;
+  const cos = taula.tBodies[0];
+  const veins = Array.from(cos.querySelectorAll('tr[data-valors]:not(.fx-veins-propi)'), fila => ({
+    fila,
+    nom: fila.cells[0].textContent.trim(),
+    valors: fila.dataset.valors.split(';').map(v => v === '' ? null : Number(v))
+  }));
+  if (veins.length < 2) return;
+  const caps = Array.from(taula.tHead.rows[0].cells);
+  const alfabet = new Intl.Collator('ca');
+  const estat = document.createElement('span');
+  estat.className = 'fx-veins-estat';
+  estat.setAttribute('role', 'status');
+  taula.before(estat);
+  taula.classList.add('fx-veins-ordenable');
+  caps[0].setAttribute('aria-sort', 'ascending');
+  caps.forEach((cap, i) => {
+    if (i && veins.every(v => v.valors[i - 1] === null)) return;
+    const etiqueta = cap.firstChild;
+    const nom = etiqueta.textContent.trim().replace(/(\D)(\d{4})$/, '$1 $2');
+    const boto = document.createElement('button');
+    boto.type = 'button';
+    boto.setAttribute('aria-label', 'Ordena els veïns per ' + nom.toLowerCase());
+    const fletxa = document.createElement('span');
+    fletxa.setAttribute('aria-hidden', 'true');
+    fletxa.textContent = i ? '↕' : '↑';
+    cap.prepend(boto);
+    boto.append(etiqueta, ' ', fletxa);
+    if (!i) {
+      const ajuda = document.createElement('span');
+      ajuda.className = 'fx-veins-ordena';
+      ajuda.textContent = 'Ordena els veïns';
+      cap.prepend(ajuda);
+    }
+    boto.addEventListener('click', () => {
+      const actual = cap.getAttribute('aria-sort');
+      const asc = actual ? actual === 'descending' : i === 0;
+      const signe = asc ? 1 : -1;
+      veins.sort((a, b) => {
+        const noms = alfabet.compare(a.nom, b.nom);
+        if (!i) return signe * noms;
+        const x = a.valors[i - 1], y = b.valors[i - 1];
+        if (x === y) return noms;
+        if (x === null) return 1;
+        if (y === null) return -1;
+        return signe * (x - y);
+      });
+      cos.append(...veins.map(v => v.fila));
+      for (const altre of caps) {
+        altre.removeAttribute('aria-sort');
+        const icona = altre.querySelector('button [aria-hidden]');
+        if (icona) icona.textContent = '↕';
+      }
+      cap.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
+      fletxa.textContent = asc ? '↑' : '↓';
+      estat.textContent = nom + (asc ? ', ordre ascendent' : ', ordre descendent');
+    });
+  });
 })();

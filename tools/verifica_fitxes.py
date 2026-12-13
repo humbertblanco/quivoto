@@ -78,6 +78,27 @@ def verifica(obs, slug, anterior):
     esperats = {any_ for any_, d in anys.items() if d.get('guanyador') and d.get('regidories_ple', 0) > 0}
     if esperats != set(plens):
         raise ValueError('Els anys de la cronologia i els plens no coincideixen')
+    grafic = html.partition(b'<figure class="grafic ples-any">')[2].partition(b'</figure>')[0]
+    files = re.findall(rb'<tr [^>]*data-any="(\d{4})"[^>]*>(.*?)</tr>', grafic, re.S)
+    if len(files) != len(plens) or {a.decode() for a, _ in files} != set(plens):
+        raise ValueError('Els anys dels gràfics i els de la descàrrega no coincideixen')
+    for data, fila_html in files:
+        any_ = data.decode()
+        trams = [int(n) for n in re.findall(rb'style="--n:(\d+);', fila_html)]
+        if not trams or trams[0] != anys[any_]['guanyador_regidories'] or sum(trams) != anys[any_]['regidories_ple']:
+            raise ValueError(f'El gràfic del {any_} no correspon al resultat electoral')
+    mini = html.partition(b'<svg class="fx-mini-ple"')[2].partition(b'</svg>')[0]
+    if mini:
+        # La sèrie històrica pot ser incompleta, i algun desglossament
+        # pot ometre una candidatura. Quan discrepen, la fitxa ho explica.
+        actual = anys['2023'].get('regidories')
+        historic = anys['2023'].get('regidories_ple')
+        total = historic if historic and historic != actual else actual
+        if historic and historic != actual and b'El desglossament per candidatures' not in html:
+            raise ValueError('Els dos recomptes del ple discrepen sense cap avís a la fitxa')
+        ple_detall = html.partition(b'<figure class="hemicicle">')[2].partition(b'</svg>')[0]
+        if mini.count(b'<circle ') != total or ple_detall.count(b'<circle ') != total:
+            raise ValueError('El nombre de regidories de la capçalera no correspon al ple')
     for any_, ple in plens.items():
         fila = anys[any_]
         total = fila['guanyador_regidories'] + sum(g['regidories'] for g in ple['altres'])
@@ -89,7 +110,8 @@ def verifica(obs, slug, anterior):
     if not cos:
         raise ValueError('Falta el contingut principal')
     return Counter(fitxes=1, apartats=len(blocs), taules=taules_visibles(cos),
-                   indicadors=len(indicadors), plens=len(plens))
+                   indicadors=len(indicadors), plens=len(plens),
+                   tendències=cos.count(b'class="fx-serie"'), hemicicles=int(bool(mini)))
 
 
 def main():

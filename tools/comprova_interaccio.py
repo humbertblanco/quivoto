@@ -127,6 +127,10 @@ def comprova(browser, ample, idioma):
 
     expect(l('main')).to_have_class('per-temes')
     expect(l('.fx-govern .nom-alcaldia')).to_be_visible()
+    expect(l('.fx-mini-ple circle')).to_have_count(l('#ple .hemicicle circle.seient').count())
+    expect(l('.ullada .fx-serie')).to_have_count(4)
+    expect(l('.ples-any tbody tr').first).to_contain_text('2023')
+    assert l('.fx-balanc tbody tr').count() > 0
     l('.fx-lloc summary').click()
     expect(l('.fx-lloc .entrada')).to_be_visible()
     l('.fx-lloc summary').click()
@@ -160,6 +164,7 @@ def comprova(browser, ample, idioma):
     comprova_lectura()
     pagina.goto(BASE + '/observatori/m/esplugues-de-llobregat/#tema-poble')
     pagina.reload()
+    assert l('#diners .partides .partida-grafic').count() > 0
     expect(l('#qui-hi-viu')).to_be_in_viewport()
     comprova_lectura()
     pagina.goto(BASE + '/observatori/m/badalona/#historia')
@@ -176,6 +181,29 @@ def comprova(browser, ample, idioma):
     pagina.go_forward()
     expect(l('#comptes')).to_be_in_viewport()
     comprova_lectura()
+    if ample < 1180:
+        l('.fx-ets-boto').click()
+        cerca = l('.temes-cerca-mobil input')
+        cerca.fill('habitatge')
+        expect(l('.fx-ets-llista a[href="#urbanisme"]')).to_be_visible()
+        expect(l('.fx-ets-llista a[href="#ple"]')).not_to_be_visible()
+        cerca.fill('sous')
+        cerca.press('Enter')
+        expect(l('#sous')).to_be_in_viewport()
+        expect(cerca).not_to_be_visible()
+        l('#temes-rapid').select_option('veins')
+    else:
+        l('nav.index a[href="#veins"]').click()
+    expect(l('#veins')).to_be_in_viewport()
+    columna = l('#fx-veins-deute')
+    for sentit in ['descending', 'ascending']:
+        columna.locator('button').click()
+        expect(columna).to_have_attribute('aria-sort', sentit)
+        expect(l('#veins tbody tr').first).to_have_class('fx-veins-propi')
+        valors = l('#veins tbody tr:not(.fx-veins-propi)').evaluate_all(
+            """rows => rows.map(r => r.dataset.valors.split(';')[0]).filter(v => v !== '').map(Number)""")
+        assert len(valors) > 1 and valors == sorted(valors, reverse=sentit == 'descending')
+    comprova_lectura()
     assert not errors, errors[:5]
     print(ample, idioma, 'Cronologia, brúixola, alta simulada, cerca, temes, historial i enllaços correctes.')
     pagina.close()
@@ -188,8 +216,10 @@ if __name__ == '__main__':
             comprova(browser, ample, idioma)
         simple = browser.new_page(java_script_enabled=False)
         simple.route('**/*', lambda r: r.continue_() if r.request.url.startswith(BASE + '/') else r.abort())
-        simple.goto(BASE + '/observatori/m/badalona/')
-        for seccio in ('#historia', '#qui-hi-viu', '#fonts', '#alcaldies', '#comptes'):
-            expect(simple.locator(seccio)).to_be_visible()
+        simple.goto(BASE + '/observatori/m/barcelona/')
+        for seccio in ('#historia', '#qui-hi-viu', '#fonts', '#alcaldies', '#comptes', '#veins',
+                       '.fx-mini-ple', '.ples-any table', '#diners .partides ul'):
+            expect(simple.locator(seccio).first).to_be_visible()
+        expect(simple.locator('#veins thead button')).to_have_count(0)
         print('Fitxa completa sense JavaScript.')
         browser.close()

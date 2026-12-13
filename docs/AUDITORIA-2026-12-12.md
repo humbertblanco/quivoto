@@ -50,6 +50,18 @@ La [comparació amb els veïns de Barcelona](https://quivoto.cat/observatori/m/b
 
 `tools/verifica_fitxes.py` comprova els 27.886 apartats, els 232.655 indicadors i els 11.307 plens. També comprova que cap de les 26.006 taules quedi dins un desplegable tancat. Abans d’aquest canvi n’hi havia 13.077 de plegades.
 
+### Gràfics i comparacions a les fitxes
+
+La capçalera permet veure la composició del ple i el llindar de majoria abans de consultar el detall de cada partit. Hi ha 931 hemicicles de capçalera i 3.785 gràfics d’evolució. El resum mostra el primer valor i l’any al costat de la sèrie. Cada traç té la seva escala. Un exercici sense dades deixa un buit. Quan la font no permet interpretar l’evolució, es manté la xifra.
+
+- A [Elecció a elecció](https://quivoto.cat/observatori/m/barcelona/#historia) cada barra representa el ple complet d’aquell any. S’hi llegeixen la llista més votada, les seves regidories i el repartiment. Les dades de cada candidatura es mantenen a sota.
+- A [Els comptes](https://quivoto.cat/observatori/m/barcelona/#comptes) les dues barres de cada indicador tenen un origen comú. La diferència entre dos percentatges s’expressa en punts. A [Ingressos i despeses](https://quivoto.cat/observatori/m/barcelona/#diners) el pes d’una partida es calcula sobre les partides de la mateixa font i exercici. Es conserva a part la sèrie de despesa de l’AOC.
+- A [Municipis veïns](https://quivoto.cat/observatori/m/barcelona/#veins) una ratlla marca la xifra del municipi consultat. Els botons de capçalera ordenen els veïns i deixen els valors absents al final. Al mòbil es pot cercar un apartat en qualsevol moment des del menú superior.
+
+`tools/verifica_fitxes.py` contrasta les 11.307 barres electorals amb les regidories de la primera llista i el total de cada ple al JSON. Les 26.953 taules, incloses les 947 noves taules històriques, es publiquen obertes. Es conserven els 232.655 indicadors originals.
+
+**Diferències entre fonts.** A Cabanes, Esterri de Cardós, Sant Esteve de la Sarga, Sudanell i Tiurana falta el repartiment del 2023 a la sèrie històrica. La fila enllaça amb el ple detallat. A [la Floresta](https://quivoto.cat/observatori/m/floresta/#ple), el desglossament per candidatures només suma quatre regidories. L’històric, el [repartiment electoral publicat per 3Cat](https://www.3cat.cat/3catinfo/eleccions-municipals-28m-2023/la-floresta/09251809200/) i els cinc membres de la [corporació municipal](https://www.floresta.cat/ajuntament/organs-de-govern) permeten contrastar el total. La fitxa mostra cinc escons, separa el recompte parcial de paritat i evita deduir el partit de l’alcaldia a partir d’una llista incompleta. Els valors originals de les descàrregues no s’han modificat. Queda pendent conciliar les fonts en la ingesta.
+
 ## Fins a les municipals
 
 1. **Mesurar l'entrada des dels cercadors.** Quan hi hagi accés a Search Console, comparar clics, impressions i CTR durant 28 dies amb els 28 anteriors. Separar marca, noms d'electes, «alcalde de + municipi», «resultats municipals + municipi» i «eleccions municipals 2027». Revisar per separat la portada, les fitxes i la guia. Una URL indexable no garanteix que Google l'hagi indexada.

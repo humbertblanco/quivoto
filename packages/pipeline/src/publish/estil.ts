@@ -900,44 +900,49 @@ details.grup.al-govern{background:rgba(191,232,210,.16);border-radius:0 var(--r-
 .mes-enrere > summary:hover{color:var(--coral-text);text-decoration-color:currentColor}
 .mes-enrere .alcaldies thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
-/* --- dotze eleccions, una columna cadascuna ---------------------------
-   L'alçada de cada tros és la seva part del ple, no un valor absolut: el que
-   interessa és qui el domina, no com de gran és. Per això hi ha la línia de la
-   majoria absoluta al mig, que és l'única referència que importa de debò.
-   El marge de la figura «.grafic» no és aquí: és a GRAFICS_CSS (grafics.ts),
-   que va al final del full. Aquí n'hi havia un segon, i com que l'altre venia
-   després i li guanyava, el «0 0 var(--e3)» d'aquí no feia res. */
-.eleccions-marc{position:relative;padding-top:var(--e2)}
-/* La línia de la majoria: al 50% de l'alçada de les columnes. */
-.eleccions-marc .majoria{position:absolute;left:0;right:0;top:calc(var(--e2) + 108px);height:0;
-  border-top:2.5px dashed var(--paper);pointer-events:none;z-index:2;mix-blend-mode:difference}
-/* La ratlla no porta etiqueta a sobre: trepitjava les columnes. S'explica al peu. */
-.eleccions{list-style:none;margin:0;padding:0;display:flex;gap:4px;align-items:flex-end}
-.eleccions li{flex:1 1 0;display:flex;flex-direction:column;gap:6px;min-width:0}
-.eleccions .pila{height:216px;display:flex;flex-direction:column-reverse;border:2px solid var(--ink);
-  border-radius:var(--r-s);overflow:hidden;background:var(--paper-2)}
-.eleccions .tros{height:var(--h);min-height:3px;background:var(--c);color:var(--t,#1E1B2E);font-size:.66rem;font-weight:900;
-  display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 rgba(30,27,46,.28);
-  font-variant-numeric:tabular-nums}
-.eleccions .tros.guanya{box-shadow:inset 0 0 0 2px var(--ink)}
-.eleccions .peu-any{display:flex;flex-direction:column;align-items:center;line-height:1.15}
-.eleccions .peu-any b{font-family:var(--display);font-weight:900;font-size:.82rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.eleccions .peu-any i{font-style:normal;font-size:.62rem;color:var(--ink-suau);font-variant-numeric:tabular-nums}
+/* --- eleccions municipals, una fila per convocatòria ------------------
+   El total de cada barra és el ple. Les regidories són pesos flexibles i
+   no hi ha amplades mínimes que falsegin el repartiment. */
+.ples-any table,.ples-any thead,.ples-any tbody{display:block;width:100%}
+.ples-any tr{display:grid;grid-template-columns:3rem minmax(0,1fr) 5rem minmax(0,2.4fr);
+  align-items:center;gap:4px 14px;min-height:40px;padding:6px 0;border-bottom:1px solid var(--vora);
+  font-size:.94rem;line-height:1.24;font-variant-numeric:tabular-nums;break-inside:avoid}
+.ples-any td,.ples-any th{min-width:0;padding:0;text-align:left;overflow-wrap:anywhere}
+.ples-any thead tr{color:var(--ink-suau);font-size:.84rem;border-bottom:1.5px solid var(--ink)}
+.ples-any tbody th{font:900 1.04rem/1.2 var(--display)}
+.ples-any tr[data-valor]{cursor:help}
+.ples-any tbody tr:is(:hover,:focus-visible){background:var(--paper-2)}
+.ples-any tr:focus-visible{outline-offset:-1px}
+.ples-any .ple-primera{display:flex;align-items:center;gap:6px;font-weight:800}
+.ples-any .ple-primera .mostra{width:12px;height:12px;border-radius:50%}
+.ples-any .ple-escons{text-align:right}
+.ples-any .ple-buit{grid-column:2/-1;color:var(--ink-suau)}
+.ples-any tbody .ple-parts{position:relative}
+.ples-any tbody .ple-parts::after{content:"";position:absolute;inset:-3px auto -3px calc(50% - 1px);
+  width:2px;border-block:5px solid var(--ink);pointer-events:none}
+.ples-any .ple-trams{display:flex;height:1.38rem;border-radius:5px;overflow:hidden;
+  outline:1px solid var(--ink);outline-offset:-1px;print-color-adjust:exact}
+.ples-any .ple-trams > span{flex:var(--n) 1 0;min-width:0;display:grid;place-items:center;
+  container-type:inline-size;background:var(--c);color:var(--t)}
+.ples-any .ple-trams > span + span{box-shadow:inset 1px 0 var(--paper)}
+.ples-any .ple-trams b{font-size:.8rem;font-size:min(.8rem,134cqw);font-weight:900}
+@media (max-width:740px){
+  .ples-any tr{grid-template-columns:3rem minmax(0,1fr) 5rem;column-gap:8px}
+  .ples-any thead .ple-parts{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .ples-any tbody .ple-parts{grid-column:1/-1}
+}
+@media (forced-colors:active){
+  .ples-any tbody .ple-parts::after{display:none}
+  .ples-any .ple-trams{height:auto;flex-wrap:wrap;gap:6px;outline:none}
+  .ples-any .ple-trams > span{container-type:normal;display:inline;flex:auto}
+  .ples-any .ple-trams .nomes-lectors{all:unset}
+  .ples-any .ple-trams b{font-size:inherit}
+}
 .clau{list-style:none;margin:var(--e2) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem}
 .clau li{display:flex;align-items:center;gap:6px}
 .clau .mostra{width:12px;height:12px;border-radius:3px;background:var(--c);border:1.5px solid var(--ink)}
 .grafic figcaption{font-size:.84rem;color:var(--ink-suau);margin-top:var(--e2)}
 .grafic figcaption b{color:var(--ink)}
-@media (max-width:620px){
-  .eleccions{gap:2px}
-  .eleccions .pila{height:160px}
-  .eleccions-marc .majoria{top:calc(var(--e2) + 80px)}
-  /* A 320px cada columna fa 21px i l'any en fa 25: els dotze anys es
-     trepitjaven i quedaven il·legibles. */
-  .eleccions .peu-any b{font-size:.58rem;letter-spacing:-.05em}
-  .eleccions .peu-any i{display:none}
-  .eleccions .tros{font-size:.55rem}
-}
 
 /* --- diners: import, regle i mediana --------------------------------- */
 .diners{list-style:none;margin:0 0 var(--e2);padding:0;display:grid;gap:var(--e2)}
